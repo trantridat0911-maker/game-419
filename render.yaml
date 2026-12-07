@@ -2,6 +2,7 @@ services:
   - type: web
     name: game-419
     runtime: node
+    plan: free
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
