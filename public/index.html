@@ -41,6 +41,10 @@ button,input{font:inherit;color:inherit}
 #brand img{width:30px;height:30px;opacity:.95}
 #brand i{font-weight:500;font-style:italic;color:var(--amber);font-size:16px}
 #net{font-size:13px;padding:5px 11px;border-radius:99px;background:var(--glass);border:1px solid rgba(243,230,211,.15)}
+#mapBtn{pointer-events:auto;height:30px;padding:0 12px;border-radius:99px;border:1px solid rgba(243,230,211,.18);background:var(--glass);font-size:13px;cursor:pointer}
+#mapBtn[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+#map{left:12px;bottom:max(14px,env(safe-area-inset-bottom));width:108px;height:235px;border-radius:12px;background:rgba(10,7,6,.82);border:1px solid rgba(243,230,211,.14);pointer-events:none}
+@media(min-width:700px){#map{width:144px;height:313px}}
 #net::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#777;margin-right:7px;vertical-align:1px}
 #net.on::before{background:#5fd07a}
 @media(max-width:600px){#brand i{display:none}#brand{font-size:18px}#brand img{width:26px;height:26px}}
@@ -92,10 +96,11 @@ button,input{font:inherit;color:inherit}
 .npText small{font-size:12px;opacity:.65}
 .npBtns{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:600px){#np{width:auto;max-width:224px}}
-#hint{left:16px;bottom:max(16px,env(safe-area-inset-bottom));font-size:12px;opacity:.6;pointer-events:none;max-width:40vw}
+#hint{left:172px;bottom:max(16px,env(safe-area-inset-bottom));font-size:12px;opacity:.6;pointer-events:none;max-width:40vw}
 @media(max-width:700px){#hint{display:none}}
 </style>
-<div class="hud" id="top"><div id="brand"><img src="/logo.png" alt="">419 Saigon<i>For One Night</i></div><div id="net">Đang kết nối…</div></div>
+<div class="hud" id="top"><div id="brand"><img src="/logo.png" alt="">419 Saigon<i>For One Night</i></div><div style="display:flex;gap:6px;align-items:center"><button id="mapBtn" aria-pressed="false">Sơ đồ</button><div id="net">Đang kết nối…</div></div></div>
+<canvas class="hud" id="map" width="216" height="470" hidden aria-label="Sơ đồ quán"></canvas>
 <div class="hud" id="log" aria-live="polite"></div>
 <div class="hud" id="joy"></div>
 <div id="knob"><span></span></div>
@@ -297,6 +302,9 @@ button,input{font:inherit;color:inherit}
   <h3>Cả quán</h3>
   <div class="row"><button class="btn" id="pOpen">Đóng cửa đón khách mới</button><button class="btn" id="pParty">Chuyển sang Tiệc</button></div>
   <form id="pAnn" class="row" style="margin-top:8px"><input id="pAnnIn" maxlength="140" placeholder="Thông báo cho cả quán…" autocomplete="off"><button class="btn">Gửi</button></form>
+  <h3>F&amp;B trong game</h3>
+  <div id="pStats" class="muted">Bấm để xem khách đã gọi gì.</div>
+  <button class="btn" id="pStatsBtn" style="margin-top:8px">Xem thống kê</button>
   <h3>Người trong quán</h3>
   <div id="pPeople"></div>
   <h3>Tạo mã cho nhân viên</h3>
@@ -671,7 +679,7 @@ $('#say').onsubmit=e=>{e.preventDefault();say($('#sayIn').value);$('#sayIn').val
 addEventListener('keydown',e=>{if(e.key==='Enter'&&started&&!/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)){$('#quick').classList.add('open');$('#sayIn').focus();e.preventDefault()}});
 
 // ---- owner panel
-$('#ownBtn').onclick=()=>{$('#own').classList.toggle('open');renderPeople()};
+$('#ownBtn').onclick=()=>{$('#own').classList.toggle('open');renderPeople();if($('#own').classList.contains('open'))loadStats()};
 $('#pClose').onclick=()=>$('#own').classList.remove('open');
 $('#pParty').onclick=()=>sock.emit('own:state',{party:!party});
 $('#pOpen').onclick=()=>sock.emit('own:state',{open:!open});
@@ -984,8 +992,35 @@ for(const b of document.querySelectorAll('#menuTabs button'))b.onclick=()=>rende
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#menu').hidden=true;$('#board').classList.remove('open')}});
 const asksMenu=t=>{t=String(t).toLowerCase();return['menu','thực đơn','thuc don','bao nhiêu tiền','uống gì','đồ uống','đồ ăn','có món gì'].some(k=>t.includes(k))};
 
+// ---- owner: in-game F&B numbers
+function loadStats(){sock.emit('own:stats',s=>{if(!s)return;const box=$('#pStats');box.textContent='';const d=new Date(s.since);
+ const head=document.createElement('p');head.style.margin='0 0 6px';head.textContent='Từ '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' '+d.toLocaleDateString('vi-VN')+': '+s.orders+' phiếu, '+s.served+' lần lên món, giá trị tham khảo '+s.value.toLocaleString('vi-VN')+' nghìn đồng.';box.append(head);
+ if(!s.top.length){const p=document.createElement('p');p.textContent='Chưa có ai gọi món.';box.append(p);return}
+ const ol=document.createElement('ol');ol.style.cssText='margin:0;padding-left:20px;font-size:14px;opacity:1';for(const it of s.top){const li=document.createElement('li');li.textContent=it.n+' · '+it.q;ol.append(li)}box.append(ol)})}
+$('#pStatsBtn').onclick=loadStats;
+// ---- floor map: tables, bar, DJ, people
+const mapC=$('#map'),mx=mapC.getContext('2d');let mapOn=store.get('419map')!=='0',mapT=0;
+function setMap(on){mapOn=on;store.set('419map',on?'1':'0');mapC.hidden=!on;$('#mapBtn').setAttribute('aria-pressed',on)}
+$('#mapBtn').onclick=()=>setMap(!mapOn);
+function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(XR-XL),Hh/(VF-ZB)),X=x=>(x-XL)*s,Y=z=>(z-ZB)*s;
+ mx.clearRect(0,0,W,Hh);mx.lineWidth=2;mx.strokeStyle='rgba(243,230,211,.45)';mx.beginPath();
+ [[XL,ZB],[NX,ZB],[NX,NZ],[NX2,NZ],[NX2,NZ2],[XR,NZ2],[XR,ZF],[DX1,ZF],[DX1+.4,ZF],[DX1+.4,VF],[DX0-.4,VF],[DX0-.4,ZF],[XL,ZF],[XL,ZB]].forEach(([x,z],i)=>i?mx.lineTo(X(x),Y(z)):mx.moveTo(X(x),Y(z)));mx.stroke();
+ mx.fillStyle='#8a5a2e';mx.fillRect(X(BX-BW/2),Y(BZ0),BW*s,(ZF-BZ0)*s);mx.fillRect(X(BX-BW/2),Y(ARMZ-BW/2),(GATE0-BX+BW/2)*s,BW*s);
+ mx.fillStyle='rgba(233,165,74,.18)';mx.fillRect(X(BX+BW/2),Y(ARMZ+BW/2),(XR-BX-BW/2)*s,(ZF-ARMZ-BW/2)*s);
+ mx.fillStyle='#3a1f14';mx.strokeStyle='rgba(243,230,211,.3)';mx.lineWidth=1;mx.font='600 '+Math.round(s*.75)+'px Be Vietnam Pro,sans-serif';mx.textAlign='center';mx.textBaseline='middle';
+ for(const [id,py,w,d] of[['18',265,1.4,2.4],['17',582,1.4,2.4],['16',864,1.5,1.3],['15',1120,1.5,1.3],['14',1375,1.5,1.3]]){const cz=Q(py);mx.fillStyle='#5a2a18';mx.fillRect(X(TX-w/2),Y(cz-d/2),w*s,d*s);mx.fillStyle='#f3e6d3';mx.fillText(id,X(TX),Y(cz))}
+ mx.fillStyle='#2a1a3a';mx.fillRect(X(DJX-.45),Y(DJZ-1.1),.9*s,2.2*s);mx.fillStyle='#ff8ac0';mx.fillText('DJ',X(DJX),Y(DJZ));
+ mx.fillStyle='rgba(243,230,211,.6)';mx.fillText('KHO',X(3.6),Y(10.4));mx.fillText('Cửa',X((DX0+DX1)/2),Y(VF-.6));
+ const carry=ORD.list.find(o=>o.status==='carrying'&&o.runnerId===myId);
+ for(const [id,a] of others){const st=isStaffRole(a.role);mx.fillStyle=st?ROLE[a.role].c:a.color;mx.beginPath();mx.arc(X(a.x),Y(a.z),st?4:3.2,0,7);mx.fill();if(carry&&carry.by===id){mx.strokeStyle='#e9a54a';mx.lineWidth=2;mx.beginPath();mx.arc(X(a.x),Y(a.z),8,0,7);mx.stroke()}}
+ if(npc.g.visible){mx.fillStyle=ROLE.bartender.c;mx.beginPath();mx.arc(X(npc.x),Y(npc.z),3.5,0,7);mx.fill()}
+ const r=me.r,px=X(me.x),pz=Y(me.z);mx.fillStyle='#e9a54a';mx.beginPath();mx.moveTo(px+Math.sin(r)*8,pz+Math.cos(r)*8);mx.lineTo(px+Math.sin(r+2.5)*5,pz+Math.cos(r+2.5)*5);mx.lineTo(px+Math.sin(r-2.5)*5,pz+Math.cos(r-2.5)*5);mx.fill()}
+// ---- quality: drop the render resolution on phones that struggle
+let qT0=0,qN=0,qLevel=0;
+function qualityTick(now){if(!started)return;if(!qT0){qT0=now;qN=0;return}qN++;const el=now-qT0;if(el<4000)return;const fps=qN*1000/el;qT0=now;qN=0;
+ if(fps<26&&qLevel<2){qLevel++;renderer.setPixelRatio(qLevel===1?1:.75);resize()}}
 // ---- gate
-$('#go').onclick=()=>{ensureCtx();if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
+$('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
  if(sock&&sock.connected)join()};
 
@@ -1000,7 +1035,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  me.g.position.set(me.x,me.walk?Math.abs(Math.sin(now*.012))*.04:0,me.z);me.g.rotation.y=me.r;
  if(sock&&started&&myId&&now-lastSent>90){const k=me.x.toFixed(2)+','+me.z.toFixed(2)+','+me.r.toFixed(2);if(k!==sentKey){sock.emit('move',{x:+me.x.toFixed(2),z:+me.z.toFixed(2),r:+me.r.toFixed(2)});sentKey=k}lastSent=now}
  for(const a of others.values()){const k=Math.min(1,dt*8),moving=Math.hypot(a.tx-a.x,a.tz-a.z)>.02;a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;let dr=a.tr-a.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));a.r+=dr*k;a.g.position.set(a.x,moving?Math.abs(Math.sin(now*.012+a.bob))*.04:0,a.z);a.g.rotation.y=a.r}
- fnbTick(now);
+ fnbTick(now);qualityTick(now);if(mapOn&&now-mapT>250){mapT=now;drawMap()}
  const seated=!!mySeat,dist=seated?2.4:(innerWidth<innerHeight?4.2:3.6),pt=pitch,cyw=seated?yaw+.6:yaw;let cx=me.x-Math.sin(cyw)*dist*Math.cos(pt),cz=me.z-Math.cos(cyw)*dist*Math.cos(pt),cy=seated?2.0:1.55+Math.sin(pt)*dist;
  cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy);
  if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));(mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(me.x,1.3,me.z));

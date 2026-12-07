@@ -22,6 +22,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const SEAT_RE = /^(0[1-9]|1[0-3]|1[4-6]-[12]|1[78]-[1-4])$/;
 
+  const stats = { since: Date.now(), orders: 0, served: 0, value: 0, items: {} };   // in-game F&B since the server started
   const orders = new Map();
   const seats = new Map();     // seat id -> socket id
   let seq = 0;
@@ -39,6 +40,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
   function serve(o, runnerName) {
     o.status = 'served'; o.doneAt = Date.now(); if (runnerName) o.runnerName = runnerName;
     const g = players.get(o.by); if (!g) return;
+    stats.served++; for (const li of o.items) stats.value += li.p * li.q;
     if (o.type === 'drink') { g.hold = o.items[o.items.length - 1].k; io.emit('player', pub(g)); }
     to(o.by, 'served', { id: o.id, type: o.type, items: o.items, runner: o.runnerName || '419' });
   }
@@ -84,7 +86,8 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
       for (const type of ['drink', 'food']) {
         const its = items.filter(i => i.type === type); if (!its.length) continue;
         const o = { id: ++seq, by: socket.id, byName: p.n, place, type, items: its.map(({ type, ...r }) => r), status: 'new', ts: now, cook: 20000 + Math.random() * 15000 };
-        orders.set(o.id, o); made.push(o.id);
+        orders.set(o.id, o); made.push(o.id); stats.orders++;
+        for (const li of o.items) stats.items[li.k] = (stats.items[li.k] || 0) + li.q;
       }
       push(); cb({ ok: true, ids: made });
     });
@@ -134,6 +137,11 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
     socket.on('emote', k => {
       const p = me(); const now = Date.now(); if (!p || now - lastEmote < 1500 || !['cheers', 'wave', 'dance'].includes(k)) return; lastEmote = now;
       io.emit('emote', { id: socket.id, k });
+    });
+    socket.on('own:stats', cb => {
+      if (me()?.role !== 'owner' || typeof cb !== 'function') return;
+      const top = Object.entries(stats.items).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, q]) => ({ n: ITEMS.get(k)?.n || k, q, type: ITEMS.get(k)?.type }));
+      cb({ since: stats.since, orders: stats.orders, served: stats.served, value: stats.value, top, stock });
     });
     socket.on('hold:drop', () => { const p = me(); if (p?.hold) { p.hold = null; io.emit('player', pub(p)); } });
   }
