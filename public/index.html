@@ -684,7 +684,7 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('full',()=>showGate('Quán đã đầy, bạn thử lại sau nhé.'));
  sock.on('closed',()=>showGate('Quán đang tạm đóng cửa đón khách mới.'));
  sock.on('kicked',()=>showGate('Bạn đã được mời ra khỏi quán.'));
- sock.on('player',p=>{const isNew=!others.has(p.id)&&p.id!==myId;upsert(p);if(isNew&&started)logLine('','',p.n+' vừa bước vào quán',1)});
+ sock.on('player',p=>{const isNew=!others.has(p.id)&&p.id!==myId;upsert(p);if(isNew&&started){logLine('','',p.n+' vừa bước vào quán',1);if(isStaffRole(myRole)){doorbell();toast('🔔 '+p.n+' vừa bước vào quán');if(document.hidden)titleFlash(p.n)}}});
  sock.on('pos',b=>{for(const [id,x,z,r] of b){const a=others.get(id);if(a){a.tx=x;a.tz=z;a.tr=r}}});
  sock.on('left',id=>{closePeer(id,false);const a=others.get(id);if(a&&started)logLine('','',a.name+' đã rời quán',1);drop(id)});
  sock.on('count',n=>setNet(n+' người trong quán',1));
@@ -845,6 +845,11 @@ let ORD={list:[],stock:{},max:20,npc:{bar:true,run:true,back:true}},seen=new Set
 
 // tiny sounds for tickets
 function blip(kind){ensureCtx();if(!actx)return;const t=actx.currentTime,notes=kind==='ready'?[784,1047]:kind==='new'?[660,660]:[523];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.14);g.gain.linearRampToValueAtTime(.12,t+i*.14+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.14+.22);o.connect(g);g.connect(actx.destination);o.start(t+i*.14);o.stop(t+i*.14+.25)})}
+// Door bell: a soft brass shop bell, two strikes, heard by the owner and staff when someone walks in.
+function doorbell(){doorbell.n=(doorbell.n||0)+1;ensureCtx();if(!actx)return;const t0=actx.currentTime+.02,out=actx.createGain();out.gain.value=.2;out.connect(actx.destination);
+ [[1319,0],[1047,.32]].forEach(([f,dt])=>[[1,1,2.2],[2.76,.35,.9],[5.4,.16,.5],[8.9,.07,.3]].forEach(([m,a,dec])=>{const o=actx.createOscillator(),g=actx.createGain(),t=t0+dt;o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+dec);o.connect(g);g.connect(out);o.start(t);o.stop(t+dec+.05)}));
+ setTimeout(()=>out.disconnect(),3200)}
+function titleFlash(n){const base=titleFlash.base||(titleFlash.base=document.title);let i=0;clearInterval(titleFlash.t);titleFlash.t=setInterval(()=>{document.title=i++%2?base:'🔔 '+n+' vào quán';if(!document.hidden&&i>1){clearInterval(titleFlash.t);document.title=base}},1000)}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3800)}
 const fnbLog=t=>{logLine('','',t,1);const L=$('#log');L.lastChild&&L.lastChild.classList.add('fnb')};
 
