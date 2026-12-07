@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: game-419
+    name: 419onlinebar
     runtime: node
     plan: free
     buildCommand: npm install

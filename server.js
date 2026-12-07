@@ -20,6 +20,9 @@ const ROLES = ['guest', 'bartender', 'server', 'barback', 'dj'];   // 'owner' ch
 
 const app = express();
 app.disable('x-powered-by');
+// The bar moved to 419onlinebar.onrender.com: the old address sends everyone there.
+const OLD_HOSTS = ['game-419.onrender.com'], HOME = 'https://419onlinebar.onrender.com';
+app.use((req, res, next) => OLD_HOSTS.includes(req.headers.host) && req.path !== '/health' ? res.redirect(301, HOME + req.originalUrl) : next());
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules/three/build'), { maxAge: '30d' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (_, res) => res.json({ ok: true, players: players.size }));
