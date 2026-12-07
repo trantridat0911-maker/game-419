@@ -93,6 +93,13 @@ button,input{font:inherit;color:inherit}
 #quick .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(400px,92vw)}
 #quick .q,#quick .em{min-height:40px;padding:0 13px;border-radius:99px;border:1px solid rgba(243,230,211,.2);background:rgba(16,11,9,.9);cursor:pointer;font-size:14px}
 #quick .em{border-color:rgba(233,165,74,.5)}
+#quick .emg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(400px,92vw)}
+#quick .emg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;padding:0 2px;border-radius:14px;border:1px solid rgba(233,165,74,.35);background:rgba(16,11,9,.92);cursor:pointer;font-size:11.5px;line-height:1.1;color:#f3e6d3}
+#quick .emg button b{font-size:22px;line-height:1;font-weight:400}
+#quick .emg button:active{transform:scale(.94);background:rgba(233,165,74,.25)}
+@media (max-width:420px){#quick .emg{grid-template-columns:repeat(4,1fr)}}
+.tag .fx{position:absolute;left:50%;bottom:100%;font-size:24px;pointer-events:none;animation:fxUp 1.7s ease-out forwards}
+@keyframes fxUp{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-70px) scale(1)}}
 #quick form{display:flex;gap:6px}
 #quick input{width:min(240px,60vw);height:44px;border-radius:99px;border:1px solid rgba(243,230,211,.25);background:rgba(10,7,6,.92);padding:0 14px;font-size:16px}
 #log{left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 48px);width:min(330px,62vw);max-height:30vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.4;mask-image:linear-gradient(to bottom,transparent,#000 22%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);pointer-events:auto;scrollbar-width:none}
@@ -134,7 +141,7 @@ button,input{font:inherit;color:inherit}
 <div class="hud" id="act" hidden></div>
 <div class="hud" id="quick">
   <div class="row"><button class="em" id="shareBtn">Mời bạn vào quán</button></div>
-  <div class="row"><button class="em" data-e="cheers">Cụng ly</button><button class="em" data-e="wave">Vẫy tay</button><button class="em" data-e="dance">Nhảy</button></div>
+  <div class="emg" id="emg" aria-label="Biểu cảm"></div>
   <div class="row"><button class="q">Chào mọi người</button><button class="q">Ra quầy làm ly không?</button><button class="q">Bài này hay quá</button><button class="q">Cho mình xem menu</button></div>
   <form id="say"><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
 </div>
@@ -688,7 +695,7 @@ const visorG=new T.BoxGeometry(.2,.06,.06);visorG.translate(0,1.42,.15);
 const badgeG=new T.BoxGeometry(.12,.08,.03);badgeG.translate(.08,1.02,.22);
 const collarG=new T.TorusGeometry(.17,.025,6,20);collarG.rotateX(Math.PI/2);collarG.translate(0,1.22,0);
 class Avatar{
- constructor(name,color,me){this.g=new T.Group();this.head=std({color,roughness:.5});this.body=std({color,roughness:.5});this.badgeM=new T.MeshBasicMaterial({color:'#fff'});
+ constructor(name,color,me){this.g=new T.Group();this.g.rotation.order='YXZ';this.head=std({color,roughness:.5});this.body=std({color,roughness:.5});this.badgeM=new T.MeshBasicMaterial({color:'#fff'});
   this.badge=new T.Mesh(badgeG,this.badgeM);this.collar=new T.Mesh(collarG,this.badgeM);this.badge.visible=this.collar.visible=false;
   this.g.add(new T.Mesh(bodyG,this.body),new T.Mesh(headG,this.head),new T.Mesh(visorG,new T.MeshBasicMaterial({color:'#1a120e'})),this.badge,this.collar);scene.add(this.g);
   this.el=document.createElement('div');this.el.className='tag';this.say=document.createElement('span');this.say.className='say';this.nm=document.createElement('b');this.rl=document.createElement('i');this.el.append(this.say,this.nm,this.rl);$('#labels').append(this.el);
@@ -713,7 +720,7 @@ function collide(a,staff){const inR=a.z<ZB;
  for(const c of colliders){if(c.staff&&staff)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
-if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false}};
+if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // joystick (left) + look (anywhere else)
@@ -754,7 +761,7 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('disconnect',()=>{setNet('Đang kết nối lại…',0);for(const id of [...vpeers.keys()])closePeer(id,false)});
  sock.on('rtc',m=>onRtc(m));
  sock.on('orders',d=>onOrders(d));
- sock.on('emote',({id,k})=>{if(id===myId)return;const a=others.get(id);if(a)emoteAnim(a,k)});
+ sock.on('emote',({id,k,to})=>{if(id===myId)return;const a=others.get(id);if(a)emoteAnim(a,k,to)});
  sock.on('ready',d=>{const o=myTk.get(d.id);toast((d.type==='food'?'Bếp Lamie đã làm xong món':'Ly của bạn đã pha xong')+'. Đang chờ mang ra.')});
  sock.on('served',d=>{blip('ready');const names=d.items.map(i=>i.n+(i.q>1?' ×'+i.q:'')).join(', ');toast('Đã lên: '+names);fnbLog(d.runner+' vừa mang ra: '+names+(d.type==='drink'?'. Bấm Cụng ly để cụng với mọi người.':''));const o=myTk.get(d.id);if(o){o.status='served';o.runner=d.runner}if(!$('#menu').hidden&&menuTab==='mine')renderMine()});
  sock.on('music',m=>setMusic(m));
@@ -959,15 +966,32 @@ function makeGlass(k,scale=1){const it=ITEM.get(k)||{glass:'rocks',color:'#e9a54
  g.scale.setScalar(scale);return g}
 Avatar.prototype.setHold=function(k){if(this.holdK===k)return;this.holdK=k;if(this.holdM){this.g.remove(this.holdM);this.holdM=null}if(k&&ITEM.size){this.holdM=makeGlass(k,1.5);this.holdM.position.set(.27,.98,.14);this.g.add(this.holdM)}};
 Avatar.prototype.setTray=function(on){if(!!this.trayM===on)return;if(on){this.trayM=cyl(.16,.16,.015,mBrass,0,0,0,18);scene.remove(this.trayM);this.trayM.position.set(.3,1.02,.2);this.g.add(this.trayM)}else{this.g.remove(this.trayM);this.trayM=null}};
-function emoteAnim(a,k){a.emote={k,t0:performance.now()};if(k==='cheers')a.speak('Cheers!');else if(k==='wave')a.speak('Xin chào!')}
+const avOf=id=>id===myId?me:others.get(id);
+Avatar.prototype.fx=function(ch,n=1){for(let i=0;i<n;i++)setTimeout(()=>{const s=document.createElement('span');s.className='fx';s.textContent=ch;s.style.setProperty('--dx',(Math.random()*40-20).toFixed(0)+'px');this.el.append(s);setTimeout(()=>s.remove(),1800)},i*260)};
+function emoteAnim(a,k,to){const E=EM.get(k);if(!E)return;const t0=performance.now();a.emote={k,t0,dur:E.dur,to:to||null};
+ const p=to?avOf(to):null;if(p&&(k==='hug'||k==='lean'))p.emote={k,t0,dur:E.dur,to:a===me?myId:[...others].find(([,v])=>v===a)?.[0],mirror:1};
+ if(k==='cheers')a.speak('Cheers!');else if(k==='wave')a.speak('Xin chào!');
+ const fx={happy:['✨',3],laugh:['😂',2],clap:['👏',3],heart:['❤️',4],sad:['💧',2],hug:['🤗',2],lean:['💞',3],jump:['🙌',1],dance:['🎵',4],bow:['🙇',1]}[k];
+ if(fx){a.fx(fx[0],fx[1]);if(p&&k==='lean')p.fx('💞',2)}}
 // pose: seated, emotes, glass raise. Runs after the movement step every frame.
 function pose(a,now){const s=a===me?mySeat:(a.seat?spotById(a.seat):null);
  if(s){a.x=a.tx=s.x;a.z=a.tz=s.z;a.g.position.set(s.x,s.y-.33,s.z);a.g.rotation.y=s.ry}
- const e=a.emote;if(e){const t=(now-e.t0)/1000;if(t>(e.k==='dance'?4:1.4))a.emote=null;else{
-  if(e.k==='dance'){a.g.position.y+=Math.abs(Math.sin(t*7))*.12;a.g.rotation.y+=Math.sin(t*5)*.4}
-  if(e.k==='wave')a.g.rotation.z=Math.sin(t*14)*.08*(1-t/1.4);
+ const e=a.emote;if(e){const t=(now-e.t0)/1000,u=t/(e.dur||1.4),env=Math.sin(Math.min(1,u)*Math.PI);if(t>(e.dur||1.4))a.emote=null;else{
+  a.g.rotation.x=0;a.g.rotation.z=0;const G=a.g;
+  if(e.k==='dance'){G.position.y+=Math.abs(Math.sin(t*7))*.12;G.rotation.y+=Math.sin(t*5)*.4;G.rotation.z=Math.sin(t*7)*.08}
+  if(e.k==='wave')G.rotation.z=Math.sin(t*14)*.08*(1-u);
+  if(e.k==='jump'){const ph=(t%.65)/.65;G.position.y+=Math.max(0,Math.sin(ph*Math.PI))*.55;G.rotation.x=-Math.sin(ph*Math.PI)*.08}
+  if(e.k==='happy'){G.position.y+=Math.abs(Math.sin(t*9))*.1;G.rotation.y+=Math.min(1,t/1.2)*Math.PI*2}
+  if(e.k==='laugh'){G.rotation.x=-.18*env+Math.sin(t*28)*.03;G.position.y+=Math.abs(Math.sin(t*20))*.025}
+  if(e.k==='clap'){G.position.y+=Math.abs(Math.sin(t*12))*.03;G.rotation.x=Math.sin(t*12)*.04}
+  if(e.k==='bow')G.rotation.x=.55*Math.sin(Math.min(1,t/1.5)*Math.PI);
+  if(e.k==='sad'){G.rotation.x=.28*Math.min(1,t/.6)*(t>e.dur-.5?(e.dur-t)/.5:1);G.position.y-=.05*env}
+  if(e.k==='heart'){G.position.y+=Math.abs(Math.sin(t*6))*.05;G.rotation.z=Math.sin(t*4)*.06}
+  if((e.k==='hug'||e.k==='lean')&&e.to){const p=avOf(e.to);if(p){const dx=p.x-a.x,dz=p.z-a.z,d=Math.hypot(dx,dz)||1;
+    if(e.k==='hug'){const k=env*Math.min(.75,Math.max(0,(d-.5)/2));G.rotation.y=Math.atan2(dx,dz);G.position.x+=dx/d*k;G.position.z+=dz/d*k;G.rotation.x=.16*env}
+    else{const side=(dx*Math.cos(a.r)-dz*Math.sin(a.r))/d,k=env*Math.min(.55,Math.max(0,(d-.42)/2));G.position.x+=dx/d*k;G.position.z+=dz/d*k;G.rotation.z=-Math.sign(side||1)*.3*env}}}
   if(e.k==='cheers'&&a.holdM)a.holdM.position.y=.98+Math.sin(Math.min(1,t/1.2)*Math.PI)*.42}}
- if(!a.emote){a.g.rotation.z=0;if(a.holdM)a.holdM.position.y=.98}}
+ if(!a.emote){a.g.rotation.z=0;a.g.rotation.x=0;if(a.holdM)a.holdM.position.y=.98}}
 
 // ---- the stock corner behind the bar, near the entrance (bar back refills here)
 {const crate=std({color:'#5a3a22',roughness:.8});for(const [x,y,z] of[[3.25,.2,10.55],[3.25,.6,10.55],[3.95,.2,10.55]])box(.6,.4,.42,crate,x,y,z);
@@ -1100,8 +1124,18 @@ function fnbTick(now){
  if(!started){$('#act').hidden=true;return}
  const A=actions(),key=A.map(a=>a[0]).join('|');if(key!==actKey){actKey=key;const box=$('#act');box.textContent='';for(const [t,fn,sec] of A){const b=document.createElement('button');b.textContent=t;if(sec)b.className='sec';b.onclick=()=>{fn();actKey=''};box.append(b)}box.hidden=!A.length}
  if(!$('#menu').hidden)renderCart();if($('#board').classList.contains('open')&&now-(fnbTick.b||0)>1500){fnbTick.b=now;renderBoard()}}
-$('#cheersBtn').onclick=()=>{sock.emit('emote','cheers');emoteAnim(me,'cheers')};
-for(const b of document.querySelectorAll('#quick .em'))b.onclick=()=>{sock.emit('emote',b.dataset.e);emoteAnim(me,b.dataset.e);$('#quick').classList.remove('open')};
+$('#cheersBtn').onclick=()=>{sock.emit('emote',{k:'cheers'});emoteAnim(me,'cheers')};
+// emotes: buttons in the chat panel, number keys 1–9 / 0 / - / = on a keyboard
+const EMOTE=[['wave','👋','Vẫy tay',1.4],['dance','💃','Nhảy',4],['jump','🙌','Bật nhảy',1.3],['happy','😄','Vui',2],['laugh','😂','Cười',2],['clap','👏','Vỗ tay',2],
+ ['bow','🙇','Cúi chào',1.8],['heart','❤️','Thả tim',2],['sad','😢','Buồn',2.6],['hug','🤗','Ôm',2.6],['lean','🥰','Kề đầu',3.2],['cheers','🥂','Cụng ly',1.4]];
+const EM=new Map(EMOTE.map(e=>[e[0],{ch:e[1],t:e[2],dur:e[3]}]));
+function partner(){let best=null,bd=1.9;for(const [id,a] of others){if(inRm(a)!==inRm(me))continue;const d=Math.hypot(a.x-me.x,a.z-me.z);if(d<bd){bd=d;best=id}}return best}
+function doEmote(k){if(!started)return;let to=null;
+ if(k==='hug'||k==='lean'){to=partner();if(!to){toast(k==='hug'?'Đứng sát một người rồi bấm Ôm.':'Đứng cạnh một người rồi bấm Kề đầu.');return}}
+ if(k==='cheers'&&!me.holdK){toast('Gọi một ly rồi cụng với mọi người nhé.')}
+ sock.emit('emote',{k,to});emoteAnim(me,k,to);$('#quick').classList.remove('open')}
+{const g=$('#emg');for(const [k,ch,t] of EMOTE){const b=document.createElement('button');b.type='button';b.dataset.e=k;const i=document.createElement('b');i.textContent=ch;b.append(i,document.createTextNode(t));b.onclick=()=>doEmote(k);g.append(b)}}
+addEventListener('keydown',e=>{if(!started||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234567890-='.indexOf(e.key);if(i>=0&&EMOTE[i])doEmote(EMOTE[i][0])});
 $('#cartGo').onclick=sendOrder;
 
 // ---- menu window

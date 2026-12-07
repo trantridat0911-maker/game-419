@@ -137,9 +137,16 @@ module.exports = function fnb(io, { players, pub, clean, clamp, inRoom }) {
       if (p.seat) seats.delete(p.seat); seats.set(id, socket.id); p.seat = id; io.emit('player', pub(p)); cb({ ok: true });
     });
     socket.on('seat:leave', () => { const p = me(); if (p?.seat) { seats.delete(p.seat); p.seat = null; io.emit('player', pub(p)); } });
-    socket.on('emote', k => {
-      const p = me(); const now = Date.now(); if (!p || now - lastEmote < 1500 || !['cheers', 'wave', 'dance'].includes(k)) return; lastEmote = now;
-      io.emit('emote', { id: socket.id, k });
+    // Emotes. Hug and lean-in need a partner standing close by, on the same side of the meeting-room wall.
+    const EMOTES = ['cheers', 'wave', 'dance', 'jump', 'happy', 'laugh', 'clap', 'bow', 'heart', 'sad', 'hug', 'lean'], PAIRED = ['hug', 'lean'];
+    socket.on('emote', d => {
+      const p = me(), now = Date.now(); const k = typeof d === 'string' ? d : d?.k;
+      if (!p || now - lastEmote < 1200 || !EMOTES.includes(k)) return;
+      let to = null;
+      if (PAIRED.includes(k)) { const q = players.get(d?.to); if (!q || q.id === p.id || dist(p, q) > 2.2 || !!inRoom?.(p) !== !!inRoom?.(q)) return; to = q.id; }
+      lastEmote = now;
+      if (inRoom?.(p)) { for (const q of players.values()) if (inRoom(q)) io.to(q.id).emit('emote', { id: socket.id, k, to }); }   // what happens in the meeting room stays there
+      else io.emit('emote', { id: socket.id, k, to });
     });
     socket.on('own:stats', cb => {
       if (me()?.role !== 'owner' || typeof cb !== 'function') return;
