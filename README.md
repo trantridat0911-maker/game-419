@@ -88,3 +88,9 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Chỉ chủ quán và khách được chủ quán mời mới vào được: Quản lý quán → danh sách người → **Mời vào phòng** / **Thu phòng họp**. Thu quyền khi khách đang ở trong thì khách được đưa ra ngoài cửa.
 - Cách âm thật: máy chủ không chuyển tín hiệu giọng nói giữa trong và ngoài phòng, ai bước qua cửa thì kết nối giọng nói với phía bên kia bị cắt ngay. Chat trong phòng chỉ người trong phòng thấy (có dấu 🔒) và không lưu lại.
 - Gọi món trong phòng: quản gia 419 mang vào, nhân viên phục vụ không vào phòng.
+
+## Micro: khi kết nối trực tiếp không được
+
+- Giọng nói đi thẳng giữa các máy (WebRTC). Nếu sau 5 giây hai máy không nối thẳng được (mạng 4G chặn, trình duyệt cũ), giọng nói tự đi qua máy chủ game ở chất lượng điện thoại, không cần dịch vụ TURN bên ngoài. Chỉ gửi khi đang nói, không ghi âm, không lưu.
+- Trình duyệt trong Zalo/Facebook/Messenger thường chặn micro: game hướng dẫn khách mở bằng Safari hoặc Chrome.
+- Lỗi xin quyền micro có hướng dẫn riêng cho từng trường hợp (bị chặn, không có micro, ứng dụng khác đang dùng).

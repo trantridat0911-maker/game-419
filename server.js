@@ -81,6 +81,12 @@ function zoneCheck(p, wasIn) {
   }
   io.emit('player', pub(p));
 }
+const vrSubs = new Map(), vrOn = new Set();   // listener -> speakers it hears through the server; speakers currently streaming
+function vrNeed() {
+  const need = new Set(); for (const set of vrSubs.values()) for (const id of set) need.add(id);
+  for (const id of need) if (!vrOn.has(id)) { vrOn.add(id); io.to(id).emit('vr:need', true); }
+  for (const id of [...vrOn]) if (!need.has(id)) { vrOn.delete(id); io.to(id).emit('vr:need', false); }
+}
 function bounce(p, pos) { p.x = pos.x; p.z = pos.z; io.to(p.id).emit('room:out', { x: p.x, z: p.z }); }
 
 // ---------- DJ booth: one YouTube track playing in sync for the whole bar ----------
@@ -217,6 +223,23 @@ io.on('connection', socket => {
     if (JSON.stringify(m.data || {}).length > 16000) return;
     io.to(m.to).emit('rtc', { from: socket.id, data: m.data });
   });
+  // Voice relay through the server, for pairs whose direct link can't be made. Listener says whom it needs; speaker streams only then.
+  socket.on('vr:sub', ids => {
+    if (!players.has(socket.id) || !Array.isArray(ids)) return;
+    const set = new Set(ids.slice(0, 16).filter(id => typeof id === 'string' && id !== socket.id && players.has(id)));
+    if (set.size) vrSubs.set(socket.id, set); else vrSubs.delete(socket.id);
+    vrNeed();
+  });
+  let vrBytes = 0, vrT = Date.now();
+  socket.on('vr:a', b => {
+    const p = players.get(socket.id); if (!p || !p.mic || p.vm || !Buffer.isBuffer(b) || b.length > 2000) return;
+    const now = Date.now(); vrBytes = Math.max(0, vrBytes - (now - vrT) * 20) + b.length; vrT = now; if (vrBytes > 40000) return;   // ~20 KB/s ceiling
+    for (const [lid, set] of vrSubs) {
+      if (!set.has(socket.id)) continue; const q = players.get(lid);
+      if (!q || inRoom(q) !== inRoom(p) || (!p.pa && Math.hypot(q.x - p.x, q.z - p.z) > 9)) continue;
+      io.to(lid).volatile.emit('vr:a', { from: socket.id, b });
+    }
+  });
   socket.on('voice', d => {
     const p = players.get(socket.id); if (!p) return;
     const mic = !!d?.mic && !p.vm;
@@ -261,6 +284,7 @@ io.on('connection', socket => {
 
   socket.on('disconnect', () => {
     muted.delete(socket.id); dirty.delete(socket.id); roomPass.delete(socket.id);
+    vrSubs.delete(socket.id); vrOn.delete(socket.id); for (const set of vrSubs.values()) set.delete(socket.id); vrNeed();
     fnb.leave(socket.id, players.get(socket.id));
     if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); fnb.push(); }
   });

@@ -720,7 +720,7 @@ function collide(a,staff){const inR=a.z<ZB;
  for(const c of colliders){if(c.staff&&staff)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
-if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
+if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),relay:()=>({need:relayNeed,sending:!!relayNode,sent:relaySent,sub:relaySubKey,inn:[...relayIn].map(([id,R])=>[id,+R.gain.gain.value.toFixed(2),Math.round(performance.now()-R.at)]),talking:[...others.values()].map(a=>[a.name,!!a.talking])}),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // joystick (left) + look (anywhere else)
@@ -758,14 +758,16 @@ function showGate(msg){started=false;$('#gate').classList.remove('hide');$('#gat
 function announce(t){const a=$('#ann');a.textContent=t;a.classList.add('on');clearTimeout(announce.t);announce.t=setTimeout(()=>a.classList.remove('on'),9000)}
 if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('connect',()=>{setNet('Đã kết nối',1);if(started)join()});
- sock.on('disconnect',()=>{setNet('Đang kết nối lại…',0);for(const id of [...vpeers.keys()])closePeer(id,false)});
+ sock.on('disconnect',()=>{setNet('Đang kết nối lại…',0);for(const id of [...vpeers.keys()])closePeer(id,false);for(const id of [...relayIn.keys()])relayDrop(id);relaySubKey='';relayNeed=false;relayStop()});
  sock.on('rtc',m=>onRtc(m));
+ sock.on('vr:a',m=>{if(m&&m.from&&m.b)relayPlay(m.from,m.b)});
+ sock.on('vr:need',on=>{relayNeed=!!on;relayUpdate()});
  sock.on('orders',d=>onOrders(d));
  sock.on('emote',({id,k,to})=>{if(id===myId)return;const a=others.get(id);if(a)emoteAnim(a,k,to)});
  sock.on('ready',d=>{const o=myTk.get(d.id);toast((d.type==='food'?'Bếp Lamie đã làm xong món':'Ly của bạn đã pha xong')+'. Đang chờ mang ra.')});
  sock.on('served',d=>{blip('ready');const names=d.items.map(i=>i.n+(i.q>1?' ×'+i.q:'')).join(', ');toast('Đã lên: '+names);fnbLog(d.runner+' vừa mang ra: '+names+(d.type==='drink'?'. Bấm Cụng ly để cụng với mọi người.':''));const o=myTk.get(d.id);if(o){o.status='served';o.runner=d.runner}if(!$('#menu').hidden&&menuTab==='mine')renderMine()});
  sock.on('music',m=>setMusic(m));
- sock.on('vmuted',on=>{vmuted=!!on;if(on){setMic(false);logLine('','','Chủ quán đã tắt micro của bạn.',1)}else logLine('','','Chủ quán đã mở lại micro cho bạn.',1);renderMic()});
+ sock.on('vmuted',on=>{vmuted=!!on;relayUpdate();if(on){setMic(false);logLine('','','Chủ quán đã tắt micro của bạn.',1)}else logLine('','','Chủ quán đã mở lại micro cho bạn.',1);renderMic()});
  sock.on('init',d=>{if(Array.isArray(d.ice))ICE=d.ice;if(d.music)setMusic(d.music);for(const id of [...others.keys()])drop(id);(d.players||[]).forEach(upsert);$('#log').textContent='';(d.history||[]).forEach(m=>logLine(m.n,m.c,m.t,0,m.role));if(d.state)applyState(d.state);setNet((d.players||[]).length+' người trong quán',1)});
  sock.on('joined',d=>{if(ownerKey&&d.role!=='owner'){ownerKey=null;store.set('419owner',null);logLine('','','Khóa chủ quán không đúng. Bạn vào quán với tư cách khách.',1)}myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}$('#ownBtn').hidden=d.role!=='owner';mySeat=null;renderPeople();renderMic();renderDJ();renderBoard()});
  sock.on('badcode',()=>{staffCode=null;store.set('419staff',null);$('#code').value='';logLine('','','Mã nhân viên không hợp lệ hoặc đã bị thu hồi. Bạn vào quán với tư cách khách.',1)});
@@ -818,70 +820,124 @@ function renderPeople(){const box=$('#pPeople');if(!box||!$('#own').classList.co
    row.append(sel,rp,mu,vm,k)}
   box.append(row)}}
 
-// ---- voice: proximity chat, peer to peer (WebRTC). Nothing is recorded or stored.
+// ---- voice: proximity chat. Peer to peer (WebRTC) first; when a direct link can't be made (strict 4G/NAT, old browsers)
+// the voice goes through the game server instead, compressed to phone quality. Nothing is recorded or stored.
 let ICE=[{urls:['stun:stun.l.google.com:19302']}];
 let actx=null,micStream=null,micOn=false,vmuted=false,paOn=false,myLevel=0,myAn=null,voiceNoted=false;
 const vpeers=new Map();
 const V_NEAR=6,V_FAR=8,V_MAX=8;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function ensureCtx(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume().catch(()=>{})}
+const HAS_RTC=typeof RTCPeerConnection==='function';
+const UA=navigator.userAgent,INAPP=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Messenger|Line\/|TikTok|musical_ly|Bytedance|; wv\)/i.test(UA),IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function ensureCtx(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state!=='running')actx.resume().catch(()=>{})}
+// phones suspend audio after a call, a notification or switching apps: wake it on the next touch
+for(const ev of['pointerdown','touchend','keydown'])addEventListener(ev,()=>{if(actx&&actx.state!=='running')actx.resume().catch(()=>{})},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().catch(()=>{})});
 const sendRtc=(to,data)=>sock&&sock.emit('rtc',{to,data});
-function makePeer(id){let P=vpeers.get(id);if(P)return P;
- const pc=new RTCPeerConnection({iceServers:ICE});P={pc,polite:String(myId)<String(id),making:false,ignore:false,level:0};vpeers.set(id,P);
+const sameSide=a=>!!a.rm===inRm(me);
+async function setLocal(pc){try{await pc.setLocalDescription()}catch(e){await pc.setLocalDescription(pc.signalingState==='have-remote-offer'?await pc.createAnswer():await pc.createOffer())}}   // older Safari
+function makePeer(id){let P=vpeers.get(id);if(P)return P;if(!HAS_RTC)return null;
+ let pc;try{pc=new RTCPeerConnection({iceServers:ICE})}catch(e){return null}
+ P={id,pc,polite:String(myId)<String(id),making:false,ignore:false,level:0,q:Promise.resolve(),born:performance.now()};vpeers.set(id,P);
  if(micStream)for(const t of micStream.getAudioTracks())pc.addTrack(t,micStream);
- pc.onnegotiationneeded=async()=>{try{P.making=true;await pc.setLocalDescription();sendRtc(id,{d:pc.localDescription})}catch(e){}finally{P.making=false}};
+ pc.onnegotiationneeded=async()=>{try{P.making=true;await setLocal(pc);sendRtc(id,{d:pc.localDescription})}catch(e){}finally{P.making=false}};
  pc.onicecandidate=({candidate})=>{if(candidate)sendRtc(id,{c:candidate})};
  pc.ontrack=e=>attachAudio(P,e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]));
- pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')closePeer(id,false)};
+ pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==='failed'){P.failed=true;try{pc.restartIce&&pc.restartIce()}catch(e){}}};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState==='closed')closePeer(id,false);if(pc.connectionState==='failed')P.failed=true};
  return P}
 function closePeer(id,notify){const P=vpeers.get(id);if(!P)return;vpeers.delete(id);try{P.pc.close()}catch(e){}
  try{P.src&&P.src.disconnect();P.gain&&P.gain.disconnect()}catch(e){}if(P.audio){P.audio.srcObject=null;P.audio.remove()}if(notify)sendRtc(id,{bye:1});const a=others.get(id);if(a)a.talking=false}
 function attachAudio(P,stream){if(P.stream===stream)return;P.stream=stream;
- const el=document.createElement('audio');el.autoplay=true;el.playsInline=true;el.srcObject=stream;document.body.append(el);P.audio=el;
+ const el=document.createElement('audio');el.autoplay=true;el.playsInline=true;el.setAttribute('playsinline','');el.srcObject=stream;document.body.append(el);P.audio=el;
  ensureCtx();
  if(actx&&actx.createMediaStreamSource){el.muted=true;el.play().catch(()=>{});   // Chrome needs the element playing (muted) for Web Audio to receive remote audio
   P.src=actx.createMediaStreamSource(stream);P.gain=actx.createGain();P.gain.gain.value=0;P.an=actx.createAnalyser();P.an.fftSize=256;P.buf=new Uint8Array(P.an.fftSize);
   P.pan=actx.createStereoPanner?actx.createStereoPanner():null;P.src.connect(P.an);P.src.connect(P.gain);if(P.pan){P.gain.connect(P.pan);P.pan.connect(actx.destination)}else P.gain.connect(actx.destination)}
  else{el.muted=false;el.play().catch(()=>{})}}
 function levelOf(an,buf){an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}
-async function onRtc({from,data}){const a=others.get(from);if(!a||!data)return;
+// signalling for one peer is handled strictly in order: an ICE candidate must never overtake the offer it belongs to
+function onRtc({from,data}){const a=others.get(from);if(!a||!data)return;
  if(data.bye){closePeer(from,false);return}
- if(!!a.rm!==inRm(me))return;
+ if(!sameSide(a))return;
  const d=Math.hypot(a.x-me.x,a.z-me.z);if(!vpeers.has(from)&&d>V_FAR&&!a.pa&&!paOn){sendRtc(from,{bye:1});return}
- const P=makePeer(from),pc=P.pc;
- try{if(data.d){const collision=data.d.type==='offer'&&(P.making||pc.signalingState!=='stable');P.ignore=!P.polite&&collision;if(P.ignore)return;
-   await pc.setRemoteDescription(data.d);if(data.d.type==='offer'){await pc.setLocalDescription();sendRtc(from,{d:pc.localDescription})}}
-  else if(data.c){try{await pc.addIceCandidate(data.c)}catch(e){if(!P.ignore)throw e}}}catch(e){}}
+ const P=makePeer(from);if(!P)return;P.q=P.q.then(()=>handleRtc(P,data)).catch(()=>{})}
+async function handleRtc(P,data){const pc=P.pc;if(pc.signalingState==='closed')return;
+ if(data.d){const collision=data.d.type==='offer'&&(P.making||pc.signalingState!=='stable');P.ignore=!P.polite&&collision;if(P.ignore)return;
+  if(collision){try{await pc.setLocalDescription({type:'rollback'})}catch(e){}}
+  await pc.setRemoteDescription(data.d);
+  for(const c of P.pend||[])try{await pc.addIceCandidate(c)}catch(e){}P.pend=null;
+  if(data.d.type==='offer'){await setLocal(pc);sendRtc(P.id,{d:pc.localDescription})}}
+ else if(data.c){if(!pc.remoteDescription){(P.pend=P.pend||[]).push(data.c);return}try{await pc.addIceCandidate(data.c)}catch(e){}}}
+function micError(e){const n=e&&e.name||'';
+ if(INAPP)return 'Ứng dụng này (Zalo, Facebook, Messenger…) không cho game dùng micro. Bấm dấu ⋯ ở góc trên, chọn "Mở bằng trình duyệt" (Safari hoặc Chrome) rồi vào lại quán.';
+ if(n==='NotAllowedError'||n==='SecurityError')return IOS?'Micro đang bị chặn. Vào Cài đặt → Safari → Micro → chọn Hỏi hoặc Cho phép, rồi tải lại trang.':'Micro đang bị chặn. Bấm biểu tượng ổ khóa cạnh địa chỉ trang → Micro → Cho phép, rồi tải lại trang.';
+ if(n==='NotFoundError'||n==='OverconstrainedError')return 'Không tìm thấy micro trên thiết bị này.';
+ if(n==='NotReadableError'||n==='AbortError')return 'Micro đang bị ứng dụng khác dùng (cuộc gọi, Zoom, ghi âm…). Tắt ứng dụng đó rồi bấm Micro lại.';
+ return 'Chưa mở được micro. Hãy cho phép trang dùng micro trong cài đặt trình duyệt rồi thử lại.'}
 async function setMic(on){
  if(on&&vmuted){logLine('','','Chủ quán đang tắt micro của bạn.',1);return}
  if(on&&!micStream){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){logLine('','','Trình duyệt này không hỗ trợ micro.',1);return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){const t=INAPP?micError():'Trình duyệt này không hỗ trợ micro. Hãy mở quán bằng Safari hoặc Chrome bản mới.';logLine('','',t,1);toast(t);return}
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
-  catch(e){logLine('','','Chưa mở được micro. Hãy cho phép trang dùng micro trong cài đặt trình duyệt rồi thử lại.',1);return}
+  catch(e){if(e&&(e.name==='OverconstrainedError'||e.name==='NotReadableError'||e.name==='TypeError')){try{micStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e2){e=e2}}
+   if(!micStream){const t=micError(e);logLine('','',t,1);toast(t);return}}
   ensureCtx();if(actx){const s=actx.createMediaStreamSource(micStream);myAn=actx.createAnalyser();myAn.fftSize=256;myAn.buf=new Uint8Array(256);s.connect(myAn)}
-  for(const P of vpeers.values())for(const t of micStream.getAudioTracks())P.pc.addTrack(t,micStream)}
+  micStream.getAudioTracks().forEach(t=>t.onended=()=>{micStream=null;micOn=false;relayStop();for(const id of [...vpeers.keys()])closePeer(id,true);sock&&sock.emit('voice',{mic:false});renderMic();logLine('','','Micro vừa bị ngắt (có cuộc gọi hoặc ứng dụng khác dùng micro). Bấm Micro để bật lại.',1)});
+  for(const P of vpeers.values())for(const t of micStream.getAudioTracks())try{P.pc.addTrack(t,micStream)}catch(e){}}
  micOn=!!on&&!!micStream;if(micStream)micStream.getAudioTracks().forEach(t=>t.enabled=micOn);
- if(micOn&&!voiceNoted){voiceNoted=true;logLine('','','Micro đã bật. Người đứng gần sẽ nghe bạn. Giọng nói đi thẳng giữa các máy, không ghi âm, không lưu lại.',1)}
- sock&&sock.emit('voice',{mic:micOn});renderMic()}
+ if(micOn&&!voiceNoted){voiceNoted=true;logLine('','','Micro đã bật. Người đứng gần sẽ nghe bạn. Giọng nói không ghi âm, không lưu lại.',1)}
+ sock&&sock.emit('voice',{mic:micOn});renderMic();relayUpdate()}
 function renderMic(){const b=$('#micBtn');b.classList.toggle('live',micOn);b.querySelector('span').textContent=vmuted?'Mic bị tắt':micOn?'Đang bật':'Micro';b.setAttribute('aria-pressed',micOn);
  const p=$('#paBtn');p.hidden=myRole!=='owner';p.classList.toggle('live',paOn);p.querySelector('span').textContent=paOn?'Đang nói':'Nói cả quán'}
 $('#micBtn').onclick=()=>{ensureCtx();setMic(!micOn)};
 $('#paBtn').onclick=async()=>{ensureCtx();paOn=!paOn;if(paOn&&!micOn)await setMic(true);sock.emit('own:pa',paOn);renderMic()};
+
+// ---- voice relay through the server: 12 kHz, 8-bit µ-law (about 12 KB/s while talking, nothing sent in silence)
+const ULAW=new Float32Array(256);for(let u=0;u<256;u++){const x=~u&255,sg=x&128,ex=(x>>4)&7,mn=x&15;let v=(((mn<<3)+132)<<ex)-132;ULAW[u]=(sg?-v:v)/32768}
+function mulaw(x){let v=Math.max(-1,Math.min(1,x))*32767|0;const sg=v<0?128:0;if(sg)v=-v;if(v>32635)v=32635;v+=132;let ex=7;for(let m=0x4000;(v&m)===0&&ex>0;m>>=1)ex--;return ~(sg|(ex<<4)|((v>>(ex+3))&15))&255}
+let relayNeed=false,relayNode=null,relaySrc=null,relaySink=null,relayBuf=[],relaySent=0;
+function relayStop(){if(!relayNode)return;try{relaySrc.disconnect();relayNode.disconnect();relaySink.disconnect()}catch(e){}relayNode=relaySrc=relaySink=null;relayBuf=[]}
+function relayUpdate(){const want=relayNeed&&micOn&&!!micStream&&!!actx&&!vmuted;
+ if(!want){relayStop();return}if(relayNode)return;
+ relaySrc=actx.createMediaStreamSource(micStream);relayNode=actx.createScriptProcessor(2048,1,1);relaySink=actx.createGain();relaySink.gain.value=0;
+ const ratio=actx.sampleRate/12000;let pos=0;
+ relayNode.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0);let e2=0;
+  for(;pos<x.length;pos+=ratio){const a=pos|0,b=Math.min(x.length,(pos+ratio)|0);let s=0;for(let i=a;i<b;i++)s+=x[i];const v=s/Math.max(1,b-a);e2+=v*v;relayBuf.push(mulaw(v))}pos-=x.length;
+  if(relayBuf.length>=960){const out=Uint8Array.from(relayBuf.splice(0,960));const rms=Math.sqrt(e2/Math.max(1,out.length));if(micOn&&rms>.004&&sock&&sock.connected){sock.emit('vr:a',out.buffer);relaySent++}}};
+ relaySrc.connect(relayNode);relayNode.connect(relaySink);relaySink.connect(actx.destination)}
+const relayIn=new Map();   // speaker id -> {gain,pan,an,t,prev,at}
+function relayPlay(from,b){const a=others.get(from);if(!a||!actx||actx.state!=='running')return;let R=relayIn.get(from);
+ if(!R){R={gain:actx.createGain(),pan:actx.createStereoPanner?actx.createStereoPanner():null,an:actx.createAnalyser(),t:0,prev:0,at:0};R.an.fftSize=256;R.buf=new Uint8Array(256);R.gain.gain.value=0;R.gain.connect(R.an);if(R.pan){R.gain.connect(R.pan);R.pan.connect(actx.destination)}else R.gain.connect(actx.destination);relayIn.set(from,R)}
+ const u=new Uint8Array(b),n=u.length,buf=actx.createBuffer(1,n*2,24000),d=buf.getChannelData(0);let p=R.prev;for(let i=0;i<n;i++){const v=ULAW[u[i]];d[2*i]=(p+v)/2;d[2*i+1]=v;p=v}R.prev=p;
+ const src=actx.createBufferSource();src.buffer=buf;src.connect(R.gain);const now=actx.currentTime;if(R.t<now+.04||R.t>now+.8)R.t=now+.14;src.start(R.t);R.t+=buf.duration;R.at=performance.now()}
+function relayDrop(id){const R=relayIn.get(id);if(!R)return;try{R.gain.disconnect();R.pan&&R.pan.disconnect()}catch(e){}relayIn.delete(id)}
+let relaySubKey='';
+function p2pOk(id){const P=vpeers.get(id);if(!P||!P.gain)return false;const s=P.pc.iceConnectionState;return s==='connected'||s==='completed'}
+
 let vTick=0;
 function voiceTick(now){
  if(!started||!myId)return;
- // who should I be connected to: the closest people within range, plus anyone talking to the whole bar
  if(now-vTick>500){vTick=now;
-  const near=[...others.entries()].map(([id,a])=>[id,a,Math.hypot(a.x-me.x,a.z-me.z)]).filter(([id,a,d])=>!!a.rm===inRm(me)&&(d<V_NEAR||a.pa||paOn)).sort((x,y)=>x[2]-y[2]).slice(0,paOn?60:V_MAX);
+  // who should I be connected to: the closest people within range on my side of the meeting-room wall, plus anyone talking to the whole bar
+  const near=[...others.entries()].map(([id,a])=>[id,a,Math.hypot(a.x-me.x,a.z-me.z)]).filter(([id,a,d])=>sameSide(a)&&(d<V_NEAR||a.pa||paOn)).sort((x,y)=>x[2]-y[2]).slice(0,paOn?60:V_MAX);
   const want=new Set(near.map(n=>n[0]));
   if(micStream)for(const id of want)if(!vpeers.has(id))makePeer(id);
-  for(const [id] of vpeers){const a=others.get(id);if(!a){closePeer(id,false);continue}if(!!a.rm!==inRm(me)){closePeer(id,true);continue}const d=Math.hypot(a.x-me.x,a.z-me.z);if(!want.has(id)&&d>V_FAR&&!a.pa&&!paOn)closePeer(id,true)}}
+  for(const [id,P] of vpeers){const a=others.get(id);if(!a){closePeer(id,false);continue}if(!sameSide(a)){closePeer(id,true);continue}const d=Math.hypot(a.x-me.x,a.z-me.z);
+   if(!want.has(id)&&d>V_FAR&&!a.pa&&!paOn){closePeer(id,true);continue}
+   if(P.failed&&now-P.born>15000){closePeer(id,false)}}   // a dead link gets rebuilt from scratch
+  // anyone talking near me whose direct link hasn't come up within 5 s is heard through the server instead
+  const sub=[];for(const [id,a] of others){const d=Math.hypot(a.x-me.x,a.z-me.z),hear=a.mic&&!a.vm&&sameSide(a)&&(d<V_NEAR||a.pa);
+   if(!hear){a.vSince=0;continue}if(!a.vSince)a.vSince=now;if(p2pOk(id)){a.relay=false;continue}if(a.relay||now-a.vSince>5000||!HAS_RTC){a.relay=true;sub.push(id)}}
+  for(const id of relayIn.keys())if(!sub.includes(id)&&now-relayIn.get(id).at>1500)relayDrop(id);
+  const key=sub.sort().join(',');if(key!==relaySubKey){relaySubKey=key;sock.emit('vr:sub',sub)}
+  if(actx&&actx.state!=='running'&&(vpeers.size||relayIn.size)&&!voiceTick.warned){voiceTick.warned=1;toast('Chạm vào màn hình để nghe giọng nói mọi người.')}}
  // volume and left/right by position; a muted speaker is silenced on every listener's side too
  const rx=-Math.cos(yaw),rz=Math.sin(yaw);
- for(const [id,P] of vpeers){const a=others.get(id);if(!a||!P.gain)continue;const dx=a.x-me.x,dz=a.z-me.z,d=Math.hypot(dx,dz);
-  let vol=a.pa?1:clamp(1-(d-1.5)/5,0,1);if(a.vm)vol=0;P.gain.gain.setTargetAtTime(vol,actx.currentTime,.12);
-  if(P.pan)P.pan.pan.setTargetAtTime(a.pa?0:clamp((dx*rx+dz*rz)/Math.max(d,.6),-1,1)*.75,actx.currentTime,.12);
-  P.level=levelOf(P.an,P.buf);a.talking=vol>.02&&P.level>.02}
+ const mix=(a,gainNode,panNode)=>{const dx=a.x-me.x,dz=a.z-me.z,d=Math.hypot(dx,dz);let vol=a.pa?1:clamp(1-(d-1.5)/5,0,1);if(a.vm||!sameSide(a))vol=0;gainNode.gain.setTargetAtTime(vol,actx.currentTime,.12);
+  if(panNode)panNode.pan.setTargetAtTime(a.pa?0:clamp((dx*rx+dz*rz)/Math.max(d,.6),-1,1)*.75,actx.currentTime,.12);return vol};
+ for(const [id,P] of vpeers){const a=others.get(id);if(!a||!P.gain)continue;const vol=mix(a,P.gain,P.pan);P.level=levelOf(P.an,P.buf);a.talking=vol>.02&&P.level>.02}
+ for(const [id,R] of relayIn){const a=others.get(id);if(!a)continue;const vol=mix(a,R.gain,R.pan);const lv=levelOf(R.an,R.buf)/Math.max(vol,.05);a.talking=a.talking||(vol>.02&&lv>.02&&now-R.at<400)}
  me.talking=micOn&&myAn?levelOf(myAn,myAn.buf)>.02:false}
 
 // ---- DJ booth: YouTube track in sync for everyone, louder near the booth
