@@ -524,15 +524,10 @@ box(.7,.92,CL,mDark,XR-.45,.46,CM,true);box(.78,.05,CL,mHoney,XR-.45,.94,CM);
  const geo=new T.CylinderGeometry(.04,.045,.28,10);geo.translate(0,.14,0);const neck=new T.CylinderGeometry(.013,.026,.11,8);neck.translate(0,.33,0);const cap=new T.CylinderGeometry(.016,.016,.04,8);cap.translate(0,.4,0);
  const hues=['#3d2410','#1c3a24','#7a2418','#d8cfb0','#2a2238','#8a5a1a','#b8d2cc','#e8e2d0','#4a5a2a'];const pts=[];
  for(const y of CUB)for(let z=CZ0+.08;z<CZ1-.35;z+=rnd(.1,.16))pts.push([XR-.2+rnd(-.05,.05),y+.025,z,rnd(.8,1.05)]);
- for(let z=BZ0+.2;z<ZF-.2;z+=rnd(.09,.16)){pts.push([BX+.33+rnd(-.05,.05),1.1,z,rnd(.85,1.25)]);if(Math.random()<.45)pts.push([BX+.2,1.1,z+.04,rnd(.8,1.1)])}
- for(let x=BX+.6;x<GATE0-.2;x+=rnd(.1,.16))pts.push([x,1.1,ARMZ+.33+rnd(-.05,.05),rnd(.85,1.2)]);
  const mb=new T.MeshStandardMaterial({roughness:.15,metalness:.1,transparent:true,opacity:.93});
  const a=new T.InstancedMesh(geo,mb,pts.length),b=new T.InstancedMesh(neck,mb,pts.length),c=new T.InstancedMesh(cap,mBrass,pts.length),col=new T.Color();
  pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.scale.set(1,p[3],1);o.updateMatrix();a.setMatrixAt(i,o.matrix);b.setMatrixAt(i,o.matrix);c.setMatrixAt(i,o.matrix);col.set(hues[(Math.random()*hues.length)|0]);a.setColorAt(i,col);b.setColorAt(i,col)});scene.add(a,b,c);
- // jars with wooden lids along the guest edge of the long leg
- const jars=[];for(let z=BZ0+.5;z<ZF-.3;z+=rnd(.26,.34))jars.push(z);
- const jA=new T.InstancedMesh(new T.CylinderGeometry(.1,.1,.2,16),mGlass,jars.length),jL=new T.InstancedMesh(new T.CylinderGeometry(.105,.105,.06,16),mLid,jars.length),jF=new T.InstancedMesh(new T.CylinderGeometry(.09,.09,.12,12),std({color:'#6b3a14',roughness:.9}),jars.length);
- jars.forEach((z,i)=>{o.scale.set(1,1,1);o.position.set(BX+.05,1.2,z);o.updateMatrix();jA.setMatrixAt(i,o.matrix);o.position.y=1.33;o.updateMatrix();jL.setMatrixAt(i,o.matrix);o.position.y=1.16;o.updateMatrix();jF.setMatrixAt(i,o.matrix)});scene.add(jF,jA,jL)}
+}
 // green banker's lamps and mushroom lamps on the bar
 function banker(x,z,ry=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const add=(m,px,py,pz)=>{m.position.set(px,py,pz);g.add(m);return m};
  add(new T.Mesh(new T.CylinderGeometry(.07,.08,.03,16),mBrass),0,1.12,0);add(new T.Mesh(new T.CylinderGeometry(.012,.012,.28,6),mBrass),0,1.25,0);
@@ -550,8 +545,6 @@ function barChair(id,x,z,ry){SPOTS.push({id,x,z,ry,y:.78,place:'Ghế '+id});con
  const tag=numTag(id,0,0,0);g.add(tag);tag.position.set(0,1.42,-.22);SEATS.push({id,x,z,kind:'bar'})}
 [[1,932],[2,843],[3,751]].forEach(([n,px])=>barChair(String(n).padStart(2,'0'),P(px),Q(579),0));
 [648,742,829,918,1013,1101,1192,1284,1376,1473].forEach((py,i)=>barChair(String(i+4).padStart(2,'0'),P(661),Q(py),Math.PI/2));
-// glasses and ceramic cups at a few bar seats
-for(let z=BZ0+.6;z<ZF;z+=1.5){cyl(.035,.03,.08,mCeramic,BX-.42,1.14,z+.12,12);if(Math.random()<.6)cyl(.04,.035,.11,std({color:'#e9a54a',roughness:.1,transparent:true,opacity:.7,emissive:new T.Color('#5a3410'),emissiveIntensity:.4}),BX-.38,1.155,z-.12,10)}
 
 // ---- tables 14–18 along the left wall
 const mTable=std({color:'#4a2214',roughness:.32,metalness:.05});
