@@ -92,6 +92,8 @@ button,input{font:inherit;color:inherit}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #np{right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);width:224px;padding:12px;border-radius:14px;background:rgba(14,10,8,.88);border:1px solid rgba(255,90,160,.35);display:flex;flex-direction:column;gap:8px}
 #np #ytBox,#np iframe{width:200px;height:113px;border-radius:8px;display:block}
+#np.amb{width:auto;max-width:224px;padding:10px 12px}
+#np.amb #ytBox,#np.amb iframe{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .npText b{display:block;font-size:13px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .npText small{font-size:12px;opacity:.65}
 .npBtns{display:flex;gap:6px;flex-wrap:wrap}
@@ -293,7 +295,7 @@ button,input{font:inherit;color:inherit}
   <div id="djMsg" role="status" style="min-height:20px;font-size:13px;color:#ff8ac0;margin-top:8px"></div>
   <h3>Hàng chờ</h3>
   <div id="djQueue"></div>
-  <p class="muted" style="margin-top:18px">Cả quán nghe cùng một bài, cùng một đoạn. Đứng gần bàn DJ nghe to hơn.</p>
+  <p class="muted" style="margin-top:18px">Cả quán nghe cùng một bài, cùng một đoạn. Đứng gần bàn DJ nghe to hơn. Khi không phát bài nào, quán tự mở nhạc nền Chill 419.</p>
 </aside>
 <aside id="own" aria-label="Quản lý quán">
   <button class="btn" id="pClose">Đóng</button>
@@ -607,7 +609,7 @@ function collide(a,staff){a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.m
  for(const c of colliders){if(c.staff&&staff)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
-if(location.search.includes('dbg'))window.__dbg={fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false}};
+if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // joystick (left) + look (anywhere else)
@@ -784,7 +786,9 @@ function syncMusic(force){renderNP();renderDJ();if(!yt||!ytReady)return;const c=
  if(c.paused){if(st===YT.PlayerState.PLAYING)yt.pauseVideo();return}
  if(st!==YT.PlayerState.PLAYING&&st!==YT.PlayerState.BUFFERING){yt.playVideo();setTimeout(()=>{if(yt.getPlayerState()!==YT.PlayerState.PLAYING&&music.cur&&!music.cur.paused&&!musicOff){needTap=true;renderNP()}},1500)}
  const drift=Math.abs(yt.getCurrentTime()-targetPos());if(force||drift>2.5)yt.seekTo(targetPos(),true)}
-function renderNP(){const c=music.cur,np=$('#np');np.hidden=!c;if(!c)return;$('#npTitle').textContent=c.title;
+function renderNP(){const c=music.cur,np=$('#np');np.classList.toggle('amb',!c);
+ if(!c){const show=started&&(AMB.on||musicOff);np.hidden=!show;if(!show)return;$('#npTitle').textContent='Chill 419 · nhạc nền';$('#npSub').textContent=musicOff?'Đang tắt trên máy bạn':'Nghe rõ nhất ở khu DJ';$('#npMute').textContent=musicOff?'Bật nhạc':'Tắt nhạc';$('#npTap').hidden=true;return}
+ np.hidden=false;$('#npTitle').textContent=c.title;
  $('#npSub').textContent=(c.paused?'Tạm dừng · ':'Đang phát · ')+'DJ '+c.by;$('#npMute').textContent=musicOff?'Bật nhạc':'Tắt nhạc';$('#npTap').hidden=!(needTap&&!musicOff)}
 $('#npMute').onclick=()=>{musicOff=!musicOff;store.set('419musicOff',musicOff?'1':null);if(!musicOff){loadYT();if(yt&&ytReady){ytVid=null;}}syncMusic(true)};
 $('#npTap').onclick=()=>{needTap=false;if(yt&&ytReady){yt.playVideo();syncMusic(true)}renderNP()};
@@ -801,7 +805,7 @@ function renderDJ(){if(!$('#djp').classList.contains('open'))return;const c=musi
  const q=$('#djQueue');q.textContent='';if(!music.queue.length){const p=document.createElement('p');p.className='muted';p.textContent='Hàng chờ trống.';q.append(p)}
  music.queue.forEach((t,i)=>{const r=document.createElement('div');r.className='qrow';const s=document.createElement('span');s.textContent=(i+1)+'. '+t.title;const x=document.createElement('button');x.className='mini';x.textContent='Bỏ';x.onclick=()=>sock.emit('dj:remove',i);r.append(s,x);q.append(r)})}
 let djT=0;
-function djTick(now){if(now-djT<500)return;djT=now;
+function djTick(now){if(now-djT<500)return;djT=now;ambTick();
  const near=canDJ()&&Math.hypot(me.x-DJX,me.z-DJZ)<3.2;$('#djBtn').hidden=!near;if(!near&&$('#djp').classList.contains('open')&&!canDJ())$('#djp').classList.remove('open');
  if(yt&&ytReady&&music.cur&&!musicOff){const d=Math.hypot(me.x-DJX,me.z-DJZ);const k=clamp(1-(d-3)/22,.3,1);yt.setVolume(Math.round(music.vol*k));syncMusic(false)}}
 
@@ -1019,6 +1023,40 @@ function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(XR-XL),Hh/(VF
 let qT0=0,qN=0,qLevel=0;
 function qualityTick(now){if(!started)return;if(!qT0){qT0=now;qN=0;return}qN++;const el=now-qT0;if(el<4000)return;const fps=qN*1000/el;qT0=now;qN=0;
  if(fps<26&&qLevel<2){qLevel++;renderer.setPixelRatio(qLevel===1?1:.75);resize()}}
+// ---- house ambient: a soft lo-fi bed made live in the browser, loudest at the DJ corner.
+// Plays only when the DJ has nothing on; no files, no streams, nothing to license.
+const AMB={on:false,master:null,bus:null,t:0,step:0,timer:null};
+const CHORDS=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];   // Fmaj7, Em7, Dm7, Cmaj7
+const SCALE=[60,62,64,67,69,72,74,76];
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function ambNoise(sec){const b=actx.createBuffer(1,actx.sampleRate*sec,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function ambStart(){if(AMB.on||!actx)return;AMB.on=true;
+ const master=actx.createGain();master.gain.value=0;master.connect(actx.destination);
+ const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.4;
+ const dly=actx.createDelay(1);dly.delayTime.value=.42;const fb=actx.createGain();fb.gain.value=.28;const wet=actx.createGain();wet.gain.value=.22;
+ lp.connect(master);lp.connect(dly);dly.connect(fb);fb.connect(dly);dly.connect(wet);wet.connect(master);
+ // vinyl crackle
+ const cr=actx.createBufferSource();const cb=actx.createBuffer(1,actx.sampleRate*4,actx.sampleRate),cd=cb.getChannelData(0);for(let i=0;i<cd.length;i++)cd[i]=(Math.random()<.0009?(Math.random()*2-1)*.6:0)+(Math.random()*2-1)*.012;cr.buffer=cb;cr.loop=true;const cg=actx.createGain();cg.gain.value=.35;const chp=actx.createBiquadFilter();chp.type='highpass';chp.frequency.value=900;cr.connect(chp);chp.connect(cg);cg.connect(master);cr.start();
+ AMB.master=master;AMB.bus=lp;AMB.crackle=cr;AMB.noise=ambNoise(1);AMB.t=actx.currentTime+.1;AMB.step=0;
+ master.gain.setTargetAtTime(.9,actx.currentTime,1.5);
+ AMB.timer=setInterval(ambSchedule,100)}
+function ambStop(){if(!AMB.on)return;AMB.on=false;clearInterval(AMB.timer);const m=AMB.master,c=AMB.crackle;m.gain.setTargetAtTime(0,actx.currentTime,.6);setTimeout(()=>{try{c.stop();m.disconnect()}catch(e){}},3000)}
+function ambNote(f,t,dur,vol,type='sine',dest=AMB.bus){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;o.detune.value=(Math.random()-.5)*8;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.06);g.gain.exponentialRampToValueAtTime(vol*.35,t+dur*.5);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+function ambHit(t,kind){if(kind==='kick'){const o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(AMB.master);o.start(t);o.stop(t+.32);return}
+ const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=AMB.noise;f.type=kind==='hat'?'highpass':'bandpass';f.frequency.value=kind==='hat'?7000:1800;g.gain.setValueAtTime(kind==='hat'?.035:.06,t);g.gain.exponentialRampToValueAtTime(.001,t+(kind==='hat'?.05:.16));s.connect(f);f.connect(g);g.connect(AMB.master);s.start(t);s.stop(t+.2)}
+function ambSchedule(){const beat=60/72/2;   // 72 bpm, eighth notes
+ while(AMB.t<actx.currentTime+.35){const t=AMB.t,i=AMB.step,bar=Math.floor(i/8),pos=i%8,ch=CHORDS[Math.floor(bar/2)%CHORDS.length];
+  if(pos===0&&bar%2===0){for(const n of ch)ambNote(hz(n),t+Math.random()*.03,beat*15,.045,'triangle');ambNote(hz(ch[0]-12),t,beat*7,.11)}
+  if(pos===4&&bar%2===1)ambNote(hz(ch[0]-12),t,beat*3,.08);
+  if(pos===0||pos===5)ambHit(t,'kick');if(pos===4)ambHit(t,'snare');if(pos%2===1)ambHit(t+beat*.08,'hat');
+  if(Math.random()<.16)ambNote(hz(SCALE[Math.random()*SCALE.length|0]),t,beat*3,.03,'sine');
+  AMB.t+=beat;AMB.step++}}
+function ambTick(){const want=started&&!musicOff&&!music.cur&&!!actx&&actx.state==='running';
+ if(want&&!AMB.on)ambStart();else if(!want&&AMB.on)ambStop();
+ if(AMB.on){const d=Math.hypot(me.x-DJX,me.z-DJZ),k=Math.max(.15,Math.min(1,1-(d-2.5)/13));AMB.master.gain.setTargetAtTime(.9*k,actx.currentTime,.4)}
+ renderNP()}
+
 // ---- gate
 $('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
