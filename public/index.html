@@ -393,7 +393,7 @@ function applyState(s){party=!!s.party;open=s.open!==false;scene.fog.color.set(p
 
 // ---- identity kept on this device
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-{const m=location.hash.match(/chu-quan=([A-Za-z0-9_-]{8,80})/);if(m){store.set('419owner',m[1]);history.replaceState(null,'',location.pathname)}}
+{const m=location.hash.match(/chu-quan=([^&]{8,200})/);if(m){let k=m[1];try{k=decodeURIComponent(k)}catch(e){}store.set('419owner',k);history.replaceState(null,'',location.pathname)}}
 let ownerKey=store.get('419owner'),staffCode=store.get('419staff'),myRole='guest';
 $('#code').value=staffCode||'';
 if(ownerKey)$('#gateNote').textContent='Thiết bị này đang giữ khóa chủ quán.';else if(staffCode)$('#gateNote').textContent='Thiết bị này đang giữ mã nhân viên.';
