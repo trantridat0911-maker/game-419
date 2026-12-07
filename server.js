@@ -20,6 +20,8 @@ const BOUNDS = { x0: -5.8, x1: 5.8, z0: -11.2, z1: 14.4 };
 const ROOM = { x0: -6.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05 };
 // Phòng poker sau bức tường khu DJ: cửa vòm ở x d0..d1 (tường z = NZ), phòng từ z0 tới tường trước z1.
 const PK = { x0: -0.7, x1: 6.4, z0: -15.8, z1: -8.224, nz: -7.456, nx: -0.864, nx2: 4.128, d0: -0.7, d1: 0.5 };
+// Khu vườn ngoài trời bên phải sảnh vào (cửa hông ở tường phải của sảnh). Chỉ ở đây mới được hút thuốc.
+const GARDEN = { x0: 0.05, x1: 9.5, z0: 11.104, z1: 20 };
 const ROLES = ['guest', 'bartender', 'server', 'barback', 'dj'];   // 'owner' chỉ đến từ OWNER_KEY
 
 const app = express();
@@ -41,6 +43,7 @@ const state = { open: true, party: false, ambVol: 60 };
 const muted = new Set();
 const roomPass = new Set();  // khách được chủ quán mời vào phòng họp
 const inRoom = p => !!p && p.z < ROOM.z1 && p.x < ROOM.x1 + .1;
+const inGarden = p => !!p && p.x > GARDEN.x0 && p.z > GARDEN.z0;
 const inPoker = p => !!p && p.x > PK.nx && (p.z < PK.z1 || (p.z < PK.nz && p.x < PK.nx2));
 const mayEnter = p => p.role === 'owner' || roomPass.has(p.id);
 
@@ -64,15 +67,17 @@ function readCode(code) {
   try { const d = JSON.parse(Buffer.from(body, 'base64url').toString()); return ROLES.includes(d.r) && d.r !== 'guest' ? { n: clean(d.n, 18), role: d.r, sig } : null; }
   catch { return null; }
 }
-const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null, lk: p.lk, rm: inRoom(p), rp: p.role === 'owner' || roomPass.has(p.id) });
+const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null, lk: p.lk, smk: !!p.smk, rm: inRoom(p), rp: p.role === 'owner' || roomPass.has(p.id) });
 const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
 const poker = require('./poker')(io, { players, clean, inPoker });
-const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, onSeat: () => poker.sync() });
+const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, onSeat: () => poker.sync() });
 
 // Vị trí hợp lệ: trong quán, hoặc trong phòng họp nếu được phép. Người không được mời bị đưa ra trước cửa.
 function place(p, x, z) {
-  z = clamp(z, ROOM.z0 + .3, BOUNDS.z1); x = Number(x) || 0;
+  z = clamp(z, ROOM.z0 + .3, GARDEN.z1); x = Number(x) || 0;
+  if (x > GARDEN.x0 && z > GARDEN.z0) return { x: Math.min(x, GARDEN.x1), z };
+  z = Math.min(z, BOUNDS.z1);
   if (x > PK.nx && (z < PK.z1 || (z < PK.nz && x < PK.nx2))) return { x: clamp(x, PK.x0, PK.x1), z: Math.max(z, PK.z0) };
   if (z < ROOM.z1) {
     if (!mayEnter(p)) return { x: clamp(x, ROOM.d0 + .35, ROOM.d1 - .35), z: ROOM.z1 + .45, out: true };
@@ -146,6 +151,7 @@ io.on('connection', socket => {
     p.x = pos.x; p.z = pos.z; p.r = clamp(d.r, -7, 7);
     if (pos.out) socket.emit('room:out', { x: p.x, z: p.z });
     dirty.add(socket.id); zoneCheck(p, wasIn);
+    if (p.smk && !inGarden(p)) { p.smk = false; io.emit('player', pub(p)); }   // không hút thuốc trong quán
   });
 
   socket.on('look', d => {
@@ -247,6 +253,10 @@ io.on('connection', socket => {
       if (!q || inRoom(q) !== inRoom(p) || (!p.pa && Math.hypot(q.x - p.x, q.z - p.z) > 9)) continue;
       io.to(lid).volatile.emit('vr:a', { from: socket.id, b });
     }
+  });
+  socket.on('smoke', on => {
+    const p = players.get(socket.id); if (!p) return;
+    const v = !!on && inGarden(p); if (p.smk !== v) { p.smk = v; io.emit('player', pub(p)); }
   });
   socket.on('voice', d => {
     const p = players.get(socket.id); if (!p) return;

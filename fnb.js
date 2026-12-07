@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker, onSeat }) {
+module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, onSeat }) {
   const MENU = JSON.parse(fs.readFileSync(path.join(__dirname, 'public/menu.json'), 'utf8'));
   const ITEMS = new Map();
   for (const [type, secs] of [['drink', MENU.drinks], ['food', MENU.food]])
@@ -20,7 +20,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker,
   const inStaffArea = p => p.x > 2.3 && p.z > -2.4;       // inside the L of the bar
   const nearBar = p => p.x > -0.6 && p.z > -4.8;          // anywhere along the bar, either side
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-  const SEAT_RE = /^(0[1-9]|1[0-3]|1[4-6]-[12]|1[78]-[1-4]|P[1-9]|K[1-9])$/;   // P1–P9: phòng họp · K1–K9: bàn poker
+  const SEAT_RE = /^(0[1-9]|1[0-3]|1[4-6]-[12]|1[78]-[1-4]|P[1-9]|K[1-9]|G(1[0-4]|[1-9]))$/;   // P1–P9: phòng họp · K1–K9: bàn poker
 
   const stats = { since: Date.now(), orders: 0, served: 0, value: 0, items: {}, sources: {}, visits: 0 };   // in-game F&B since the server started
   const orders = new Map();
@@ -134,6 +134,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker,
       cb = ack(cb); const p = me(); if (!p || !SEAT_RE.test(String(id))) return cb({ error: 'Ghế không hợp lệ.' });
       if (String(id)[0] === 'P' && !inRoom?.(p)) return cb({ error: 'Ghế này ở trong phòng họp.' });
       if (String(id)[0] === 'K' && !inPoker?.(p)) return cb({ error: 'Ghế này ở bàn poker.' });
+      if (String(id)[0] === 'G' && !inGarden?.(p)) return cb({ error: 'Ghế này ở khu vườn.' });
       const who = seats.get(id); if (who && who !== socket.id && players.has(who)) return cb({ error: 'Ghế này có người ngồi rồi.' });
       if (p.seat) seats.delete(p.seat); seats.set(id, socket.id); p.seat = id; io.emit('player', pub(p)); cb({ ok: true }); onSeat?.();
     });

@@ -548,7 +548,7 @@ const NX=P(565),NX2=P(877),NZ=Q(355),NZ2=Q(307); // the notch at the back (alcov
 const RX0=-6.9,RX1=-.9,RZ0=-17.1,RH=3.3,DRX0=-2.35,DRX1=-1.05,DRC=(DRX0+DRX1)/2,RIN=ZB-.07;
 // the card room sits behind the DJ corner's back wall, through an arch on the left of that wall (must match PK in server.js)
 const PX0=-.7,PX1=6.4,PZ0=-15.8,PH=3.4,PDX0=-.7,PDX1=.5,PDC=(PDX0+PDX1)/2,PIN=NZ2-.07,PTX=(PX0+PX1)/2,PTZ=-12.0;
-const zoneOf=(x,z)=>(z<ZB&&x<RX1+.1)?'m':(x>NX&&(z<NZ2||(z<NZ&&x<NX2)))?'p':'b';
+const zoneOf=(x,z)=>(x>DX1+.4&&z>ZF)?'g':(z<ZB&&x<RX1+.1)?'m':(x>NX&&(z<NZ2||(z<NZ&&x<NX2)))?'p':'b';
 const brickTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#1b1411';g.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let c=-1;c<9;c++){const x=c*64+(r%2?32:0),y=r*32;g.fillStyle=`hsl(${16+Math.random()*10},${18+Math.random()*12}%,${17+Math.random()*9}%)`;g.fillRect(x+2,y+2,60,28)}for(let i=0;i<1600;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
 brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;
 const mBrick=std({map:brickTex,roughness:.95});
@@ -560,11 +560,13 @@ wall(XL,ZB,XL,ZF,mBrick);wall(XR,NZ2,XR,ZF,mBrick);
 wall(XL,ZB,DRX0,ZB,mPlank);wall(DRX1,ZB,NX,ZB,mPlank);box(DRX1-DRX0,H-2.45,.1,mPlank,DRC,2.45+(H-2.45)/2,ZB);wall(NX,ZB,NX,NZ,mPlank);wall(NX,NZ,PDX0,NZ,mPlank);wall(PDX1,NZ,NX2,NZ,mPlank);box(PDX1-PDX0,H-2.5,.1,mPlank,PDC,2.5+(H-2.5)/2,NZ);wall(NX2,NZ,NX2,NZ2,mPlank);wall(NX2,NZ2,XR,NZ2,mPlank);
 // front wall with the entrance doorway, then a short dark vestibule outside it
 const DX0=-2.15,DX1=-.35;
+// the garden lies outside, to the right of the entrance hall, through a side door in the hall's right wall (must match GARDEN in server.js)
+const GX0=DX1+.4,GX1=9.5,GZ1=20,GD0=11.9,GD1=13.1;
 wall(XL,ZF,DX0,ZF,mBrick);wall(DX1,ZF,XR,ZF,mBrick);box(DX1-DX0,H-2.5,.12,mBrick,(DX0+DX1)/2,2.5+(H-2.5)/2,ZF);
-wall(DX0-.4,ZF,DX0-.4,VF,mPlank);wall(DX1+.4,ZF,DX1+.4,VF,mPlank);wall(DX0-.4,VF,DX1+.4,VF,mPlank);
+wall(DX0-.4,ZF,DX0-.4,VF,mPlank);wall(GX0,ZF,GX0,GD0,mPlank);wall(GX0,GD1,GX0,VF,mPlank);box(.1,H-2.45,GD1-GD0,mPlank,GX0,2.45+(H-2.45)/2,(GD0+GD1)/2);wall(DX0-.4,VF,DX1+.4,VF,mPlank);
 {const c=new T.Mesh(new T.PlaneGeometry(DX1-DX0+.8,VF-ZF),std({color:'#0c0806'}));c.rotation.x=Math.PI/2;c.position.set((DX0+DX1)/2,H*.8,(ZF+VF)/2);scene.add(c)}
 // solid blocks outside the plan's outline (the notch) and beside the vestibule
-colliders.push({x0:NX,x1:PDX0,z0:ZB-1,z1:NZ,zn:'b'},{x0:PDX1,x1:NX2,z0:ZB-1,z1:NZ,zn:'b'},{x0:NX2,x1:XR,z0:ZB-1,z1:NZ2,zn:'b'},{x0:XL,x1:DX0-.4,z0:ZF,z1:VF+1},{x0:DX1+.4,x1:XR,z0:ZF,z1:VF+1},{x0:XL,x1:DX0,z0:ZF-.06,z1:ZF+.06},{x0:DX1,x1:XR,z0:ZF-.06,z1:ZF+.06});
+colliders.push({x0:NX,x1:PDX0,z0:ZB-1,z1:NZ,zn:'b'},{x0:PDX1,x1:NX2,z0:ZB-1,z1:NZ,zn:'b'},{x0:NX2,x1:XR,z0:ZB-1,z1:NZ2,zn:'b'},{x0:XL,x1:DX0-.4,z0:ZF,z1:VF+1,zn:'b'},{x0:DX1+.4,x1:XR,z0:ZF,z1:GD0,zn:'b'},{x0:DX1+.4,x1:XR,z0:GD1,z1:VF+1,zn:'b'},{x0:XL,x1:DX0,z0:ZF-.06,z1:ZF+.06},{x0:DX1,x1:XR,z0:ZF-.06,z1:ZF+.06});
 // A-frame roof with lattice panels and big rafters (as in the photos)
 const latTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#1c120c';g.fillRect(0,0,w,h);g.fillStyle='rgba(120,80,50,.25)';for(let i=0;i<900;i++)g.fillRect(Math.random()*w,Math.random()*h,2,2);g.strokeStyle='#8a5a32';g.lineWidth=7;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke()}});
 latTex.wrapS=latTex.wrapT=T.RepeatWrapping;
@@ -841,6 +843,71 @@ function plaque(S,x,act,turn){const key=x?[x.n,x.chips,x.folded,act||'',turn,x.a
  const g=S.pc.getContext('2d'),w=256,h=96;g.clearRect(0,0,w,h);g.globalAlpha=x.folded?.45:1;g.fillStyle='rgba(8,6,5,.86)';g.beginPath();g.moveTo(14,4);g.arcTo(w-4,4,w-4,h-4,12);g.arcTo(w-4,h-4,4,h-4,12);g.arcTo(4,h-4,4,4,12);g.arcTo(4,4,w-4,4,12);g.fill();
  g.strokeStyle=turn?'#e9a54a':'rgba(196,154,82,.45)';g.lineWidth=turn?5:2;g.stroke();g.textAlign='center';g.fillStyle='#f3e6d3';g.font='600 26px "Be Vietnam Pro",sans-serif';g.fillText(String(x.n).slice(0,14),w/2,36);
  g.fillStyle=x.allin?'#ff8a6a':'#e8c98a';g.font='600 24px "Be Vietnam Pro",sans-serif';g.fillText(act||(x.allin?'All-in':x.chips.toLocaleString('vi-VN')),w/2,74);g.globalAlpha=1;S.tex.needsUpdate=true}
+// ---- the garden: out through a side door in the entrance hall, under the night sky. Festoon lights, bamboo fence,
+// a fire pit with lounge chairs, bistro tables and a bench. The one place where smoking is allowed.
+{const sky=new T.Mesh(new T.SphereGeometry(40,24,16),new T.MeshBasicMaterial({side:T.BackSide,fog:false,map:canvasTex(1024,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#05070f');gr.addColorStop(.45,'#0b1022');gr.addColorStop(.5,'#1a1420');gr.addColorStop(1,'#0a0807');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<900;i++){const y=h*(.16+Math.random()*.3),r=Math.random()<.06?1.1:.55;g.fillStyle=`rgba(255,${235+Math.random()*20|0},${200+Math.random()*55|0},${.35+Math.random()*.6})`;g.beginPath();g.arc(Math.random()*w,y,r,0,7);g.fill()}
+ const m=g.createRadialGradient(w*.72,h*.3,0,w*.72,h*.3,14);m.addColorStop(0,'rgba(255,246,220,1)');m.addColorStop(.55,'rgba(255,240,210,.9)');m.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=m;g.beginPath();g.arc(w*.72,h*.3,14,0,7);g.fill()})}));
+ sky.position.set((GX0+GX1)/2,0,(ZF+GZ1)/2);scene.add(sky)}
+const grassTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#16240f';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){g.strokeStyle=`hsla(${90+Math.random()*30},${35+Math.random()*25}%,${10+Math.random()*16}%,.8)`;g.lineWidth=1;const x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-2,2),y-rnd(3,7));g.stroke()}});
+grassTex.wrapS=grassTex.wrapT=T.RepeatWrapping;grassTex.repeat.set(5,5);
+{const f=new T.Mesh(new T.PlaneGeometry(GX1-GX0,GZ1-ZF),std({map:grassTex,roughness:1}));f.rotation.x=-Math.PI/2;f.position.set((GX0+GX1)/2,.004,(ZF+GZ1)/2);scene.add(f)}
+const deckTex=canvasTex(256,256,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=`hsl(${24+rnd(-3,3)},${30+rnd(-5,5)}%,${22+rnd(-4,4)}%)`;g.fillRect(0,i*32,w,30);g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,i*32+30,w,2)}for(let i=0;i<300;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.15})`;g.fillRect(Math.random()*w,Math.random()*h,Math.random()*30,1)}});
+deckTex.wrapS=deckTex.wrapT=T.RepeatWrapping;
+function deck(x0,z0,x1,z1){const t=deckTex.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set((x1-x0)/1.6,(z1-z0)/1.6);const m=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0),std({map:t,roughness:.8}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,.02,(z0+z1)/2);scene.add(m)}
+deck(GX0,ZF,GX1,ZF+3.2);
+for(let i=0;i<7;i++){const s=new T.Mesh(new T.CylinderGeometry(.28,.3,.03,10),std({color:'#5a5650',roughness:.9}));s.position.set(3.2+Math.sin(i*.9)*.5,.015,ZF+3.6+i*.62);s.scale.z=.8;scene.add(s)}
+// the side door in the entrance hall
+{const sTex=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#0c140c';g.fillRect(0,0,w,h);g.strokeStyle='#c49a52';g.lineWidth=4;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#e8c98a';g.font='600 46px "Playfair Display",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Khu vườn  ›',w/2,h/2+2)});
+ const m=new T.Mesh(new T.PlaneGeometry(1.1,.275),std({map:sTex,emissive:new T.Color('#ffffff'),emissiveMap:sTex,emissiveIntensity:.45}));m.position.set(GX0-.03,2.62,(GD0+GD1)/2);m.rotation.y=-Math.PI/2;scene.add(m);
+ for(const z of[GD0-.04,GD1+.04])box(.16,2.45,.08,mBrass,GX0,1.225,z);box(.16,.08,GD1-GD0+.16,mBrass,GX0,2.45,(GD0+GD1)/2)}
+// bamboo fence around the garden
+const bambooTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#2a2213';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){const c=`hsl(${42+rnd(-6,6)},${38+rnd(-8,8)}%,${30+rnd(-6,6)}%)`;g.fillStyle=c;g.fillRect(x+1,0,14,h);g.fillStyle='rgba(255,240,200,.12)';g.fillRect(x+4,0,3,h);g.fillStyle='rgba(0,0,0,.35)';for(let y=rnd(10,60);y<h;y+=rnd(50,80))g.fillRect(x+1,y,14,3)}});
+bambooTex.wrapS=bambooTex.wrapT=T.RepeatWrapping;
+function fence(x0,z0,x1,z1,h=2.3){const len=Math.hypot(x1-x0,z1-z0),t=bambooTex.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(len/1.2,1);const m=new T.Mesh(new T.PlaneGeometry(len,h),std({map:t,roughness:.85,side:T.DoubleSide}));m.position.set((x0+x1)/2,h/2,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0)-Math.PI/2;scene.add(m)}
+fence(XR,ZF,GX1,ZF,2.6);fence(GX1,ZF,GX1,GZ1);fence(GX1,GZ1,GX0,GZ1);fence(GX0,GZ1,GX0,VF,2.3);
+// trees and plants
+const leafM=std({color:'#1c3a1e',roughness:.9}),leafM2=std({color:'#2b4d25',roughness:.9}),trunkM=std({color:'#3a2618',roughness:.9});
+function tree(x,z,s=1){cyl(.09*s,.13*s,1.8*s,trunkM,x,.9*s,z,8);for(let i=0;i<6;i++){const l=new T.Mesh(new T.SphereGeometry(rnd(.45,.7)*s,10,8),i%2?leafM:leafM2);l.position.set(x+rnd(-.5,.5)*s,(1.9+rnd(0,.8))*s,z+rnd(-.5,.5)*s);scene.add(l)}colliders.push({x0:x-.2,x1:x+.2,z0:z-.2,z1:z+.2})}
+tree(GX1-.8,ZF+.9,1.1);tree(GX1-.9,GZ1-.9,1.25);tree(GX0+.9,GZ1-.8,1.15);
+function potPlant(x,z){box(.42,.42,.42,std({color:'#4a3626',roughness:.8}),x,.21,z,true);for(let i=0;i<6;i++){const lf=new T.Mesh(new T.ConeGeometry(.1,.9,5),leafM2);lf.position.set(x+rnd(-.12,.12),.8,z+rnd(-.12,.12));lf.rotation.set(rnd(-.35,.35),0,rnd(-.35,.35));scene.add(lf)}}
+potPlant(GX0+.4,ZF+.45);potPlant(XR+.3,ZF+.45);potPlant(GX1-.45,(ZF+GZ1)/2);
+// festoon lights strung across, on poles along the far fence
+const bulbGlow=std({color:'#000',emissive:new T.Color('#ffcf7a'),emissiveIntensity:2.2});
+{const pts=[];const poles=[[GX0+.3,GZ1-.3],[(GX0+GX1)/2,GZ1-.3],[GX1-.3,GZ1-.3]];for(const [x,z] of poles){cyl(.04,.05,3.1,trunkM,x,1.55,z,6)}
+ const anchors=[[GX0+.4,ZF+.05],[3.4,ZF+.05],[6.6,ZF+.05],[GX1-.3,ZF+.05]];
+ const strand=(a,b,n,sag)=>{for(let i=0;i<=n;i++){const t=i/n;pts.push([a[0]+(b[0]-a[0])*t,(a[1]+(b[1]-a[1])*t)-Math.sin(t*Math.PI)*sag,a[2]+(b[2]-a[2])*t])}};
+ const top=(x,z,y)=>[x,y,z];
+ strand(top(anchors[0][0],anchors[0][1],3.3),top(poles[1][0],poles[1][1],3.05),16,.55);strand(top(anchors[3][0],anchors[3][1],3.3),top(poles[1][0],poles[1][1],3.05),16,.55);
+ strand(top(anchors[1][0],anchors[1][1],3.3),top(poles[0][0],poles[0][1],3.05),16,.5);strand(top(anchors[2][0],anchors[2][1],3.3),top(poles[2][0],poles[2][1],3.05),16,.5);
+ strand(top(poles[0][0],poles[0][1],3.05),top(poles[2][0],poles[2][1],3.05),22,.35);
+ const im=new T.InstancedMesh(new T.SphereGeometry(.045,8,6),bulbGlow,pts.length),o=new T.Object3D();pts.forEach((p,i)=>{o.position.set(p[0],p[1]-.05,p[2]);o.updateMatrix();im.setMatrixAt(i,o.matrix)});scene.add(im)}
+// fire pit with four lounge chairs
+const FPX=5.3,FPZ=16.4;
+cyl(.62,.7,.42,std({color:'#2a2826',roughness:.9}),FPX,.21,FPZ,20);colliders.push({x0:FPX-.62,x1:FPX+.62,z0:FPZ-.62,z1:FPZ+.62});
+cyl(.5,.5,.02,std({color:'#000',emissive:new T.Color('#ff6a28'),emissiveIntensity:2}),FPX,.43,FPZ,20);
+const fireMat=new T.MeshBasicMaterial({map:prjTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+const fireQ=[0,1,2].map(k=>{const m=new T.Mesh(new T.PlaneGeometry(.9,.8),fireMat);m.position.set(FPX,.8,FPZ);m.rotation.y=k*Math.PI/3;scene.add(m);return m});
+const gardenFire=new T.PointLight('#ff8a3c',2.2,7,2);gardenFire.position.set(FPX,1.0,FPZ);scene.add(gardenFire);
+const gardenLight=new T.PointLight('#ffcf8a',1.6,9,2);gardenLight.position.set(3.2,3.0,ZF+2.2);scene.add(gardenLight);
+const mCushion=std({color:'#c9b69a',roughness:.85}),mRattan=std({color:'#5a3d22',roughness:.8});
+function lounge(id,x,z,face){SPOTS.push({id,x,z,ry:face,y:.42,place:'Khu vườn'});const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);const add=(geo,m,px,py,pz)=>{const k=new T.Mesh(geo,m);k.position.set(px,py,pz);g.add(k)};
+ add(new T.BoxGeometry(.8,.3,.75),mRattan,0,.15,0);add(new T.BoxGeometry(.7,.12,.65),mCushion,0,.36,.02);add(new T.BoxGeometry(.8,.45,.14),mRattan,0,.52,-.32);add(new T.BoxGeometry(.66,.38,.1),mCushion,0,.55,-.24);
+ for(const sx of[-1,1])add(new T.BoxGeometry(.12,.25,.75),mRattan,sx*.4,.42,0)}
+[0,1,2,3].forEach(k=>{const a=k*Math.PI/2+Math.PI/4,x=FPX+Math.cos(a)*1.55,z=FPZ+Math.sin(a)*1.55;lounge('G'+(k+1),x,z,Math.atan2(FPX-x,FPZ-z))});
+// bistro tables, each with an ashtray
+const mIron=std({color:'#1a1816',roughness:.5,metalness:.5});
+function bistro(n,cx,cz,ids){cyl(.36,.36,.03,std({color:'#e8e0d0',roughness:.4}),cx,.74,cz,20);cyl(.03,.03,.72,mIron,cx,.37,cz,8);cyl(.22,.22,.02,mIron,cx,.01,cz,14);colliders.push({x0:cx-.36,x1:cx+.36,z0:cz-.36,z1:cz+.36});
+ cyl(.06,.05,.03,std({color:'#2a2a2a',roughness:.3,metalness:.4}),cx+.12,.77,cz-.06,12);candle(cx-.1,.755,cz+.06);
+ ids.forEach((id,k)=>{const a=k*Math.PI*2/ids.length+.3,x=cx+Math.cos(a)*.72,z=cz+Math.sin(a)*.72,face=Math.atan2(cx-x,cz-z);SPOTS.push({id,x,z,ry:face,y:.47,place:'Khu vườn'});
+  const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);const add=(geo,m,px,py,pz)=>{const q=new T.Mesh(geo,m);q.position.set(px,py,pz);g.add(q)};
+  add(new T.CylinderGeometry(.2,.2,.04,14),mIron,0,.46,0);add(new T.CylinderGeometry(.21,.21,.03,14),mCushion,0,.49,0);add(new T.BoxGeometry(.4,.4,.03),mIron,0,.72,-.19);for(const [dx,dz] of[[-.14,-.14],[.14,-.14],[-.14,.14],[.14,.14]])add(new T.CylinderGeometry(.012,.012,.46,6),mIron,dx,.23,dz)})}
+bistro(1,1.7,ZF+1.6,['G5','G6']);bistro(2,7.6,ZF+1.7,['G7','G8','G9']);bistro(3,7.7,GZ1-2.4,['G10','G11']);bistro(4,1.6,GZ1-2.6,['G12','G13','G14']);
+// a long bench against the far fence
+box(2.6,.08,.5,std({color:'#6b4a2c',roughness:.7}),FPX,.45,GZ1-.45,true);for(const dx of[-1.1,0,1.1])box(.08,.42,.42,mIron,FPX+dx,.21,GZ1-.45);
+// smoking area sign
+const smkTex=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#1b140c';g.fillRect(0,0,w,h);g.strokeStyle='#c49a52';g.lineWidth=5;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#e8c98a';g.textAlign='center';g.font='600 46px "Playfair Display",serif';g.fillText('Khu vực hút thuốc',w/2,110);g.font='28px "Be Vietnam Pro",sans-serif';g.fillStyle='#d8c8a8';g.fillText('Smoking area · Garden 419',w/2,170)});
+{cyl(.035,.035,1.4,trunkM,GX0+.55,.7,ZF+2.6,6);const m=new T.Mesh(new T.PlaneGeometry(.8,.4),std({map:smkTex,roughness:.8,emissive:new T.Color('#ffffff'),emissiveMap:smkTex,emissiveIntensity:.25}));m.position.set(GX0+.58,1.45,ZF+2.6);m.rotation.y=Math.PI/2;scene.add(m)}
 // moving-head lights for party mode, over the open floor between the tables and the bar
 const heads=[];const beamM=new T.MeshBasicMaterial({color:'#5a5aff',transparent:true,opacity:.12,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
 for(const [x,z,c] of[[-.8,Q(420),'#6a4bff'],[2.2,Q(450),'#2a7bff'],[-.8,Q(900),'#b04bff'],[-.8,Q(1300),'#2a7bff']]){const g=new T.Group();g.position.set(x,ROOF-.6-(Math.abs(x-RM)/half)*(ROOF-H),z);g.add(new T.Mesh(new T.BoxGeometry(.22,.26,.22),mBlack));const bg=new T.ConeGeometry(1.1,6,20,1,true);bg.translate(0,-3,0);const m=beamM.clone();m.color.set(c);g.add(new T.Mesh(bg,m));scene.add(g);heads.push({g,p:Math.random()*6})}
@@ -942,7 +1009,8 @@ function spawn(){me.x=me.tx=(DX0+DX1)/2+(Math.random()-.5)*.8;me.z=me.tz=VF-1.4+
 const R=.3;
 let myPass=false;const roomOK=()=>myRole==='owner'||myPass,inRm=a=>a.z<ZB&&a.x<RX1+.1,inPk=a=>zoneOf(a.x,a.z)==='p';
 function collide(a,staff){const zn=zoneOf(a.x,a.z);
- if(zn==='p'){a.x=Math.max(PX0+R+.1,Math.min(PX1-R-.1,a.x));a.z=Math.max(PZ0+R+.1,a.z);if(!(a.x>PDX0+.2&&a.x<PDX1-.2))a.z=Math.min(a.z,NZ2-R-.1)}   // card room: its front wall, open at the arch
+ if(zn==='g'){a.x=Math.min(GX1-R-.1,a.x);a.z=Math.max(ZF+R+.1,Math.min(GZ1-R-.1,a.z));if(!(a.z>GD0+.2&&a.z<GD1-.2))a.x=Math.max(a.x,GX0+R+.1)}   // garden: fences, open to the hall at the side door
+ else if(zn==='p'){a.x=Math.max(PX0+R+.1,Math.min(PX1-R-.1,a.x));a.z=Math.max(PZ0+R+.1,a.z);if(!(a.x>PDX0+.2&&a.x<PDX1-.2))a.z=Math.min(a.z,NZ2-R-.1)}   // card room: its front wall, open at the arch
  else{const inR=zn==='m';
   if(inR){a.x=Math.max(RX0+R+.1,Math.min(RX1-R-.1,a.x));a.z=Math.max(RZ0+R+.1,a.z)}else{a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.min(VF-R-.1,a.z)}
   if(!(a.x>DRX0+.2&&a.x<DRX1-.2&&roomOK())){if(inR)a.z=Math.min(a.z,ZB-R-.1);else a.z=Math.max(a.z,ZB+R+.1)}}   // the meeting-room wall, or its door if you're allowed through
@@ -979,7 +1047,7 @@ const others=new Map();let myId=null,started=false,lastSent=0,sentKey='';
 const okColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#e8e0d0';
 const sock=window.io?io({transports:['websocket','polling']}):null;
 function logLine(n,c,text,sys,role){const d=document.createElement('div');if(sys){d.className='sys';d.textContent=text}else{const b=document.createElement('b');b.textContent=n;b.style.color=isStaffRole(role)?ROLE[role].c:okColor(c);d.append(b);if(isStaffRole(role)){const t=document.createElement('small');t.textContent=ROLE[role].t;d.append(t)}d.append(document.createTextNode(text))}const L=$('#log');L.append(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight}
-function upsert(p){if(!p)return;if(p.id===myId){myPass=!!p.rp;me.setRole(p.role);me.setHold(p.hold);if(!p.seat&&mySeat&&!upsert.pending)mySeat=null;return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false,p.lk);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setLook(p.lk);a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.seat=p.seat||null;a.rm=!!p.rm;a.rp=!!p.rp;a.setHold(p.hold||null);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
+function upsert(p){if(!p)return;if(p.id===myId){myPass=!!p.rp;me.setSmoke(!!p.smk);me.setRole(p.role);me.setHold(p.hold);if(!p.seat&&mySeat&&!upsert.pending)mySeat=null;return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false,p.lk);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setLook(p.lk);a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.seat=p.seat||null;a.rm=!!p.rm;a.rp=!!p.rp;a.setSmoke(!!p.smk);a.setHold(p.hold||null);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
 function drop(id){const a=others.get(id);if(a){a.remove();others.delete(id);renderPeople()}}
 const setNet=(txt,on)=>{$('#net').textContent=txt;$('#net').classList.toggle('on',!!on)};
 function join(){sock.emit('join',{from:FROM,n:myName,c:myColor,lk:myLook,x:me.x,z:me.z,r:me.r,ownerKey:ownerKey||undefined,staffCode:staffCode||undefined})}
@@ -1215,7 +1283,7 @@ function renderDJ(){if(!$('#djp').classList.contains('open'))return;const c=musi
 let djT=0;
 function djTick(now){if(now-djT<500)return;djT=now;ambTick();
  const near=canDJ()&&Math.hypot(me.x-DJX,me.z-DJZ)<3.2;$('#djBtn').hidden=!near;if(!near&&$('#djp').classList.contains('open')&&!canDJ())$('#djp').classList.remove('open');
- if(yt&&ytReady&&music.cur&&!musicOff){const d=Math.hypot(me.x-DJX,me.z-DJZ);const k=clamp(1-(d-3)/22,.3,1)*(inRm(me)?.1:1);yt.setVolume(Math.round(music.vol*k));syncMusic(false)}}
+ if(yt&&ytReady&&music.cur&&!musicOff){const d=Math.hypot(me.x-DJX,me.z-DJZ);const k=clamp(1-(d-3)/22,.3,1)*(inRm(me)?.1:zoneOf(me.x,me.z)==='g'?.3:1);yt.setVolume(Math.round(music.vol*k));syncMusic(false)}}
 
 function setMusic(m){if(!m)return;clockSkew=m.now-Date.now();music=m;if(m.cur&&!musicOff&&started)loadYT();syncMusic(true)}
 // ---- F&B: the real 419 menu, seats, orders, the bar crew loop, glasses in hand
@@ -1402,6 +1470,7 @@ function actions(){const A=[],r=myRole,L=ORD.list;
  const atDoor=Math.hypot(me.x-DRC,me.z-ZB)<1.6;
  if(atDoor&&!inRm(me)&&!roomOK())A.push(['Phòng họp riêng',()=>toast('Phòng họp riêng của chủ quán. Chỉ khách được chủ quán mời mới vào được.'),1]);
  if(myRole==='owner'&&(inRm(me)||atDoor)&&!mySeat)A.push(['Mời khách vào phòng',()=>{$('#own').classList.add('open');renderPeople();$('#pPeople').scrollIntoView({block:'center'})},1]);
+ if(zoneOf(me.x,me.z)==='g')A.push([me.smk?'Dập thuốc':'Hút thuốc',toggleSmoke,1]);
  const pi=POSTERS.findIndex(p=>me.x<XL+2.4&&Math.abs(me.z-p.z)<1.35&&zoneOf(me.x,me.z)==='b');if(pi>=0&&!mySeat)A.push(['Xem poster',()=>openPoster(pi),1]);
  if(mySeat){if(!atPoker())A.push(['Đứng dậy',stand,1])}else{const s=nearestSpot();if(s)A.push(['Ngồi · '+s.place,()=>sit(s)])}
  return A.slice(0,2)}
@@ -1479,6 +1548,37 @@ for(const b of document.querySelectorAll('#pk .pkPre button[data-f]'))b.onclick=
 $('#pkGo').onclick=()=>{sock.emit('pk:act',{a:'raise',to:+$('#pkAmt').value});$('#pkRaiseBox').hidden=true};
 $('#pkLeave').onclick=()=>{stand();renderPk()};
 
+// ---- smoking: only in the garden. A cigarette in hand, a thin curl of smoke, now and then a drag and an exhale.
+const smokeTex=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(235,232,226,.6)');r.addColorStop(.6,'rgba(220,216,210,.18)');r.addColorStop(1,'rgba(220,216,210,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+const SMOKE=[];for(let i=0;i<90;i++){const sp=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0}));sp.visible=false;scene.add(sp);SMOKE.push({sp,life:0,dur:1,vx:0,vy:0,vz:0,s0:.05,s1:.3})}
+let smokeI=0;const sv=new T.Vector3(),sv2=new T.Vector3();
+function puff(p,vx,vy,vz,dur,s0,s1,op=.5){const P=SMOKE[smokeI++%SMOKE.length];P.sp.position.copy(p);P.vx=vx;P.vy=vy;P.vz=vz;P.dur=dur;P.life=1;P.s0=s0;P.s1=s1;P.op=op;P.sp.visible=true}
+const cigM=std({color:'#f1ece2',roughness:.7}),cigF=std({color:'#c98a4a',roughness:.7}),emberM=std({color:'#000',emissive:new T.Color('#ff5a1e'),emissiveIntensity:2.4});
+Avatar.prototype.setSmoke=function(on){on=!!on;if(this.smk===on)return;this.smk=on;if(this.cig){this.g.remove(this.cig);this.cig=null}
+ if(on){const B=BUILD[this.lk.b],c=new T.Group();const body=new T.Mesh(new T.CylinderGeometry(.009,.009,.085,6),cigM);body.rotation.x=Math.PI/2;c.add(body);
+  const f=new T.Mesh(new T.CylinderGeometry(.0095,.0095,.025,6),cigF);f.rotation.x=Math.PI/2;f.position.z=-.05;c.add(f);
+  const e=new T.Mesh(new T.SphereGeometry(.011,6,4),emberM);e.position.z=.045;c.add(e);c.userData.tip=e;
+  this.cigHand=new T.Vector3(.265*B.w+.02,.69*B.h,.06);this.cigMouth=new T.Vector3(.03,1.3*B.h+.17*B.hs-.045*B.hs,.2*B.hs);c.position.copy(this.cigHand);this.g.add(c);this.cig=c;this.drag=performance.now()+rnd(2000,5000);this.wisp=0}};
+function smokeTick(now,dt){
+ for(const a of [me,...others.values()]){if(!a.cig)continue;const t=now-a.drag;let k=0;
+  if(t>0&&t<1600)k=Math.sin(Math.min(1,t/1600)*Math.PI);                 // bring it up to the lips and back
+  if(t>2400){a.drag=now+rnd(6000,10000);a.exhale=now+200}
+  a.cig.position.lerpVectors(a.cigHand,a.cigMouth,k);a.cig.rotation.x=-k*.9;
+  a.cig.userData.tip.material.emissiveIntensity=2.4+k*2.5;
+  if(a.g.visible&&now-a.wisp>180){a.wisp=now;a.cig.userData.tip.getWorldPosition(sv);puff(sv,rnd(-.03,.03),rnd(.18,.28),rnd(-.03,.03),2.2,.03,.22,.32)}
+  if(a.exhale&&now>a.exhale){a.exhale=0;sv.set(0,a.cigMouth.y,.22).applyMatrix4(a.g.matrixWorld);sv2.set(Math.sin(a.g.rotation.y),0,Math.cos(a.g.rotation.y));
+   for(let i=0;i<7;i++)puff(sv,sv2.x*rnd(.25,.45)+rnd(-.05,.05),rnd(.06,.16),sv2.z*rnd(.25,.45)+rnd(-.05,.05),rnd(1.8,2.6),.08,rnd(.45,.7),.42)}}
+ for(const P of SMOKE){if(P.life<=0)continue;P.life-=dt/P.dur;if(P.life<=0){P.sp.visible=false;continue}const s=P.sp;s.position.x+=P.vx*dt;s.position.y+=P.vy*dt;s.position.z+=P.vz*dt;P.vx*=.99;P.vz*=.99;
+  const sc=P.s0+(P.s1-P.s0)*(1-P.life);s.scale.set(sc,sc,1);s.material.opacity=P.op*Math.min(1,P.life*1.4)*Math.min(1,(1-P.life)*8)}
+ // nobody carries a lit cigarette back inside
+ if(me.smk&&zoneOf(me.x,me.z)!=='g'){me.setSmoke(false);sock.emit('smoke',false);toast('Đã dập thuốc trước khi vào trong.')}}
+function toggleSmoke(){const on=!me.smk;if(on&&zoneOf(me.x,me.z)!=='g')return;me.setSmoke(on);sock.emit('smoke',on);if(on)toast('Chỉ hút thuốc ở khu vườn. Vào trong quán thuốc sẽ tự dập.')}
+// crickets in the garden, quietly
+let cricketAt=0;
+function cricketTick(now){if(!actx||actx.state!=='running'||zoneOf(me.x,me.z)!=='g'||now<cricketAt)return;cricketAt=now+rnd(500,1600);
+ const t0=actx.currentTime+.02,f=rnd(4300,4900),out=actx.createGain(),pan=actx.createStereoPanner?actx.createStereoPanner():null;out.gain.value=.018;if(pan){pan.pan.value=rnd(-.8,.8);out.connect(pan);pan.connect(actx.destination)}else out.connect(actx.destination);
+ for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*.07;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.045);o.connect(g);g.connect(out);o.start(t);o.stop(t+.06)}
+ setTimeout(()=>{try{out.disconnect()}catch(e){}},600)}
 // ---- poster viewer
 let pstI=0;
 function openPoster(i){if(!POSTERS.length)return;pstI=(i+POSTERS.length)%POSTERS.length;const p=POSTERS[pstI];$('#pstImg').src='/posters/'+p.f+'.jpg';$('#pstImg').alt=p.t;$('#pstCap').textContent=p.t;$('#pst').hidden=false}
@@ -1507,7 +1607,7 @@ $('#pStatsBtn').onclick=loadStats;
 const mapC=$('#map'),mx=mapC.getContext('2d');let mapOn=store.get('419map')!=='0',mapT=0;
 function setMap(on){mapOn=on;store.set('419map',on?'1':'0');mapC.hidden=!on;$('#mapBtn').setAttribute('aria-pressed',on)}
 $('#mapBtn').onclick=()=>setMap(!mapOn);
-function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(PX1-RX0),Hh/(VF-RZ0)),X=x=>(x-RX0)*s,Y=z=>(z-RZ0)*s;
+function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(GX1-RX0),Hh/(GZ1-RZ0)),X=x=>(x-RX0)*s,Y=z=>(z-RZ0)*s;
  mx.clearRect(0,0,W,Hh);mx.fillStyle='rgba(74,20,17,.45)';mx.fillRect(X(RX0),Y(RZ0),(RX1-RX0)*s,(ZB-RZ0)*s);mx.fillStyle='#3a1d0f';mx.fillRect(X(MTX-.62),Y(MTZ-1.6),1.25*s,3.2*s);
  mx.lineWidth=2;mx.strokeStyle='rgba(196,154,82,.7)';mx.beginPath();[[DRX0,ZB],[RX0,ZB],[RX0,RZ0],[RX1,RZ0],[RX1,ZB],[DRX1,ZB]].forEach(([x,z],i)=>i?mx.lineTo(X(x),Y(z)):mx.moveTo(X(x),Y(z)));mx.stroke();
  mx.lineWidth=2;mx.strokeStyle='rgba(243,230,211,.45)';mx.beginPath();
@@ -1517,7 +1617,7 @@ function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(PX1-RX0),Hh/(
  mx.fillStyle='#3a1f14';mx.strokeStyle='rgba(243,230,211,.3)';mx.lineWidth=1;mx.font='600 '+Math.round(s*.75)+'px Be Vietnam Pro,sans-serif';mx.textAlign='center';mx.textBaseline='middle';
  for(const [id,py,w,d] of[['18',265,1.4,2.4],['17',582,1.4,2.4],['16',864,1.5,1.3],['15',1120,1.5,1.3],['14',1375,1.5,1.3]]){const cz=Q(py);mx.fillStyle='#5a2a18';mx.fillRect(X(TX-w/2),Y(cz-d/2),w*s,d*s);mx.fillStyle='#f3e6d3';mx.fillText(id,X(TX),Y(cz))}
  mx.fillStyle='#2a1a3a';mx.fillRect(X(DJX-.45),Y(DJZ-1.1),.9*s,2.2*s);mx.fillStyle='#ff8ac0';mx.fillText('DJ',X(DJX),Y(DJZ));
- mx.fillStyle='rgba(243,230,211,.6)';mx.fillText('KHO',X(3.6),Y(10.4));mx.fillText('Cửa',X((DX0+DX1)/2),Y(VF-.6));mx.fillStyle='rgba(232,201,138,.85)';mx.fillText('Phòng họp',X(RX0+1.6),Y(RZ0+.9));mx.fillStyle='rgba(15,90,52,.55)';mx.beginPath();mx.ellipse(X(PTX),Y(PTZ),PA*s,PB*s,0,0,7);mx.fill();mx.strokeStyle='rgba(62,207,110,.6)';mx.lineWidth=2;mx.strokeRect(X(PX0),Y(PZ0),(PX1-PX0)*s,(NZ2-PZ0)*s);mx.fillStyle='rgba(158,232,180,.9)';mx.fillText('Poker',X(PTX),Y(PZ0+.7));
+ mx.fillStyle='rgba(243,230,211,.6)';mx.fillText('KHO',X(3.6),Y(10.4));mx.fillText('Cửa',X((DX0+DX1)/2),Y(VF-.6));mx.fillStyle='rgba(232,201,138,.85)';mx.fillText('Phòng họp',X(RX0+1.6),Y(RZ0+.9));mx.fillStyle='rgba(15,90,52,.55)';mx.beginPath();mx.ellipse(X(PTX),Y(PTZ),PA*s,PB*s,0,0,7);mx.fill();mx.strokeStyle='rgba(62,207,110,.6)';mx.lineWidth=2;mx.strokeRect(X(PX0),Y(PZ0),(PX1-PX0)*s,(NZ2-PZ0)*s);mx.fillStyle='rgba(158,232,180,.9)';mx.fillText('Poker',X(PTX),Y(PZ0+.7));mx.fillStyle='rgba(40,70,30,.5)';mx.fillRect(X(GX0),Y(ZF),(GX1-GX0)*s,(GZ1-ZF)*s);mx.strokeStyle='rgba(150,200,120,.6)';mx.lineWidth=2;mx.strokeRect(X(GX0),Y(ZF),(GX1-GX0)*s,(GZ1-ZF)*s);mx.fillStyle='rgba(190,230,160,.95)';mx.fillText('Vườn',X((GX0+GX1)/2),Y((ZF+GZ1)/2));
  const carry=ORD.list.find(o=>o.status==='carrying'&&o.runnerId===myId);
  for(const [id,a] of others){if(inRm(a)!==inRm(me))continue;const st=isStaffRole(a.role);mx.fillStyle=st?ROLE[a.role].c:a.color;mx.beginPath();mx.arc(X(a.x),Y(a.z),st?4:3.2,0,7);mx.fill();if(carry&&carry.by===id){mx.strokeStyle='#e9a54a';mx.lineWidth=2;mx.beginPath();mx.arc(X(a.x),Y(a.z),8,0,7);mx.stroke()}}
  if(npc.g.visible){mx.fillStyle=ROLE.bartender.c;mx.beginPath();mx.arc(X(npc.x),Y(npc.z),3.5,0,7);mx.fill()}
@@ -1526,7 +1626,7 @@ function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(PX1-RX0),Hh/(
 let doorX=DRC,wasIn=false;
 function roomTick(now,dt){let open=false;for(const a of [me,...others.values()]){const ok=a===me?roomOK():(a.role==='owner'||a.rp);if(ok&&Math.hypot(a.x-DRC,a.z-ZB)<1.8){open=true;break}}
  doorX+=((open?DRC-(DRX1-DRX0)-.04:DRC)-doorX)*Math.min(1,dt*5);roomDoor.position.x=doorX;
- roomLamp.material.color.set(roomOK()?'#3ecf6e':'#c0392b');fireLight.intensity=1.8+Math.sin(now*.011)*.25+Math.sin(now*.027)*.15;
+ roomLamp.material.color.set(roomOK()?'#3ecf6e':'#c0392b');fireLight.intensity=1.8+Math.sin(now*.011)*.25+Math.sin(now*.027)*.15;gardenFire.intensity=2+Math.sin(now*.013)*.35+Math.sin(now*.031)*.2;for(let i=0;i<fireQ.length;i++)fireQ[i].scale.y=1+Math.sin(now*.009+i*2)*.12;
  const inside=inRm(me);if(inside!==wasIn){wasIn=inside;if(started&&inside)toast('Phòng họp riêng · Bên ngoài không nghe được bên trong')}}
 // ---- quality: drop the render resolution on phones that struggle
 let qT0=0,qN=0,qLevel=0;
@@ -1563,7 +1663,7 @@ function ambSchedule(){const beat=60/72/2;   // 72 bpm, eighth notes
   AMB.t+=beat;AMB.step++}}
 function ambTick(){const want=started&&!musicOff&&!music.cur&&ambVol>0&&!!actx&&actx.state==='running';
  if(want&&!AMB.on)ambStart();else if(!want&&AMB.on)ambStop();
- if(AMB.on){const d=Math.hypot(me.x-DJX,me.z-DJZ),k=Math.max(.15,Math.min(1,1-(d-2.5)/13))*(inRm(me)?.22:1);AMB.master.gain.setTargetAtTime(1.5*(ambVol/100)*k,actx.currentTime,.4);AMB.bus.frequency.setTargetAtTime(inRm(me)?320:1500,actx.currentTime,.3)}
+ if(AMB.on){const d=Math.hypot(me.x-DJX,me.z-DJZ),gd=zoneOf(me.x,me.z)==='g',k=Math.max(.15,Math.min(1,1-(d-2.5)/13))*(inRm(me)?.22:gd?.5:1);AMB.master.gain.setTargetAtTime(1.5*(ambVol/100)*k,actx.currentTime,.4);AMB.bus.frequency.setTargetAtTime(inRm(me)?320:gd?650:1500,actx.currentTime,.3)}
  renderNP()}
 
 // ---- invite friends: the phone's share sheet, or copy the link
@@ -1617,10 +1717,10 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  me.g.position.set(me.x,me.walk?Math.abs(Math.sin(now*.012))*.04:0,me.z);me.g.rotation.y=me.r;me.g.visible=!atPoker();
  if(sock&&started&&myId&&now-lastSent>90){const k=me.x.toFixed(2)+','+me.z.toFixed(2)+','+me.r.toFixed(2);if(k!==sentKey){sock.emit('move',{x:+me.x.toFixed(2),z:+me.z.toFixed(2),r:+me.r.toFixed(2)});sentKey=k}lastSent=now}
  for(const a of others.values()){const k=Math.min(1,dt*8),moving=Math.hypot(a.tx-a.x,a.tz-a.z)>.02;a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;let dr=a.tr-a.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));a.r+=dr*k;a.g.position.set(a.x,moving?Math.abs(Math.sin(now*.012+a.bob))*.04:0,a.z);a.g.rotation.y=a.r}
- fnbTick(now);qualityTick(now);if(mapOn&&now-mapT>250){mapT=now;drawMap()}
+ fnbTick(now);qualityTick(now);smokeTick(now,dt);cricketTick(now);if(mapOn&&now-mapT>250){mapT=now;drawMap()}
  const seated=!!mySeat,dist=seated?2.4:(innerWidth<innerHeight?4.2:3.6),pt=pitch,cyw=seated?yaw+.6:yaw;let cx=me.x-Math.sin(cyw)*dist*Math.cos(pt),cz=me.z-Math.cos(cyw)*dist*Math.cos(pt),cy=seated?2.0:1.55+Math.sin(pt)*dist;
  const atPk=atPoker();if(atPk){const dx=mySeat.x-PTX,dz=mySeat.z-PTZ,L=Math.hypot(dx,dz)||1,tall=innerWidth<innerHeight;cx=mySeat.x+dx/L*(tall?1.25:.9);cz=mySeat.z+dz/L*(tall?1.25:.9);cy=tall?3.9:2.7}
- if(inPk(me)){cx=Math.max(PX0+.25,Math.min(PX1-.25,cx));cz=Math.max(PZ0+.25,Math.min(me.z>NZ2-.3?NZ:NZ2-.3,cz));cy=Math.min(PH-.2,cy)}else if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else{cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy)}
+ if(zoneOf(me.x,me.z)==='g'){cx=Math.max(GX0+.2,Math.min(GX1-.2,cx));cz=Math.max(ZF+.3,Math.min(GZ1-.2,cz));cy=Math.min(5,cy)}else if(inPk(me)){cx=Math.max(PX0+.25,Math.min(PX1-.25,cx));cz=Math.max(PZ0+.25,Math.min(me.z>NZ2-.3?NZ:NZ2-.3,cz));cy=Math.min(PH-.2,cy)}else if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else{cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy)}
  roomTick(now,dt);
  if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));(atPk?(innerWidth<innerHeight?cam.lookAt(PTX+(mySeat.x-PTX)*.25,-1.1,PTZ+(mySeat.z-PTZ)*.25):cam.lookAt(PTX+(mySeat.x-PTX)*.3,.2,PTZ+(mySeat.z-PTZ)*.3)):mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(me.x,1.3,me.z));
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;

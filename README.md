@@ -111,3 +111,9 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 
 - 5 poster dán trên tường gạch đối diện quầy bar, phía trên gương (từ cuối quán ra cửa: Thứ Tư, Thứ Năm, Lịch tuần ở giữa, Thứ Sáu, Thứ Bảy). Đứng gần bấm "Xem poster" để xem to, vuốt hoặc bấm mũi tên để chuyển.
 - Đổi poster tuần mới: thay ảnh trong public/posters/ (mỗi poster 2 bản: tên.jpg bản to 1024×1280 và tên-sm.jpg bản 512×640 để dán lên tường) và sửa public/posters/posters.json (thứ tự từ cuối quán ra cửa, tối đa 5).
+
+## Khu vườn và hút thuốc
+
+- Lối ra ở tường phải của sảnh vào (biển "Khu vườn ›"), dẫn ra khu vườn ngoài trời: trời sao, dây đèn bóng tròn, hàng rào tre, cây xanh, sàn gỗ, đường đá. Chỗ ngồi: 4 ghế lounge quanh bếp lửa, 4 bàn tròn (10 ghế), ghế băng dài. Ghế G1–G14.
+- Chỉ hút thuốc được ở khu vườn: bấm "Hút thuốc" (nhân vật cầm điếu thuốc, khói bốc lên, thỉnh thoảng rít và nhả khói, mọi người đều thấy), "Dập thuốc" để tắt. Đi vào trong quán thuốc tự dập; máy chủ cũng từ chối hút thuốc ngoài vườn.
+- Ngoài vườn nhạc quán nhỏ và trầm hơn, có tiếng dế.
