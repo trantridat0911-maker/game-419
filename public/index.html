@@ -440,6 +440,8 @@ const mCeramic=std({color:'#2d3e5a',roughness:.5});
 const S=.016,P=(px)=>(px-619)*S,Q=(py)=>(py-821)*S;
 const ZB=Q(128),ZF=Q(1515),VF=ZF+3.2;           // back wall, front wall, end of entrance vestibule
 const NX=P(565),NX2=P(877),NZ=Q(355),NZ2=Q(307); // the notch at the back (alcove for table 18 on the left, DJ corner on the right)
+// the owner's private meeting room sits behind the back wall, its door just past table 18 (must match ROOM in server.js)
+const RX0=-6.9,RX1=-.9,RZ0=-17.1,RH=3.3,DRX0=-2.35,DRX1=-1.05,DRC=(DRX0+DRX1)/2,RIN=ZB-.07;
 const brickTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#1b1411';g.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let c=-1;c<9;c++){const x=c*64+(r%2?32:0),y=r*32;g.fillStyle=`hsl(${16+Math.random()*10},${18+Math.random()*12}%,${17+Math.random()*9}%)`;g.fillRect(x+2,y+2,60,28)}for(let i=0;i<1600;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
 brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;
 const mBrick=std({map:brickTex,roughness:.95});
@@ -448,7 +450,7 @@ floorTex.repeat.set(4,9);
 // walls: wall(x0,z0,x1,z1,material,repeatX)
 function wall(x0,z0,x1,z1,mat,h=H){const len=Math.hypot(x1-x0,z1-z0);const t=mat.map?mat.map.clone():null;if(t){t.needsUpdate=true;t.repeat.set(len/2.6,h/2.4)}const m=new T.Mesh(new T.PlaneGeometry(len,h),t?std({map:t,roughness:.92}):mat);m.material.side=T.DoubleSide;m.position.set((x0+x1)/2,h/2,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0)-Math.PI/2;scene.add(m);return m}
 wall(XL,ZB,XL,ZF,mBrick);wall(XR,NZ2,XR,ZF,mBrick);
-wall(XL,ZB,NX,ZB,mPlank);wall(NX,ZB,NX,NZ,mPlank);wall(NX,NZ,NX2,NZ,mPlank);wall(NX2,NZ,NX2,NZ2,mPlank);wall(NX2,NZ2,XR,NZ2,mPlank);
+wall(XL,ZB,DRX0,ZB,mPlank);wall(DRX1,ZB,NX,ZB,mPlank);box(DRX1-DRX0,H-2.45,.1,mPlank,DRC,2.45+(H-2.45)/2,ZB);wall(NX,ZB,NX,NZ,mPlank);wall(NX,NZ,NX2,NZ,mPlank);wall(NX2,NZ,NX2,NZ2,mPlank);wall(NX2,NZ2,XR,NZ2,mPlank);
 // front wall with the entrance doorway, then a short dark vestibule outside it
 const DX0=-2.15,DX1=-.35;
 wall(XL,ZF,DX0,ZF,mBrick);wall(DX1,ZF,XR,ZF,mBrick);box(DX1-DX0,H-2.5,.12,mBrick,(DX0+DX1)/2,2.5+(H-2.5)/2,ZF);
@@ -566,7 +568,7 @@ for(const z of[NZ2+.4,DJZ+1.6])box(.5,1.5,.5,mBlack,XR-.3,.75,z,true);
 {const n=70,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=XR-.08;pos[i*3+1]=3.2+Math.sin(i*.5)*.12;pos[i*3+2]=NZ2+.2+i*((ARMZ-NZ2-.6)/n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));scene.add(new T.Points(g,new T.PointsMaterial({color:'#ffd98a',size:.07})))}
 numTag('DJ',DJX-.05,1.35,DJZ).rotation.y=-Math.PI/2;
 // plants
-for(const [x,z] of[[XL+.4,ZB+.4],[NX-.4,ZB+.4],[XL+.4,ZF-.4],[DX1+.5,ZF-.4]]){box(.4,.5,.4,mDark,x,.25,z,true);for(let i=0;i<5;i++){const lf=new T.Mesh(new T.ConeGeometry(.1,.85,5),std({color:'#1f3a22'}));lf.position.set(x+rnd(-.1,.1),.85,z+rnd(-.1,.1));lf.rotation.set(rnd(-.3,.3),0,rnd(-.3,.3));scene.add(lf)}}
+for(const [x,z] of[[XL+.4,ZB+.4],[XL+.4,ZF-.4],[DX1+.5,ZF-.4],[RX0+.45,RZ0+.45],[RX1-.45,RZ0+.45]]){box(.4,.5,.4,mDark,x,.25,z,true);for(let i=0;i<5;i++){const lf=new T.Mesh(new T.ConeGeometry(.1,.85,5),std({color:'#1f3a22'}));lf.position.set(x+rnd(-.1,.1),.85,z+rnd(-.1,.1));lf.rotation.set(rnd(-.3,.3),0,rnd(-.3,.3));scene.add(lf)}}
 
 // ---- ceiling: fans with tulip glass, enamel pendant lamps, paper lanterns
 const fans=[];
@@ -582,6 +584,83 @@ for(let z=BZ0+.8;z<ZF;z+=2.6)pendant(BX-.15,z,2.55);
 const lanTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#ff7a4a';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,30,10,.35)';g.lineWidth=2;for(let y=4;y<h;y+=9){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}});
 const lanM=std({map:lanTex,emissive:new T.Color('#ff5a30'),emissiveMap:lanTex,emissiveIntensity:1.1,roughness:.9});
 for(const [x,y,z,r] of[[-.6,4.4,Q(470),.65],[.2,4.6,Q(800),.5],[-1.2,4.5,Q(1200),.55]]){const m=new T.Mesh(new T.SphereGeometry(r,24,16),lanM);m.position.set(x,y,z);m.scale.y=.92;scene.add(m);cyl(.004,.004,ROOF-y-r,mBlack,x,y+r+(ROOF-y-r)/2-.2,z,4)}
+
+// ---- the private meeting room: walnut panelling, brass, oxblood leather, a fire. Only the owner and the guests he invites get in,
+// and nothing said inside reaches the bar (the server refuses voice links and chat across the wall).
+const walnutTex=canvasTex(256,512,(g,w,h)=>{g.fillStyle='#24140b';g.fillRect(0,0,w,h);for(let i=0;i<150;i++){g.strokeStyle=`rgba(${rnd(70,120)|0},${rnd(36,60)|0},${rnd(16,30)|0},${rnd(.12,.35)})`;g.lineWidth=rnd(1,3);const x=rnd(0,w);g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+rnd(-9,9),h*.3,x+rnd(-9,9),h*.7,x+rnd(-4,4),h);g.stroke()}
+ for(const [y0,y1] of[[34,h*.56],[h*.62,h-26]]){g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=7;g.strokeRect(24,y0,w-48,y1-y0);g.strokeStyle='rgba(255,205,150,.09)';g.lineWidth=2;g.strokeRect(29,y0+5,w-58,y1-y0-10)}
+ g.fillStyle='#c49a52';g.fillRect(0,0,3,h);g.fillRect(0,h*.59-2,w,4)});
+const hbTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#120904';g.fillRect(0,0,w,h);for(let i=0;i<12;i++)for(let j=-1;j<18;j++){g.save();g.translate(i*46+23,j*32+(i%2)*16);g.rotate(i%2?Math.PI/4:-Math.PI/4);g.fillStyle=`hsl(${rnd(18,26)},${rnd(38,50)}%,${rnd(14,21)}%)`;g.fillRect(-31,-10,62,20);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1.5;g.strokeRect(-31,-10,62,20);g.restore()}});
+hbTex.wrapS=hbTex.wrapT=T.RepeatWrapping;hbTex.repeat.set(3,3);
+const rugTex=canvasTex(512,320,(g,w,h)=>{g.fillStyle='#3b0f12';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.18})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+ g.strokeStyle='#b8893f';g.lineWidth=5;g.strokeRect(16,16,w-32,h-32);g.lineWidth=2;g.strokeRect(30,30,w-60,h-60);g.strokeStyle='rgba(184,137,63,.35)';g.lineWidth=1.5;
+ for(let x=70;x<w-50;x+=48)for(let y=66;y<h-50;y+=48){g.beginPath();g.moveTo(x,y-14);g.lineTo(x+14,y);g.lineTo(x,y+14);g.lineTo(x-14,y);g.closePath();g.stroke()}});
+const marbleTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#141212';g.fillRect(0,0,w,h);for(let i=0;i<14;i++){g.strokeStyle=`rgba(230,225,215,${rnd(.08,.3)})`;g.lineWidth=rnd(.6,2);g.beginPath();let x=rnd(0,w),y=0;g.moveTo(x,y);while(y<h){x+=rnd(-18,18);y+=rnd(10,30);g.lineTo(x,y)}g.stroke()}});
+const plaqueTex=canvasTex(512,96,(g,w,h)=>{g.fillStyle='#0f0a07';g.fillRect(0,0,w,h);g.strokeStyle='#c49a52';g.lineWidth=3;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#e8c98a';g.font='600 38px "Playfair Display",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('PRIVATE  ·  419',w/2,h/2+2)});
+const mWal=std({map:walnutTex,roughness:.42}),mWalTop=std({color:'#3a1d0f',roughness:.22,metalness:.08}),mOx=std({color:'#33100c',roughness:.38}),mCognac=std({color:'#6a3214',roughness:.42}),mMarble=std({map:marbleTex,roughness:.15,metalness:.1});
+const mCove=std({color:'#000',emissive:new T.Color('#ffb766'),emissiveIntensity:1.5}),mFireGlow=std({color:'#000',emissive:new T.Color('#ff6a28'),emissiveIntensity:2.2});
+function rwall(x0,z0,x1,z1,y0=0,h=RH){const len=Math.hypot(x1-x0,z1-z0),t=walnutTex.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(len/1.15,h/RH);
+ const m=new T.Mesh(new T.PlaneGeometry(len,h),std({map:t,roughness:.42,side:T.DoubleSide}));m.position.set((x0+x1)/2,y0+h/2,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0)-Math.PI/2;scene.add(m)}
+const RCX=(RX0+RX1)/2,RCZ=(RZ0+ZB)/2;
+{const f=new T.Mesh(new T.PlaneGeometry(RX1-RX0,ZB-RZ0),std({map:hbTex,roughness:.5,metalness:.02}));f.rotation.x=-Math.PI/2;f.position.set(RCX,.002,RCZ);scene.add(f);
+ const c=new T.Mesh(new T.PlaneGeometry(RX1-RX0,ZB-RZ0),std({color:'#100804',roughness:.9}));c.rotation.x=Math.PI/2;c.position.set(RCX,RH,RCZ);scene.add(c)}
+rwall(RX0,RIN,DRX0,RIN);rwall(DRX1,RIN,RX1,RIN);rwall(DRX0,RIN,DRX1,RIN,2.45,RH-2.45);rwall(RX0,RZ0,RX1,RZ0);rwall(RX0,RZ0,RX0,RIN);rwall(RX1,RZ0,RX1,RIN);
+// warm cove light under the ceiling and a brass chair rail
+for(const [w,d,x,z] of[[RX1-RX0-.2,.04,RCX,RIN-.06],[RX1-RX0-.2,.04,RCX,RZ0+.06],[.04,ZB-RZ0-.2,RX0+.06,RCZ],[.04,ZB-RZ0-.2,RX1-.06,RCZ]]){box(w,.05,d,mCove,x,RH-.1,z);box(w,.03,d,mBrass,x,1.0,z)}
+// the door: a heavy walnut slab that slides into the wall for the owner and invited guests
+const roomDoor=new T.Group();roomDoor.position.set(DRC,0,ZB-.035);scene.add(roomDoor);
+{const add=(geo,m,x,y,z)=>{const k=new T.Mesh(geo,m);k.position.set(x,y,z);roomDoor.add(k);return k};
+ add(new T.BoxGeometry(DRX1-DRX0,2.42,.045),mWalTop,0,1.21,0);
+ for(const sz of[-1,1]){add(new T.BoxGeometry(.035,.9,.035),mBrass,(DRX1-DRX0)/2-.16,1.1,sz*.05);for(const y of[.62,1.58])add(new T.BoxGeometry(.035,.035,.06),mBrass,(DRX1-DRX0)/2-.16,y,sz*.035)}
+ for(const y of[.5,1.25,2.0])add(new T.BoxGeometry(DRX1-DRX0-.2,.02,.05),mBrass,0,y,0)}
+for(const x of[DRX0-.045,DRX1+.045])box(.09,2.5,.22,mBrass,x,1.25,ZB-.035);box(DRX1-DRX0+.18,.09,.22,mBrass,DRC,2.49,ZB-.035);
+{const m=new T.Mesh(new T.PlaneGeometry(1.2,.225),std({map:plaqueTex,emissive:new T.Color('#ffffff'),emissiveMap:plaqueTex,emissiveIntensity:.35}));m.position.set(DRC,2.85,ZB+.06);scene.add(m)}
+const roomLamp=new T.Mesh(new T.SphereGeometry(.05,12,8),new T.MeshBasicMaterial({color:'#c0392b'}));roomLamp.position.set(DRX1+.2,2.15,ZB+.07);scene.add(roomLamp);
+// meeting table for seven, the head chair facing the door
+const MTX=-5.0,MTZ=-14.0;
+{const rug=new T.Mesh(new T.PlaneGeometry(2.9,4.6),std({map:rugTex,roughness:1}));rug.rotation.x=-Math.PI/2;rug.position.set(MTX,.006,MTZ);scene.add(rug)}
+box(1.25,.07,3.2,mWalTop,MTX,.77,MTZ,true);box(1.27,.025,3.22,mBrass,MTX,.725,MTZ);box(.05,.072,2.9,mBrass,MTX,.771,MTZ);
+for(const dz of[-.95,.95]){box(.45,.7,.3,mBlack,MTX,.37,MTZ+dz);box(.7,.03,.5,mBrass,MTX,.015,MTZ+dz)}
+const SEAT_Z=[-15.0,-14.0,-13.0];
+for(const z of SEAT_Z)for(const sx of[-1,1]){box(.34,.012,.26,mLeather,MTX+sx*.38,.81,z);box(.012,.012,.18,mBrass,MTX+sx*.22,.82,z)}
+box(.34,.012,.26,mLeather,MTX,.81,MTZ-1.35);
+for(const dz of[-.35,.35]){cyl(.07,.09,.26,mGlass,MTX,.94,MTZ+dz,14);cyl(.06,.075,.12,std({color:'#b8661e',roughness:.1,transparent:true,opacity:.85}),MTX,.87,MTZ+dz,14);cyl(.022,.03,.1,mGlass,MTX,1.12,MTZ+dz,10)}
+function luxChair(id,x,z,face){SPOTS.push({id,x,z,ry:face,y:.5,place:'Phòng họp'});const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);const add=(geo,m,px,py,pz,rx=0)=>{const k=new T.Mesh(geo,m);k.position.set(px,py,pz);k.rotation.x=rx;g.add(k);return k};
+ add(new T.BoxGeometry(.58,.13,.54),mOx,0,.5,0);add(new T.BoxGeometry(.58,.95,.12),mOx,0,1.04,-.26,-.1);
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++)add(new T.SphereGeometry(.013,6,4),mBrass,(c-1)*.17,.78+r*.22,-.19-r*.022);
+ for(const sx of[-1,1]){add(new T.BoxGeometry(.07,.2,.46),mOx,sx*.31,.66,0);add(new T.BoxGeometry(.075,.02,.46),mBrass,sx*.31,.765,0)}
+ add(new T.CylinderGeometry(.035,.035,.4,8),mBrass,0,.25,0);add(new T.CylinderGeometry(.27,.27,.03,18),mBrass,0,.03,0)}
+SEAT_Z.forEach((z,i)=>{luxChair('P'+(i+1),MTX-.95,z,Math.PI/2);luxChair('P'+(i+4),MTX+.95,z,-Math.PI/2)});
+luxChair('P7',MTX,MTZ-2.05,0);
+// fireplace in black marble on the back wall, the 419 logo above it, two club chairs in front
+const FX=-2.4;
+box(1.9,1.25,.38,mMarble,FX,.625,RZ0+.19,true);box(1.02,.66,.03,mBlack,FX,.45,RZ0+.385);box(2.05,.08,.48,mWalTop,FX,1.29,RZ0+.22);
+{const fire=new T.Mesh(new T.PlaneGeometry(.96,.62),new T.MeshBasicMaterial({map:prjTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));fire.position.set(FX,.46,RZ0+.405);scene.add(fire)}
+box(.82,.07,.14,mFireGlow,FX,.17,RZ0+.33);for(const dx of[-.7,.7])candle(FX+dx,1.33,RZ0+.22);
+logo(.8,FX,2.25,RZ0+.035,0);
+function clubChair(id,x,z,face){SPOTS.push({id,x,z,ry:face,y:.46,place:'Phòng họp'});const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);const add=(geo,m,px,py,pz)=>{const k=new T.Mesh(geo,m);k.position.set(px,py,pz);g.add(k)};
+ add(new T.BoxGeometry(.82,.34,.78),mCognac,0,.2,0);add(new T.BoxGeometry(.6,.11,.62),mCognac,0,.42,.04);add(new T.BoxGeometry(.82,.5,.18),mCognac,0,.62,-.3);
+ for(const sx of[-1,1])add(new T.BoxGeometry(.15,.3,.78),mCognac,sx*.335,.5,0);for(const [sx,sz] of[[-1,-1],[1,-1],[-1,1],[1,1]])add(new T.CylinderGeometry(.025,.02,.05,8),mBrass,sx*.34,.025,sz*.32)}
+clubChair('P8',FX-.72,RZ0+1.75,Math.PI);clubChair('P9',FX+.72,RZ0+1.75,Math.PI);
+cyl(.24,.24,.035,mBrass,FX,.56,RZ0+1.85,20);cyl(.03,.03,.54,mBrass,FX,.28,RZ0+1.85,8);cyl(.18,.18,.02,mBrass,FX,.01,RZ0+1.85,16);
+cyl(.06,.07,.2,mGlass,FX-.06,.68,RZ0+1.85,12);cyl(.05,.06,.09,std({color:'#b8661e',roughness:.1,transparent:true,opacity:.85}),FX-.06,.625,RZ0+1.85,12);cyl(.035,.032,.07,mGlass,FX+.1,.615,RZ0+1.8,10);
+// a backlit whisky wall left of the door
+const CBX=-4.4,CBW=2.4;
+box(CBW,.85,.45,mDark,CBX,.425,RIN-.225,true);box(CBW+.04,.04,.48,mWalTop,CBX,.87,RIN-.235);
+box(CBW,1.55,.02,std({color:'#000',emissive:new T.Color('#ffb15a'),emissiveIntensity:.5}),CBX,1.72,RIN-.02);
+for(const y of[1.18,1.66,2.14])box(CBW,.025,.24,mBrass,CBX,y,RIN-.13);for(const dx of[-CBW/2,CBW/2])box(.06,1.6,.26,mWalTop,CBX+dx,1.72,RIN-.13);box(CBW+.12,.06,.26,mWalTop,CBX,2.52,RIN-.13);
+{const pts=[];for(const y of[1.2,1.68,2.16])for(let x=CBX-CBW/2+.12;x<CBX+CBW/2-.1;x+=rnd(.14,.2))pts.push([x,y,RIN-.13+rnd(-.04,.04),rnd(.85,1.15)]);
+ const geo=new T.CylinderGeometry(.04,.045,.28,10);geo.translate(0,.14,0);const mb=new T.MeshStandardMaterial({roughness:.12,metalness:.1,transparent:true,opacity:.9});
+ const im=new T.InstancedMesh(geo,mb,pts.length),o=new T.Object3D(),col=new T.Color(),hu=['#7a3d12','#a0561a','#5a2a0c','#c8873a','#2a1a10','#d8b070'];
+ pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.scale.set(1,p[3],1);o.updateMatrix();im.setMatrixAt(i,o.matrix);col.set(hu[i%hu.length]);im.setColorAt(i,col)});scene.add(im)}
+// art, sconces, plants in the back corners, a brass chandelier over the table
+for(const [x,z,ry] of[[RX1-.04,-13.9,-Math.PI/2],[RX0+.04,-13.0,Math.PI/2]]){const g=new T.Group();g.position.set(x,1.85,z);g.rotation.y=ry;scene.add(g);const f=new T.Mesh(new T.BoxGeometry(1.5,1.1,.05),mBrass);g.add(f);const a=new T.Mesh(new T.PlaneGeometry(1.38,.98),std({map:art,roughness:.9}));a.position.z=.03;g.add(a)}
+for(const z of[-15.9,-12.2]){box(.06,.18,.1,mBrass,RX0+.05,2.15,z);const s=new T.Mesh(new T.SphereGeometry(.07,12,8),bulbM);s.position.set(RX0+.13,2.25,z);scene.add(s)}
+{const g=new T.Group();g.position.set(MTX,2.72,MTZ);scene.add(g);const ring=new T.Mesh(new T.TorusGeometry(.6,.022,8,40),mBrass);ring.rotation.x=Math.PI/2;g.add(ring);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,b=new T.Mesh(new T.SphereGeometry(.045,10,8),bulbM);b.position.set(Math.cos(a)*.6,.06,Math.sin(a)*.6);g.add(b)}
+ const rod=new T.Mesh(new T.CylinderGeometry(.01,.01,RH-2.72,6),mBrass);rod.position.y=(RH-2.72)/2;g.add(rod)}
+const roomLight=new T.PointLight('#ffc98a',3.2,9,2);roomLight.position.set(MTX,2.55,MTZ);scene.add(roomLight);
+const fireLight=new T.PointLight('#ff8a3c',2,6,2);fireLight.position.set(FX,.9,RZ0+1.0);scene.add(fireLight);
 // moving-head lights for party mode, over the open floor between the tables and the bar
 const heads=[];const beamM=new T.MeshBasicMaterial({color:'#5a5aff',transparent:true,opacity:.12,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
 for(const [x,z,c] of[[-.8,Q(420),'#6a4bff'],[2.2,Q(450),'#2a7bff'],[-.8,Q(900),'#b04bff'],[-.8,Q(1300),'#2a7bff']]){const g=new T.Group();g.position.set(x,ROOF-.6-(Math.abs(x-RM)/half)*(ROOF-H),z);g.add(new T.Mesh(new T.BoxGeometry(.22,.26,.22),mBlack));const bg=new T.ConeGeometry(1.1,6,20,1,true);bg.translate(0,-3,0);const m=beamM.clone();m.color.set(c);g.add(new T.Mesh(bg,m));scene.add(g);heads.push({g,p:Math.random()*6})}
@@ -627,7 +706,10 @@ function spawn(){me.x=me.tx=(DX0+DX1)/2+(Math.random()-.5)*.8;me.z=me.tz=VF-1.4+
 
 // ---- movement + collision
 const R=.3;
-function collide(a,staff){a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.max(ZB+R+.1,Math.min(VF-R-.1,a.z));
+let myPass=false;const roomOK=()=>myRole==='owner'||myPass,inRm=a=>a.z<ZB;
+function collide(a,staff){const inR=a.z<ZB;
+ if(inR){a.x=Math.max(RX0+R+.1,Math.min(RX1-R-.1,a.x));a.z=Math.max(RZ0+R+.1,a.z)}else{a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.min(VF-R-.1,a.z)}
+ if(!(a.x>DRX0+.2&&a.x<DRX1-.2&&roomOK())){if(inR)a.z=Math.min(a.z,ZB-R-.1);else a.z=Math.max(a.z,ZB+R+.1)}   // the wall, or the door if you're allowed through
  for(const c of colliders){if(c.staff&&staff)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
@@ -661,7 +743,7 @@ const others=new Map();let myId=null,started=false,lastSent=0,sentKey='';
 const okColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#e8e0d0';
 const sock=window.io?io({transports:['websocket','polling']}):null;
 function logLine(n,c,text,sys,role){const d=document.createElement('div');if(sys){d.className='sys';d.textContent=text}else{const b=document.createElement('b');b.textContent=n;b.style.color=isStaffRole(role)?ROLE[role].c:okColor(c);d.append(b);if(isStaffRole(role)){const t=document.createElement('small');t.textContent=ROLE[role].t;d.append(t)}d.append(document.createTextNode(text))}const L=$('#log');L.append(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight}
-function upsert(p){if(!p)return;if(p.id===myId){me.setRole(p.role);me.setHold(p.hold);if(!p.seat&&mySeat&&!upsert.pending)mySeat=null;return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.seat=p.seat||null;a.setHold(p.hold||null);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
+function upsert(p){if(!p)return;if(p.id===myId){myPass=!!p.rp;me.setRole(p.role);me.setHold(p.hold);if(!p.seat&&mySeat&&!upsert.pending)mySeat=null;return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.seat=p.seat||null;a.rm=!!p.rm;a.rp=!!p.rp;a.setHold(p.hold||null);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
 function drop(id){const a=others.get(id);if(a){a.remove();others.delete(id);renderPeople()}}
 const setNet=(txt,on)=>{$('#net').textContent=txt;$('#net').classList.toggle('on',!!on)};
 function join(){sock.emit('join',{from:FROM,n:myName,c:myColor,x:me.x,z:me.z,r:me.r,ownerKey:ownerKey||undefined,staffCode:staffCode||undefined})}
@@ -688,8 +770,10 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('pos',b=>{for(const [id,x,z,r] of b){const a=others.get(id);if(a){a.tx=x;a.tz=z;a.tr=r}}});
  sock.on('left',id=>{closePeer(id,false);const a=others.get(id);if(a&&started)logLine('','',a.name+' đã rời quán',1);drop(id)});
  sock.on('count',n=>setNet(n+' người trong quán',1));
- sock.on('chat',m=>{logLine(m.n,m.c,m.t,0,m.role);if(m.id===myId&&asksMenu(m.t)){logLine('','','Thực đơn hiện tại của 419 đây. Giá tính bằng nghìn đồng, chưa gồm VAT.',1);openMenu('drinks')}if(m.id===myId)me.speak(m.t);else{const a=others.get(m.id);if(a)a.speak(m.t)}});
+ sock.on('chat',m=>{logLine(m.n,m.c,(m.room?'🔒 ':'')+m.t,0,m.role);if(m.id===myId&&asksMenu(m.t)){logLine('','','Thực đơn hiện tại của 419 đây. Giá tính bằng nghìn đồng, chưa gồm VAT.',1);openMenu('drinks')}if(m.id===myId)me.speak(m.t);else{const a=others.get(m.id);if(a)a.speak(m.t)}});
  sock.on('sys',t=>logLine('','',t,1));
+ sock.on('room:out',d=>{me.x=me.tx=d.x;me.z=me.tz=d.z;if(mySeat){mySeat=null}camInit=false;toast('Phòng họp chỉ dành cho khách được chủ quán mời.')});
+ sock.on('room:pass',on=>{myPass=!!on;if(on){logLine('','','Chủ quán mời bạn vào phòng họp riêng. Cửa ở cuối quán, ngay sau bàn 18.',1);toast('🔑 Bạn được mời vào phòng họp')}else logLine('','','Lời mời vào phòng họp đã kết thúc.',1)});
  sock.on('state',applyState);
  sock.on('announce',t=>{announce(t);logLine('','','Chủ quán: '+t,1)});
  sock.on('own:ok',t=>{$('#pMsg').textContent=t});
@@ -723,7 +807,8 @@ function renderPeople(){const box=$('#pPeople');if(!box||!$('#own').classList.co
    const mu=document.createElement('button');mu.className='mini';mu.textContent=a.muted?'Mở chat':'Tắt chat';mu.onclick=()=>{a.muted=!a.muted;sock.emit('own:mute',{id,on:a.muted});mu.textContent=a.muted?'Mở chat':'Tắt chat'};
    const k=document.createElement('button');k.className='mini warn';k.textContent='Mời ra';k.onclick=()=>{if(k.dataset.sure){sock.emit('own:kick',id)}else{k.dataset.sure=1;k.textContent='Chắc chắn?';setTimeout(()=>{delete k.dataset.sure;k.textContent='Mời ra'},3000)}};
    const vm=document.createElement('button');vm.className='mini';vm.textContent=a.vm?'Mở mic':'Tắt mic';vm.onclick=()=>{sock.emit('own:vmute',{id,on:!a.vm});a.vm=!a.vm;vm.textContent=a.vm?'Mở mic':'Tắt mic'};
-   row.append(sel,mu,vm,k)}
+   const rp=document.createElement('button');rp.className='mini';rp.textContent=a.rp?'Thu phòng họp':'Mời vào phòng';rp.onclick=()=>{a.rp=!a.rp;sock.emit('own:room',{id,on:a.rp});rp.textContent=a.rp?'Thu phòng họp':'Mời vào phòng'};
+   row.append(sel,rp,mu,vm,k)}
   box.append(row)}}
 
 // ---- voice: proximity chat, peer to peer (WebRTC). Nothing is recorded or stored.
@@ -754,6 +839,7 @@ function attachAudio(P,stream){if(P.stream===stream)return;P.stream=stream;
 function levelOf(an,buf){an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}
 async function onRtc({from,data}){const a=others.get(from);if(!a||!data)return;
  if(data.bye){closePeer(from,false);return}
+ if(!!a.rm!==inRm(me))return;
  const d=Math.hypot(a.x-me.x,a.z-me.z);if(!vpeers.has(from)&&d>V_FAR&&!a.pa&&!paOn){sendRtc(from,{bye:1});return}
  const P=makePeer(from),pc=P.pc;
  try{if(data.d){const collision=data.d.type==='offer'&&(P.making||pc.signalingState!=='stable');P.ignore=!P.polite&&collision;if(P.ignore)return;
@@ -779,10 +865,10 @@ function voiceTick(now){
  if(!started||!myId)return;
  // who should I be connected to: the closest people within range, plus anyone talking to the whole bar
  if(now-vTick>500){vTick=now;
-  const near=[...others.entries()].map(([id,a])=>[id,a,Math.hypot(a.x-me.x,a.z-me.z)]).filter(([id,a,d])=>d<V_NEAR||a.pa||paOn).sort((x,y)=>x[2]-y[2]).slice(0,paOn?60:V_MAX);
+  const near=[...others.entries()].map(([id,a])=>[id,a,Math.hypot(a.x-me.x,a.z-me.z)]).filter(([id,a,d])=>!!a.rm===inRm(me)&&(d<V_NEAR||a.pa||paOn)).sort((x,y)=>x[2]-y[2]).slice(0,paOn?60:V_MAX);
   const want=new Set(near.map(n=>n[0]));
   if(micStream)for(const id of want)if(!vpeers.has(id))makePeer(id);
-  for(const [id] of vpeers){const a=others.get(id);if(!a){closePeer(id,false);continue}const d=Math.hypot(a.x-me.x,a.z-me.z);if(!want.has(id)&&d>V_FAR&&!a.pa&&!paOn)closePeer(id,true)}}
+  for(const [id] of vpeers){const a=others.get(id);if(!a){closePeer(id,false);continue}if(!!a.rm!==inRm(me)){closePeer(id,true);continue}const d=Math.hypot(a.x-me.x,a.z-me.z);if(!want.has(id)&&d>V_FAR&&!a.pa&&!paOn)closePeer(id,true)}}
  // volume and left/right by position; a muted speaker is silenced on every listener's side too
  const rx=-Math.cos(yaw),rz=Math.sin(yaw);
  for(const [id,P] of vpeers){const a=others.get(id);if(!a||!P.gain)continue;const dx=a.x-me.x,dz=a.z-me.z,d=Math.hypot(dx,dz);
@@ -830,7 +916,7 @@ function renderDJ(){if(!$('#djp').classList.contains('open'))return;const c=musi
 let djT=0;
 function djTick(now){if(now-djT<500)return;djT=now;ambTick();
  const near=canDJ()&&Math.hypot(me.x-DJX,me.z-DJZ)<3.2;$('#djBtn').hidden=!near;if(!near&&$('#djp').classList.contains('open')&&!canDJ())$('#djp').classList.remove('open');
- if(yt&&ytReady&&music.cur&&!musicOff){const d=Math.hypot(me.x-DJX,me.z-DJZ);const k=clamp(1-(d-3)/22,.3,1);yt.setVolume(Math.round(music.vol*k));syncMusic(false)}}
+ if(yt&&ytReady&&music.cur&&!musicOff){const d=Math.hypot(me.x-DJX,me.z-DJZ);const k=clamp(1-(d-3)/22,.3,1)*(inRm(me)?.1:1);yt.setVolume(Math.round(music.vol*k));syncMusic(false)}}
 
 function setMusic(m){if(!m)return;clockSkew=m.now-Date.now();music=m;if(m.cur&&!musicOff&&started)loadYT();syncMusic(true)}
 // ---- F&B: the real 419 menu, seats, orders, the bar crew loop, glasses in hand
@@ -859,7 +945,7 @@ function nearestSpot(){let best=null,bd=1.25;for(const s of SPOTS){const d=Math.
 const spotById=id=>SPOTS.find(s=>s.id===id);
 function sit(s){sock.emit('seat:take',s.id,r=>{if(r&&r.ok){mySeat=s;me.x=s.x;me.z=s.z;yaw=s.ry;toast('Đã ngồi · '+s.place)}else toast(r&&r.error||'Không ngồi được')})}
 function stand(){if(!mySeat)return;const s=mySeat;mySeat=null;me.x=s.x+Math.sin(s.ry)*.75;me.z=s.z+Math.cos(s.ry)*.75;collide(me,isStaffRole(myRole));sock.emit('seat:leave')}
-function myPlace(){if(mySeat)return mySeat.place;let best=null,bd=2.6;for(const s of SPOTS){const d=Math.hypot(me.x-s.x,me.z-s.z);if(d<bd){bd=d;best=s}}return best?best.place:(nearBar()?'Gần quầy':'Đang đứng')}
+function myPlace(){if(mySeat)return mySeat.place;if(inRm(me))return 'Phòng họp';let best=null,bd=2.6;for(const s of SPOTS){const d=Math.hypot(me.x-s.x,me.z-s.z);if(d<bd){bd=d;best=s}}return best?best.place:(nearBar()?'Gần quầy':'Đang đứng')}
 
 // ---- glasses: one mesh per drink style, liquid in the drink's colour
 const glassM=new T.MeshStandardMaterial({color:'#e8f0f0',roughness:.05,metalness:.1,transparent:true,opacity:.32});
@@ -996,7 +1082,10 @@ function actions(){const A=[],r=myRole,L=ORD.list;
  if(carry){const g=others.get(carry.by);if(g&&Math.hypot(g.x-me.x,g.z-me.z)<2.4)A.push(['Giao cho '+carry.byName,()=>serveOrder(carry)])}
  if(ROLE_OF.back(r)&&nearStore()){const low=Object.entries(ORD.stock).sort((a,b)=>a[1]-b[1])[0];if(low&&low[1]<ORD.max)A.push(['Bổ sung '+STOCK_NAME[low[0]].toLowerCase(),()=>refill(low[0])])}
  if(ROLE_OF.bar(r)&&inStaffArea()){const mine=L.find(o=>o.status==='making'&&o.makerId===myId);const nw=L.find(o=>o.type==='drink'&&o.status==='new');if(mine&&!MX)A.push(['Pha tiếp #'+mine.id,()=>openMix(mine)]);else if(nw&&!MX)A.push(['Nhận pha #'+nw.id,()=>claim(nw)])}
- if(ROLE_OF.run(r)&&!carry&&nearBar()){const rd=L.find(o=>o.status==='ready');if(rd)A.push(['Lấy món #'+rd.id,()=>pickup(rd)])}
+ if(ROLE_OF.run(r)&&!carry&&nearBar()){const rd=L.find(o=>o.status==='ready'&&!o.vip);if(rd)A.push(['Lấy món #'+rd.id,()=>pickup(rd)])}
+ const atDoor=Math.hypot(me.x-DRC,me.z-ZB)<1.6;
+ if(atDoor&&!inRm(me)&&!roomOK())A.push(['Phòng họp riêng',()=>toast('Phòng họp riêng của chủ quán. Chỉ khách được chủ quán mời mới vào được.'),1]);
+ if(myRole==='owner'&&(inRm(me)||atDoor)&&!mySeat)A.push(['Mời khách vào phòng',()=>{$('#own').classList.add('open');renderPeople();$('#pPeople').scrollIntoView({block:'center'})},1]);
  if(mySeat)A.push(['Đứng dậy',stand,1]);else{const s=nearestSpot();if(s)A.push(['Ngồi · '+s.place,()=>sit(s)])}
  return A.slice(0,2)}
 function fnbTick(now){
@@ -1036,19 +1125,27 @@ $('#pStatsBtn').onclick=loadStats;
 const mapC=$('#map'),mx=mapC.getContext('2d');let mapOn=store.get('419map')!=='0',mapT=0;
 function setMap(on){mapOn=on;store.set('419map',on?'1':'0');mapC.hidden=!on;$('#mapBtn').setAttribute('aria-pressed',on)}
 $('#mapBtn').onclick=()=>setMap(!mapOn);
-function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(XR-XL),Hh/(VF-ZB)),X=x=>(x-XL)*s,Y=z=>(z-ZB)*s;
- mx.clearRect(0,0,W,Hh);mx.lineWidth=2;mx.strokeStyle='rgba(243,230,211,.45)';mx.beginPath();
- [[XL,ZB],[NX,ZB],[NX,NZ],[NX2,NZ],[NX2,NZ2],[XR,NZ2],[XR,ZF],[DX1,ZF],[DX1+.4,ZF],[DX1+.4,VF],[DX0-.4,VF],[DX0-.4,ZF],[XL,ZF],[XL,ZB]].forEach(([x,z],i)=>i?mx.lineTo(X(x),Y(z)):mx.moveTo(X(x),Y(z)));mx.stroke();
+function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(XR-RX0),Hh/(VF-RZ0)),X=x=>(x-RX0)*s,Y=z=>(z-RZ0)*s;
+ mx.clearRect(0,0,W,Hh);mx.fillStyle='rgba(74,20,17,.45)';mx.fillRect(X(RX0),Y(RZ0),(RX1-RX0)*s,(ZB-RZ0)*s);mx.fillStyle='#3a1d0f';mx.fillRect(X(MTX-.62),Y(MTZ-1.6),1.25*s,3.2*s);
+ mx.lineWidth=2;mx.strokeStyle='rgba(196,154,82,.7)';mx.beginPath();[[DRX0,ZB],[RX0,ZB],[RX0,RZ0],[RX1,RZ0],[RX1,ZB],[DRX1,ZB]].forEach(([x,z],i)=>i?mx.lineTo(X(x),Y(z)):mx.moveTo(X(x),Y(z)));mx.stroke();
+ mx.lineWidth=2;mx.strokeStyle='rgba(243,230,211,.45)';mx.beginPath();
+ [[DRX0,ZB],[XL,ZB],[NX,ZB],[NX,NZ],[NX2,NZ],[NX2,NZ2],[XR,NZ2],[XR,ZF],[DX1,ZF],[DX1+.4,ZF],[DX1+.4,VF],[DX0-.4,VF],[DX0-.4,ZF],[XL,ZF],[XL,ZB]].forEach(([x,z],i)=>i?mx.lineTo(X(x),Y(z)):mx.moveTo(X(x),Y(z)));mx.moveTo(X(DRX1),Y(ZB));mx.lineTo(X(NX),Y(ZB));mx.stroke();
  mx.fillStyle='#8a5a2e';mx.fillRect(X(BX-BW/2),Y(BZ0),BW*s,(ZF-BZ0)*s);mx.fillRect(X(BX-BW/2),Y(ARMZ-BW/2),(GATE0-BX+BW/2)*s,BW*s);
  mx.fillStyle='rgba(233,165,74,.18)';mx.fillRect(X(BX+BW/2),Y(ARMZ+BW/2),(XR-BX-BW/2)*s,(ZF-ARMZ-BW/2)*s);
  mx.fillStyle='#3a1f14';mx.strokeStyle='rgba(243,230,211,.3)';mx.lineWidth=1;mx.font='600 '+Math.round(s*.75)+'px Be Vietnam Pro,sans-serif';mx.textAlign='center';mx.textBaseline='middle';
  for(const [id,py,w,d] of[['18',265,1.4,2.4],['17',582,1.4,2.4],['16',864,1.5,1.3],['15',1120,1.5,1.3],['14',1375,1.5,1.3]]){const cz=Q(py);mx.fillStyle='#5a2a18';mx.fillRect(X(TX-w/2),Y(cz-d/2),w*s,d*s);mx.fillStyle='#f3e6d3';mx.fillText(id,X(TX),Y(cz))}
  mx.fillStyle='#2a1a3a';mx.fillRect(X(DJX-.45),Y(DJZ-1.1),.9*s,2.2*s);mx.fillStyle='#ff8ac0';mx.fillText('DJ',X(DJX),Y(DJZ));
- mx.fillStyle='rgba(243,230,211,.6)';mx.fillText('KHO',X(3.6),Y(10.4));mx.fillText('Cửa',X((DX0+DX1)/2),Y(VF-.6));
+ mx.fillStyle='rgba(243,230,211,.6)';mx.fillText('KHO',X(3.6),Y(10.4));mx.fillText('Cửa',X((DX0+DX1)/2),Y(VF-.6));mx.fillStyle='rgba(232,201,138,.85)';mx.fillText('Phòng họp',X(RX0+1.6),Y(RZ0+.9));
  const carry=ORD.list.find(o=>o.status==='carrying'&&o.runnerId===myId);
- for(const [id,a] of others){const st=isStaffRole(a.role);mx.fillStyle=st?ROLE[a.role].c:a.color;mx.beginPath();mx.arc(X(a.x),Y(a.z),st?4:3.2,0,7);mx.fill();if(carry&&carry.by===id){mx.strokeStyle='#e9a54a';mx.lineWidth=2;mx.beginPath();mx.arc(X(a.x),Y(a.z),8,0,7);mx.stroke()}}
+ for(const [id,a] of others){if(inRm(a)!==inRm(me))continue;const st=isStaffRole(a.role);mx.fillStyle=st?ROLE[a.role].c:a.color;mx.beginPath();mx.arc(X(a.x),Y(a.z),st?4:3.2,0,7);mx.fill();if(carry&&carry.by===id){mx.strokeStyle='#e9a54a';mx.lineWidth=2;mx.beginPath();mx.arc(X(a.x),Y(a.z),8,0,7);mx.stroke()}}
  if(npc.g.visible){mx.fillStyle=ROLE.bartender.c;mx.beginPath();mx.arc(X(npc.x),Y(npc.z),3.5,0,7);mx.fill()}
  const r=me.r,px=X(me.x),pz=Y(me.z);mx.fillStyle='#e9a54a';mx.beginPath();mx.moveTo(px+Math.sin(r)*8,pz+Math.cos(r)*8);mx.lineTo(px+Math.sin(r+2.5)*5,pz+Math.cos(r+2.5)*5);mx.lineTo(px+Math.sin(r-2.5)*5,pz+Math.cos(r-2.5)*5);mx.fill()}
+// ---- meeting room: the door opens for the owner and invited guests, the lamp says whether you may go in
+let doorX=DRC,wasIn=false;
+function roomTick(now,dt){let open=false;for(const a of [me,...others.values()]){const ok=a===me?roomOK():(a.role==='owner'||a.rp);if(ok&&Math.hypot(a.x-DRC,a.z-ZB)<1.8){open=true;break}}
+ doorX+=((open?DRC-(DRX1-DRX0)-.04:DRC)-doorX)*Math.min(1,dt*5);roomDoor.position.x=doorX;
+ roomLamp.material.color.set(roomOK()?'#3ecf6e':'#c0392b');fireLight.intensity=1.8+Math.sin(now*.011)*.25+Math.sin(now*.027)*.15;
+ const inside=inRm(me);if(inside!==wasIn){wasIn=inside;if(started&&inside)toast('Phòng họp riêng · Bên ngoài không nghe được bên trong')}}
 // ---- quality: drop the render resolution on phones that struggle
 let qT0=0,qN=0,qLevel=0;
 function qualityTick(now){if(!started)return;if(!qT0){qT0=now;qN=0;return}qN++;const el=now-qT0;if(el<4000)return;const fps=qN*1000/el;qT0=now;qN=0;
@@ -1084,7 +1181,7 @@ function ambSchedule(){const beat=60/72/2;   // 72 bpm, eighth notes
   AMB.t+=beat;AMB.step++}}
 function ambTick(){const want=started&&!musicOff&&!music.cur&&ambVol>0&&!!actx&&actx.state==='running';
  if(want&&!AMB.on)ambStart();else if(!want&&AMB.on)ambStop();
- if(AMB.on){const d=Math.hypot(me.x-DJX,me.z-DJZ),k=Math.max(.15,Math.min(1,1-(d-2.5)/13));AMB.master.gain.setTargetAtTime(1.5*(ambVol/100)*k,actx.currentTime,.4)}
+ if(AMB.on){const d=Math.hypot(me.x-DJX,me.z-DJZ),k=Math.max(.15,Math.min(1,1-(d-2.5)/13))*(inRm(me)?.22:1);AMB.master.gain.setTargetAtTime(1.5*(ambVol/100)*k,actx.currentTime,.4);AMB.bus.frequency.setTargetAtTime(inRm(me)?320:1500,actx.currentTime,.3)}
  renderNP()}
 
 // ---- invite friends: the phone's share sheet, or copy the link
@@ -1112,14 +1209,15 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  for(const a of others.values()){const k=Math.min(1,dt*8),moving=Math.hypot(a.tx-a.x,a.tz-a.z)>.02;a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;let dr=a.tr-a.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));a.r+=dr*k;a.g.position.set(a.x,moving?Math.abs(Math.sin(now*.012+a.bob))*.04:0,a.z);a.g.rotation.y=a.r}
  fnbTick(now);qualityTick(now);if(mapOn&&now-mapT>250){mapT=now;drawMap()}
  const seated=!!mySeat,dist=seated?2.4:(innerWidth<innerHeight?4.2:3.6),pt=pitch,cyw=seated?yaw+.6:yaw;let cx=me.x-Math.sin(cyw)*dist*Math.cos(pt),cz=me.z-Math.cos(cyw)*dist*Math.cos(pt),cy=seated?2.0:1.55+Math.sin(pt)*dist;
- cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy);
+ if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else{cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy)}
+ roomTick(now,dt);
  if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));(mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(me.x,1.3,me.z));
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
  voiceTick(now);djTick(now);
  renderer.render(scene,cam);
  const hw=innerWidth/2,hh=innerHeight/2;
- me.mic=micOn;for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[])]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2;a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
+ me.mic=micOn;for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[])]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&(a===me||a===npc||inRm(a)===inRm(me));a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }

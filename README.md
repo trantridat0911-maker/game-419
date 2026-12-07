@@ -81,3 +81,10 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - `MAX_PLAYERS` (biến môi trường): số người tối đa cùng lúc, mặc định 150.
 - Tin nhắn tối đa 120 ký tự, mỗi người cách nhau ít nhất 0,8 giây để chống spam.
 - Server giữ 40 tin nhắn gần nhất để người mới vào đọc được. Khi khởi động lại server, lịch sử chat sẽ mất.
+
+## Phòng họp riêng của chủ quán
+
+- Cửa ở cuối quán, ngay sau bàn 18 (biển PRIVATE · 419). Đèn cạnh cửa xanh là bạn được vào, đỏ là không.
+- Chỉ chủ quán và khách được chủ quán mời mới vào được: Quản lý quán → danh sách người → **Mời vào phòng** / **Thu phòng họp**. Thu quyền khi khách đang ở trong thì khách được đưa ra ngoài cửa.
+- Cách âm thật: máy chủ không chuyển tín hiệu giọng nói giữa trong và ngoài phòng, ai bước qua cửa thì kết nối giọng nói với phía bên kia bị cắt ngay. Chat trong phòng chỉ người trong phòng thấy (có dấu 🔒) và không lưu lại.
+- Gọi món trong phòng: quản gia 419 mang vào, nhân viên phục vụ không vào phòng.

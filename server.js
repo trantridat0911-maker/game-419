@@ -16,6 +16,8 @@ const REVOKED = new Set((process.env.STAFF_REVOKED || '').split(',').map(s => s.
 
 const HISTORY = 40, CHAT_GAP_MS = 800, TICK_MS = 100;
 const BOUNDS = { x0: -5.8, x1: 5.8, z0: -11.2, z1: 14.4 };
+// Phòng họp riêng của chủ quán, sau bức tường cuối quán (sau bàn 18). Cửa ở đoạn x d0..d1.
+const ROOM = { x0: -6.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05 };
 const ROLES = ['guest', 'bartender', 'server', 'barback', 'dj'];   // 'owner' chỉ đến từ OWNER_KEY
 
 const app = express();
@@ -35,6 +37,9 @@ const history = [];
 const dirty = new Set();
 const state = { open: true, party: false, ambVol: 60 };
 const muted = new Set();
+const roomPass = new Set();  // khách được chủ quán mời vào phòng họp
+const inRoom = p => !!p && p.z < ROOM.z1;
+const mayEnter = p => p.role === 'owner' || roomPass.has(p.id);
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0));
 const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').trim().slice(0, max);
@@ -53,10 +58,30 @@ function readCode(code) {
   try { const d = JSON.parse(Buffer.from(body, 'base64url').toString()); return ROLES.includes(d.r) && d.r !== 'guest' ? { n: clean(d.n, 18), role: d.r, sig } : null; }
   catch { return null; }
 }
-const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null });
+const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null, rm: inRoom(p), rp: p.role === 'owner' || roomPass.has(p.id) });
 const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
-const fnb = require('./fnb')(io, { players, pub, clean, clamp });
+const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom });
+
+// Vị trí hợp lệ: trong quán, hoặc trong phòng họp nếu được phép. Người không được mời bị đưa ra trước cửa.
+function place(p, x, z) {
+  z = clamp(z, ROOM.z0 + .3, BOUNDS.z1);
+  if (z < ROOM.z1) {
+    if (!mayEnter(p)) return { x: clamp(x, ROOM.d0 + .35, ROOM.d1 - .35), z: ROOM.z1 + .45, out: true };
+    return { x: clamp(x, ROOM.x0, ROOM.x1), z };
+  }
+  return { x: clamp(x, BOUNDS.x0, BOUNDS.x1), z };
+}
+// Cách âm: ai đổi phía tường thì mọi kết nối giọng nói với người ở phía bên kia bị cắt ngay, ở cả hai đầu.
+function zoneCheck(p, wasIn) {
+  if (inRoom(p) === wasIn) return;
+  for (const q of players.values()) if (q.id !== p.id && inRoom(q) !== inRoom(p)) {
+    io.to(q.id).emit('rtc', { from: p.id, data: { bye: 1 } });
+    io.to(p.id).emit('rtc', { from: q.id, data: { bye: 1 } });
+  }
+  io.emit('player', pub(p));
+}
+function bounce(p, pos) { p.x = pos.x; p.z = pos.z; io.to(p.id).emit('room:out', { x: p.x, z: p.z }); }
 
 // ---------- DJ booth: one YouTube track playing in sync for the whole bar ----------
 const music = { cur: null, queue: [], vol: 70 };   // cur: {vid,title,by,start,paused,pos,dur}
@@ -90,8 +115,10 @@ io.on('connection', socket => {
     if (role === 'guest' && !state.open) return socket.emit('closed');
     if (role === 'guest' && players.size >= MAX_PLAYERS) return socket.emit('full');
     const p = { id: socket.id, n, c: color(d?.c), role, sig,
-      x: clamp(d?.x, BOUNDS.x0, BOUNDS.x1), z: clamp(d?.z, BOUNDS.z0, BOUNDS.z1), r: clamp(d?.r, -7, 7) };
+      x: 0, z: 0, r: clamp(d?.r, -7, 7) };
+    const pos = place(p, d?.x, d?.z); p.x = pos.x; p.z = pos.z;
     players.set(socket.id, p);
+    if (pos.out) socket.emit('room:out', { x: p.x, z: p.z });
     socket.emit('joined', { id: socket.id, role, n });
     fnb.track(d?.from);
     socket.broadcast.emit('player', pub(p));
@@ -101,8 +128,10 @@ io.on('connection', socket => {
 
   socket.on('move', d => {
     const p = players.get(socket.id); if (!p || !d) return;
-    p.x = clamp(d.x, BOUNDS.x0, BOUNDS.x1); p.z = clamp(d.z, BOUNDS.z0, BOUNDS.z1); p.r = clamp(d.r, -7, 7);
-    dirty.add(socket.id);
+    const wasIn = inRoom(p), pos = place(p, d.x, d.z);
+    p.x = pos.x; p.z = pos.z; p.r = clamp(d.r, -7, 7);
+    if (pos.out) socket.emit('room:out', { x: p.x, z: p.z });
+    dirty.add(socket.id); zoneCheck(p, wasIn);
   });
 
   socket.on('look', d => {
@@ -118,6 +147,7 @@ io.on('connection', socket => {
     const now = Date.now(); if (now - lastChat < CHAT_GAP_MS) return; lastChat = now;
     const text = clean(t, 120); if (!text) return;
     const msg = { id: p.id, n: p.n, c: p.c, role: p.role, t: text, ts: now };
+    if (inRoom(p)) { msg.room = 1; for (const q of players.values()) if (inRoom(q)) io.to(q.id).emit('chat', msg); return; }   // lời trong phòng họp không ra ngoài, không lưu
     history.push(msg); if (history.length > HISTORY) history.shift();
     io.emit('chat', msg);
   });
@@ -154,6 +184,17 @@ io.on('connection', socket => {
     if (d.ambVol !== undefined) state.ambVol = Math.round(clamp(d.ambVol, 0, 100));
     io.emit('state', state);
   });
+  socket.on('own:room', ({ id, on } = {}) => {
+    if (!isOwner(socket)) return;
+    const p = players.get(id); if (!p || p.role === 'owner') return;
+    if (on) { roomPass.add(id); io.to(id).emit('room:pass', true); socket.emit('own:ok', 'Đã mời ' + p.n + ' vào phòng họp'); }
+    else {
+      roomPass.delete(id); io.to(id).emit('room:pass', false);
+      if (inRoom(p)) { if (p.seat) { fnb.leave(null, { seat: p.seat }); p.seat = null; } bounce(p, place(p, p.x, p.z)); zoneCheck(p, true); dirty.add(id); }
+      socket.emit('own:ok', 'Đã thu quyền vào phòng họp của ' + p.n);
+    }
+    io.emit('player', pub(p));
+  });
   socket.on('own:announce', t => { if (isOwner(socket)) { const text = clean(t, 140); if (text) io.emit('announce', text); } });
   socket.on('own:mute', ({ id, on } = {}) => {
     if (!isOwner(socket) || !players.has(id)) return;
@@ -172,6 +213,7 @@ io.on('connection', socket => {
     const now = Date.now(); rtcBudget = Math.min(60, rtcBudget + (now - rtcT) / 25); rtcT = now;
     if (rtcBudget < 1) return; rtcBudget--;
     if (!m || !players.has(socket.id) || !players.has(m.to) || m.to === socket.id) return;
+    if (inRoom(players.get(socket.id)) !== inRoom(players.get(m.to))) return;   // tường phòng họp cách âm
     if (JSON.stringify(m.data || {}).length > 16000) return;
     io.to(m.to).emit('rtc', { from: socket.id, data: m.data });
   });
@@ -218,7 +260,7 @@ io.on('connection', socket => {
   });
 
   socket.on('disconnect', () => {
-    muted.delete(socket.id); dirty.delete(socket.id);
+    muted.delete(socket.id); dirty.delete(socket.id); roomPass.delete(socket.id);
     fnb.leave(socket.id, players.get(socket.id));
     if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); fnb.push(); }
   });

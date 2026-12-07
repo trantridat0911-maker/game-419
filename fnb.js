@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-module.exports = function fnb(io, { players, pub, clean, clamp }) {
+module.exports = function fnb(io, { players, pub, clean, clamp, inRoom }) {
   const MENU = JSON.parse(fs.readFileSync(path.join(__dirname, 'public/menu.json'), 'utf8'));
   const ITEMS = new Map();
   for (const [type, secs] of [['drink', MENU.drinks], ['food', MENU.food]])
@@ -20,7 +20,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
   const inStaffArea = p => p.x > 2.3 && p.z > -2.4;       // inside the L of the bar
   const nearBar = p => p.x > -0.6 && p.z > -4.8;          // anywhere along the bar, either side
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-  const SEAT_RE = /^(0[1-9]|1[0-3]|1[4-6]-[12]|1[78]-[1-4])$/;
+  const SEAT_RE = /^(0[1-9]|1[0-3]|1[4-6]-[12]|1[78]-[1-4]|P[1-9])$/;   // P1–P9: phòng họp
 
   const stats = { since: Date.now(), orders: 0, served: 0, value: 0, items: {}, sources: {}, visits: 0 };   // in-game F&B since the server started
   const orders = new Map();
@@ -29,7 +29,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
   const roleOnline = r => { for (const p of players.values()) if (p.role === r) return true; return false; };
   const can = (p, role) => p && (p.role === 'owner' || p.role === role);
   const out = o => ({ id: o.id, by: o.by, byName: o.byName, place: o.place, type: o.type, items: o.items, status: o.status,
-    maker: o.makerName || null, runner: o.runnerName || null, makerId: o.maker || null, runnerId: o.runner || null, ts: o.ts, auto: !!o.auto });
+    maker: o.makerName || null, runner: o.runnerName || null, makerId: o.maker || null, runnerId: o.runner || null, ts: o.ts, auto: !!o.auto, vip: !!o.vip });
   const push = () => io.emit('orders', { list: [...orders.values()].map(out), stock, max: STOCK_MAX,
     npc: { bar: !roleOnline('bartender'), run: !roleOnline('server'), back: !roleOnline('barback') } });
   const need = o => { const n = {}; for (const li of o.items) for (const k of needs(ITEMS.get(li.k))) n[k] = (n[k] || 0) + li.q; return n; };
@@ -57,7 +57,8 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
       if (o.status === 'new' && o.type === 'food' && now - o.ts > o.cook) {
         o.status = 'ready'; o.readyAt = now; o.makerName = 'Bếp Lamie'; ch = true; to(o.by, 'ready', { id: o.id, type: o.type });
       }
-      if (o.status === 'ready' && noRun && now - o.readyAt > 7000) { o.auto = true; serve(o, 'Phục vụ 419'); ch = true; }
+      if (o.status === 'ready' && o.vip && now - o.readyAt > 6000) { o.auto = true; serve(o, 'Quản gia 419'); ch = true; }   // phòng họp: quản gia mang vào, nhân viên khác không vào
+      else if (o.status === 'ready' && noRun && now - o.readyAt > 7000) { o.auto = true; serve(o, 'Phục vụ 419'); ch = true; }
       if (o.status === 'making' && now - o.claimAt > 120000) { o.status = 'new'; o.maker = o.makerName = null; ch = true; }
       if (o.status === 'carrying' && now - o.pickAt > 180000) { o.status = 'ready'; o.runner = o.runnerName = null; o.readyAt = now; ch = true; }
       if (o.status === 'served' && now - o.doneAt > 45000) { orders.delete(o.id); ch = true; }
@@ -81,11 +82,11 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
       const open = [...orders.values()].filter(o => o.by === socket.id && o.status !== 'served').length;
       if (open >= 4) return cb({ error: 'Bạn đang có 4 phiếu chờ. Đợi món lên rồi gọi thêm nhé.' });
       lastOrder = now;
-      const place = clean(d?.place, 24) || 'Gần quầy';
+      const vip = !!inRoom?.(p), place = vip ? 'Phòng họp' : (clean(d?.place, 24) || 'Gần quầy');
       const made = [];
       for (const type of ['drink', 'food']) {
         const its = items.filter(i => i.type === type); if (!its.length) continue;
-        const o = { id: ++seq, by: socket.id, byName: p.n, place, type, items: its.map(({ type, ...r }) => r), status: 'new', ts: now, cook: 20000 + Math.random() * 15000 };
+        const o = { id: ++seq, by: socket.id, byName: p.n, place, type, items: its.map(({ type, ...r }) => r), status: 'new', ts: now, cook: 20000 + Math.random() * 15000, vip };
         orders.set(o.id, o); made.push(o.id); stats.orders++;
         for (const li of o.items) stats.items[li.k] = (stats.items[li.k] || 0) + li.q;
       }
@@ -110,6 +111,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
     socket.on('order:pickup', (id, cb) => {
       cb = ack(cb); const p = me(), o = orders.get(id);
       if (!can(p, 'server') || !o || o.status !== 'ready') return cb({ error: 'Phiếu này đã có người mang.' });
+      if (o.vip) return cb({ error: 'Món của phòng họp do quản gia 419 mang vào.' });
       if (!nearBar(p)) return cb({ error: 'Lại gần quầy bar để lấy món.' });
       o.status = 'carrying'; o.runner = socket.id; o.runnerName = p.n; o.pickAt = Date.now(); push(); cb({ ok: true });
     });
@@ -130,6 +132,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
 
     socket.on('seat:take', (id, cb) => {
       cb = ack(cb); const p = me(); if (!p || !SEAT_RE.test(String(id))) return cb({ error: 'Ghế không hợp lệ.' });
+      if (String(id)[0] === 'P' && !inRoom?.(p)) return cb({ error: 'Ghế này ở trong phòng họp.' });
       const who = seats.get(id); if (who && who !== socket.id && players.has(who)) return cb({ error: 'Ghế này có người ngồi rồi.' });
       if (p.seat) seats.delete(p.seat); seats.set(id, socket.id); p.seat = id; io.emit('player', pub(p)); cb({ ok: true });
     });
