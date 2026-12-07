@@ -145,7 +145,7 @@ button,input{font:inherit;color:inherit}
   <label for="nm">Tên của bạn trong quán</label>
   <input id="nm" maxlength="18" placeholder="Ví dụ: Dino" autocomplete="off">
   <div id="sw"></div>
-  <details><summary>Bạn là nhân viên của 419?</summary><input id="code" placeholder="Dán mã nhân viên" autocomplete="off"></details>
+  <details><summary>Nhân viên hoặc chủ quán 419?</summary><input id="code" placeholder="Dán mã nhân viên hoặc khóa chủ quán" autocomplete="off"></details>
   <p id="gateMsg"></p>
   <button id="go">Đẩy cửa bước vào</button>
   <div class="small" id="gateNote">Mọi người trong quán đều thấy tên và tin nhắn của bạn</div>
@@ -413,7 +413,7 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('connect',()=>{setNet('Đã kết nối',1);if(started)join()});
  sock.on('disconnect',()=>setNet('Đang kết nối lại…',0));
  sock.on('init',d=>{for(const id of [...others.keys()])drop(id);(d.players||[]).forEach(upsert);$('#log').textContent='';(d.history||[]).forEach(m=>logLine(m.n,m.c,m.t,0,m.role));if(d.state)applyState(d.state);setNet((d.players||[]).length+' người trong quán',1)});
- sock.on('joined',d=>{myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}$('#ownBtn').hidden=d.role!=='owner';renderPeople()});
+ sock.on('joined',d=>{if(ownerKey&&d.role!=='owner'){ownerKey=null;store.set('419owner',null);logLine('','','Khóa chủ quán không đúng. Bạn vào quán với tư cách khách.',1)}myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}$('#ownBtn').hidden=d.role!=='owner';renderPeople()});
  sock.on('badcode',()=>{staffCode=null;store.set('419staff',null);$('#code').value='';logLine('','','Mã nhân viên không hợp lệ hoặc đã bị thu hồi. Bạn vào quán với tư cách khách.',1)});
  sock.on('staffcode',c=>{staffCode=c;store.set('419staff',c);if(c)logLine('','','Chủ quán vừa giao vai trò cho bạn. Thiết bị này sẽ nhớ vai trò cho lần sau.',1);else logLine('','','Vai trò nhân viên của bạn đã được thu lại.',1)});
  sock.on('full',()=>showGate('Quán đã đầy, bạn thử lại sau nhé.'));
@@ -460,7 +460,7 @@ function renderPeople(){const box=$('#pPeople');if(!box||!$('#own').classList.co
   box.append(row)}}
 
 // ---- gate
-$('#go').onclick=()=>{myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();staffCode=c||null;store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
+$('#go').onclick=()=>{myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
  if(sock&&sock.connected)join()};
 

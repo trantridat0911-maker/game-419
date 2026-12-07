@@ -38,7 +38,8 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 
 ## Chủ quán và nhân viên
 
-- Đặt biến môi trường `OWNER_KEY` trên Render (Settings → Environment). Link chủ quán:
+- `OWNER_KEY` do Render tự sinh (xem ở Environment, bấm Copy value). Cách vào làm chủ quán: dán khóa vào ô
+  "Nhân viên hoặc chủ quán 419?" ở màn hình vào quán, hoặc mở link:
   `https://game-419.onrender.com/#chu-quan=<OWNER_KEY>`. Mở link này một lần, thiết bị sẽ nhớ.
 - Trong game, chủ quán bấm **Quản lý quán** để: giao hoặc thu vai trò (Bartender, Phục vụ, Bar back)
   cho người đang trong quán; tạo mã cho nhân viên; mở/đóng cửa; đổi Chill/Tiệc cho cả quán;
