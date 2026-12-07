@@ -137,3 +137,11 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Nút "Đi tới" trên cùng: chuyển nhanh tới Cửa vào, Quầy bar, Khu DJ, Phòng poker, Phòng game, Studio 419, Khu vườn, Hồ bơi, Phòng họp (nếu được mời); bật/tắt sơ đồ nhỏ. Sơ đồ nhỏ mặc định tắt trên điện thoại.
 - Đèn: mọi đèn trong game là dữ liệu, mỗi lúc chỉ 8 đèn gần người chơi nhất được bật (thay vì 17+), nên máy yếu chạy nhẹ hơn và không giật khi đi giữa các phòng.
 - Máy chủ nén gzip: trang và thư viện 3D tải nhỏ hơn khoảng 70%.
+
+## Đồ họa quầy bar (bản thử, 08/12/2026)
+
+- Mặt quầy gỗ sơn bóng có gân và mép bo tròn; mặt trước ốp gân gỗ (vẽ sẵn lên bề mặt, không tốn hình khối); nẹp đồng xước ở chân quầy, thanh gác chân đồng có giá đỡ.
+- 13 ghế quầy mới: đệm và lưng da bọc nút kiểu chesterfield, khung sắt thanh mảnh, vòng gác chân và chân bọc đồng.
+- Đèn bàn xanh ngọc đậm hơn, có quầng sáng và vũng sáng in trên mặt quầy; bóng tối mềm dưới quầy, dưới ghế, dưới bàn và chân tường; phản chiếu ấm của căn phòng trên đồng, gỗ bóng, da và chai.
+- Gộp các vật đứng yên theo vật liệu và theo từng ô 4 m: số lượt vẽ quanh quầy giảm khoảng 25%. Chai trên kệ dùng hình gọn hơn (bằng một phần ba số tam giác).
+- Mức đồ họa (nút Đi tới): Tự động, Thấp (bỏ phản chiếu, độ nổi bề mặt và quầng sáng), Vừa, Cao (thêm ánh đèn chính có bóng đổ thật ở khu quầy bar, hình sắc nét hơn). Tự động: máy tính bắt đầu ở Cao, điện thoại ở Vừa, tự hạ một bậc khi dưới 26 khung hình mỗi giây.

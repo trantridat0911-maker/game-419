@@ -141,6 +141,9 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 #gotoL{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 #gotoL button{min-height:52px;border-radius:14px;border:1px solid rgba(233,165,74,.35);background:rgba(233,165,74,.08);color:#f3e6d3;font-size:15px;font-weight:600;cursor:pointer}
 #gotoL button:active{background:rgba(233,165,74,.25)}
+#gfxRow{display:flex;align-items:center;gap:6px;margin:0 0 10px}#gfxRow span{font-size:13px;opacity:.75;margin-right:4px}
+#gfxRow button{flex:1;height:38px;border-radius:10px;border:1px solid rgba(243,230,211,.2);background:transparent;color:#f3e6d3;font-size:13px;cursor:pointer}
+#gfxRow button.on{background:#e9a54a;border-color:#e9a54a;color:#1a0f08;font-weight:700}
 #fade{position:fixed;inset:0;z-index:25;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}#fade.on{opacity:1}
 #shot{position:fixed;inset:0;z-index:29;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(6,4,3,.93)}
 #shot[hidden]{display:none}
@@ -221,7 +224,7 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
   <button class="npIc" id="npIc" type="button" aria-label="Tắt nhạc"><svg viewBox="0 0 24 24"><path id="npIcP" d="M4 9v6h4l5 4V5L8 9H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
 </div>
 <div class="hud" id="act" hidden></div>
-<div id="goto" hidden role="dialog" aria-label="Đi tới"><div class="gIn"><div class="gHead"><b>Đi tới</b><button id="gotoX" aria-label="Đóng">×</button></div><div id="gotoL"></div><button id="gotoMap" class="mini"></button></div></div>
+<div id="goto" hidden role="dialog" aria-label="Đi tới"><div class="gIn"><div class="gHead"><b>Đi tới</b><button id="gotoX" aria-label="Đóng">×</button></div><div id="gotoL"></div><div id="gfxRow"><span>Đồ họa</span><button data-g="auto">Tự động</button><button data-g="low">Thấp</button><button data-g="mid">Vừa</button><button data-g="high">Cao</button></div><button id="gotoMap" class="mini"></button></div></div>
 <div id="fade"></div>
 <div id="shot" hidden role="dialog" aria-label="Studio 419"><button id="shotX" aria-label="Đóng">×</button><div id="shotN" hidden></div><div id="shotFlash"></div><img id="shotImg" alt="Ảnh Studio 419" hidden><p id="shotCap"></p><div id="shotBtns" hidden><button id="shotSave">Lưu ảnh</button><button id="shotShare">Chia sẻ</button><button id="shotAgain" class="sec">Chụp lại</button></div></div>
 <div id="dart" hidden role="dialog" aria-label="Phi tiêu"><div class="dIn"><div class="gHead"><b>Phi tiêu</b><button id="dartX" aria-label="Đóng">×</button></div><canvas id="dartC" width="560" height="560"></canvas><p id="dartRes"></p><button id="dartGo">Ném</button></div></div>
@@ -559,11 +562,77 @@ const mHoneyDark=std({color:'#5a3015',roughness:.5});
 const mDark=std({color:'#1a100b',roughness:.6});
 const mBlack=std({color:'#0d0a09',roughness:.7});
 const mBrass=std({color:'#c49a52',roughness:.3,metalness:.85});
-const mGreen=std({color:'#1f8a3c',emissive:new T.Color('#4dff7a'),emissiveIntensity:.55,roughness:.2,side:T.DoubleSide});
+const mGreen=std({color:'#08401c',emissive:new T.Color('#127434'),emissiveIntensity:.32,roughness:.1,metalness:.15,side:T.DoubleSide});
 const mAmberGlow=std({color:'#000',emissive:new T.Color('#ffb15a'),emissiveIntensity:1.8});
 const mGlass=new T.MeshStandardMaterial({color:'#d9e6e0',roughness:.08,metalness:.1,transparent:true,opacity:.35});
 const mLid=std({color:'#c8a57a',roughness:.75});
 const mCeramic=std({color:'#2d3e5a',roughness:.5});
+
+// ---- detail kit (bar first): procedural wood and tufted leather with matching bump maps, a baked reflection of the room,
+// soft contact shadows and glow halos. Almost all of it is texture work, so it costs the GPU very little.
+const grayTex=(w,h,draw)=>{const t=canvasTex(w,h,draw);t.encoding=T.LinearEncoding;return t};
+function lacquerWood(base,len){const draw=(g,w,h,col)=>{g.fillStyle=col?base:'#808080';g.fillRect(0,0,w,h);
+  for(let k=0;k<260;k++){const x=Math.random()*w,a=Math.random();g.strokeStyle=col?`rgba(${a<.5?30:230},${a<.5?10:150},${a<.5?0:80},${rnd(.03,.09)})`:`rgba(${a<.5?0:255},${a<.5?0:255},${a<.5?0:255},${rnd(.05,.25)})`;g.lineWidth=rnd(.6,3);g.beginPath();g.moveTo(x,0);const wob=rnd(-10,10);g.bezierCurveTo(x+wob,h*.3,x-wob,h*.7,x+rnd(-6,6),h);g.stroke()}
+  for(let k=0;k<5;k++){const x=rnd(20,w-20),y=rnd(0,h);for(let r=4;r<34;r+=3){g.strokeStyle=col?`rgba(40,14,0,${.12-r*.003})`:`rgba(0,0,0,${.2-r*.005})`;g.lineWidth=1.2;g.beginPath();g.ellipse(x,y,r*.35,r*1.8,0,0,7);g.stroke()}}};
+ const map=canvasTex(256,1024,(g,w,h)=>draw(g,w,h,1)),bump=grayTex(256,1024,(g,w,h)=>draw(g,w,h,0));
+ for(const t of[map,bump]){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,len/3.2)}return {map,bump}}
+const BTL=lacquerWood('#6a3414',14.6),BTA=lacquerWood('#6a3414',4.6);
+for(const t of[BTA.map,BTA.bump]){t.center.set(.5,.5);t.rotation=Math.PI/2}
+const mBarTop=std({map:BTL.map,bumpMap:BTL.bump,bumpScale:.004,roughness:.22,metalness:.05});
+const mBarTopA=std({map:BTA.map,bumpMap:BTA.bump,bumpScale:.004,roughness:.22,metalness:.05});
+// fluted (reeded) bar front, painted rather than modelled: each reed is shaded as a half-round with a bump to match,
+// so it reads as carved wood but costs two triangles per panel
+const fluteDraw=col=>(g,w,h)=>{const n=16,rw=w/n;g.fillStyle=col?'#3a1c0b':'#808080';g.fillRect(0,0,w,h);
+ for(let i=0;i<n;i++){const gr=g.createLinearGradient(i*rw,0,(i+1)*rw,0);if(col){gr.addColorStop(0,'rgba(0,0,0,.65)');gr.addColorStop(.18,'rgba(0,0,0,.15)');gr.addColorStop(.42,'rgba(255,190,130,.16)');gr.addColorStop(.7,'rgba(0,0,0,.05)');gr.addColorStop(1,'rgba(0,0,0,.6)')}
+  else{gr.addColorStop(0,'#000');gr.addColorStop(.5,'#fff');gr.addColorStop(1,'#000')}g.fillStyle=gr;g.fillRect(i*rw,0,rw,h)}
+ if(col)for(let k=0;k<160;k++){g.strokeStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:160},0,${rnd(.02,.06)})`;g.lineWidth=rnd(.5,1.5);const x=Math.random()*w;g.beginPath();g.moveTo(x,0);g.lineTo(x+rnd(-3,3),h);g.stroke()}};
+const fluteMap=canvasTex(256,128,fluteDraw(1)),fluteBump=grayTex(256,128,fluteDraw(0));for(const t of[fluteMap,fluteBump])t.wrapS=t.wrapT=T.RepeatWrapping;
+const mFlute=std({map:fluteMap,bumpMap:fluteBump,bumpScale:.02,roughness:.45,metalness:.02});
+const mBrassBrushed=std({color:'#c9a05a',roughness:.24,metalness:1});
+// diamond-tufted leather: buttons with creases running between them
+const tuftDraw=(col)=>(g,w,h)=>{g.fillStyle=col?'#3b1d14':'#9a9a9a';g.fillRect(0,0,w,h);
+ const pts=[[0,0],[w,0],[0,h],[w,h],[w/2,h/2]];g.lineCap='round';
+ for(const [a,b] of[[[0,0],[w/2,h/2]],[[w,0],[w/2,h/2]],[[0,h],[w/2,h/2]],[[w,h],[w/2,h/2]]]){g.strokeStyle=col?'rgba(10,3,0,.55)':'rgba(0,0,0,.7)';g.lineWidth=5;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+ for(const [x,y] of pts){const gr=g.createRadialGradient(x,y,0,x,y,w*.42);gr.addColorStop(0,col?'rgba(0,0,0,.35)':'rgba(0,0,0,.85)');gr.addColorStop(.25,col?'rgba(0,0,0,.12)':'rgba(40,40,40,.4)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const hi=g.createRadialGradient(x-w*.25,y-h*.25,0,x-w*.25,y-h*.25,w*.3);hi.addColorStop(0,col?'rgba(255,190,150,.10)':'rgba(255,255,255,.35)');hi.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hi;g.fillRect(0,0,w,h);
+  g.fillStyle=col?'#1a0c08':'#202020';g.beginPath();g.arc(x,y,3.2,0,7);g.fill()}
+ if(col)for(let i=0;i<600;i++){g.fillStyle=`rgba(255,220,200,${Math.random()*.035})`;g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}};
+const tuftMap=canvasTex(128,128,tuftDraw(1)),tuftBump=grayTex(128,128,tuftDraw(0));
+for(const t of[tuftMap,tuftBump]){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/.15,1/.15);t.offset.set(.5,.5)}
+const mTufted=std({map:tuftMap,bumpMap:tuftBump,bumpScale:.03,roughness:.38,metalness:0});
+const mIronBar=std({color:'#141110',roughness:.35,metalness:.7});
+// soft shadow + glow textures
+const softTex=(inner,outer,round)=>{const t=canvasTex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,inner);gr.addColorStop(round,inner);gr.addColorStop(1,outer);g.fillStyle=gr;g.fillRect(0,0,w,h)});t.encoding=T.LinearEncoding;return t};
+const shadowTex=softTex('rgba(0,0,0,1)','rgba(0,0,0,0)',.25),glowTex=softTex('rgba(255,255,255,1)','rgba(255,255,255,0)',.0);
+const stripTex=grayTex(4,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const mContact=new T.MeshBasicMaterial({color:'#000',map:shadowTex,transparent:true,opacity:.7,depthWrite:false});
+const mContactStrip=new T.MeshBasicMaterial({color:'#000',map:stripTex,transparent:true,opacity:.75,depthWrite:false,side:T.DoubleSide});
+const mPool=new T.MeshBasicMaterial({color:'#ff9a40',map:glowTex,transparent:true,opacity:.36,depthWrite:false,blending:T.AdditiveBlending});
+const HALO=[],SHADE=[],POOLS=[],STRIPS=[],FLUTES=[],bottleM=new T.MeshStandardMaterial({roughness:.15,metalness:.1,envMapIntensity:.8});   // filled while the bar is built, turned into a handful of meshes after
+// fuse many small geometries (already placed in world space) into one
+function mergeGeos(parts){const P=[],N=[],U=[],I=[];let base=0;   // keeps indices, so the GPU reuses shared corners
+ for(const [g0,m] of parts){const g=g0.clone();g.applyMatrix4(m);const n=g.attributes.position.count;P.push(g.attributes.position.array);N.push(g.attributes.normal.array);U.push(g.attributes.uv?g.attributes.uv.array:new Float32Array(n*2));
+  if(g.index)for(const i of g.index.array)I.push(i+base);else for(let i=0;i<n;i++)I.push(i+base);base+=n}
+ const cat=a=>{const o=new Float32Array(a.reduce((s,x)=>s+x.length,0));let k=0;for(const x of a){o.set(x,k);k+=x.length}return o};
+ const r=new T.BufferGeometry();r.setAttribute('position',new T.BufferAttribute(cat(P),3));r.setAttribute('normal',new T.BufferAttribute(cat(N),3));r.setAttribute('uv',new T.BufferAttribute(cat(U),2));
+ r.setIndex(new T.BufferAttribute(base>65535?new Uint32Array(I):new Uint16Array(I),1));r.computeBoundingSphere();return r}
+const MO=new T.Object3D(),mtx=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{MO.position.set(x,y,z);MO.rotation.set(rx,ry,rz);MO.scale.set(sx,sy,sz);MO.updateMatrix();return MO.matrix.clone()};
+// static batching: meshes that never move are fused per material and per 4 m cell, so the GPU draws a room in dozens of calls instead of hundreds
+function batchStatic(objs){scene.updateMatrixWorld(true);const by=new Map(),out=[];
+ const key=mt=>mt.map||mt.bumpMap||mt.emissiveMap||mt.normalMap?mt.uuid:[mt.type,mt.color.getHex(),mt.emissive?mt.emissive.getHex():0,mt.emissiveIntensity,mt.roughness,mt.metalness,mt.side,mt.flatShading].join('|');
+ for(const o of objs)o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||Array.isArray(m.material)||m.material.transparent||m.userData.dyn||!m.geometry.attributes.normal||m.geometry.attributes.color)return;out.push(m)});
+ const wp=new T.Vector3();for(const m of out){m.getWorldPosition(wp);const k=key(m.material)+'|'+Math.floor(wp.x/4)+'|'+Math.floor(wp.z/4);   // 4 m cells keep culling and front-to-back sorting working
+ if(!by.has(k))by.set(k,{mat:m.material,parts:[]});by.get(k).parts.push([m.geometry,m.matrixWorld.clone()]);m.parent.remove(m)}
+ for(const {mat,parts} of by.values()){const mesh=new T.Mesh(mergeGeos(parts),mat);mesh.userData.batched=1;scene.add(mesh)}return {in:out.length,out:by.size}}
+// the room's own reflection, made once: a dark wooden box with warm lamps, so brass, lacquer and leather pick up highlights
+{const es=new T.Scene(),bm=(c,k)=>new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide});
+ es.add(new T.Mesh(new T.BoxGeometry(14,7,24),Object.assign(bm('#2a160c',1),{side:T.BackSide})));
+ const pane=(c,k,w,h,x,y,z,rx,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),bm(c,k));m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);es.add(m)};
+ for(const z of[-8,-3,2,7])pane('#ffb35c',6,1.2,1.2,0,3.3,z,Math.PI/2);for(const z of[-6,0,6])pane('#ffc27a',3,.5,2.2,6.9,1.8,z,0,-Math.PI/2);
+ pane('#ff6a2a',2.5,3,2,-6.9,1.6,0,0,Math.PI/2);pane('#5a3a20',1.5,14,.6,0,-3.2,0,-Math.PI/2);
+ const pm=new T.PMREMGenerator(renderer);var roomEnv=pm.fromScene(es,.03).texture;pm.dispose()}
+for(const m of[mBarTop,mBarTopA,mBrassBrushed,mBrass,mTufted,mIronBar,mGreen,mGlass,mHoney])m.envMap=roomEnv;
+mBrass.envMapIntensity=1.2;mTufted.envMapIntensity=.6;mFlute.envMapIntensity=.5;mHoney.envMapIntensity=.6;mFlute.envMap=roomEnv;mFlute.envMapIntensity=.5;
 
 // ---- room shell, laid out from 419's real floor plan (scaled up ~1.5x so avatars have room)
 // plan pixel -> world metres
@@ -618,11 +687,27 @@ const SPOTS=[];   // chairs you can sit on: {id,x,z,ry,y,place}
 
 // ---- the L-shaped bar: long leg toward the entrance, short arm toward the DJ
 const BX=P(742),BW=1.0,BZ0=Q(605),ARMZ=Q(647),GATE0=XR-1.8;   // the opening between the short arm and the wall is the way in behind the bar
+const B0=scene.children.length;   // everything from here to the back wall is static and gets batched
 box(BW,1.05,ZF-BZ0,mHoneyDark,BX,.525,(BZ0+ZF)/2,true);
-box(BW+.25,.07,ZF-BZ0+.1,mHoney,BX-.05,1.07,(BZ0+ZF)/2);
+const barTopL=box(BW+.25,.07,ZF-BZ0+.1,mBarTop,BX-.05,1.07,(BZ0+ZF)/2);
 box(GATE0-(BX-BW/2),1.05,BW,mHoneyDark,(BX-BW/2+GATE0)/2,.525,ARMZ,true);
-box(GATE0-(BX-BW/2)+.1,.07,BW+.25,mHoney,(BX-BW/2+GATE0)/2,1.07,ARMZ-.05);
-box(.06,.06,ZF-BZ0,mBrass,BX-BW/2-.08,.2,(BZ0+ZF)/2);box(GATE0-(BX-BW/2),.06,.06,mBrass,(BX-BW/2+GATE0)/2,.2,ARMZ-BW/2-.08);
+const barTopA=box(GATE0-(BX-BW/2)+.1,.07,BW+.25,mBarTopA,(BX-BW/2+GATE0)/2,1.07,ARMZ-.05);
+{const FL=BX-BW/2,FA=ARMZ-BW/2,LZ0=FA+.04,AX1=GATE0,eL=BX-.05-(BW+.25)/2,eA=ARMZ-.05-(BW+.25)/2;
+ // rounded bull-nose edge along the guest side of the top
+ cyl(.036,.036,ZF-LZ0+.05,mBarTop,eL,1.07,(LZ0+ZF)/2,12).rotation.x=Math.PI/2;
+ cyl(.036,.036,AX1-FL+.1,mBarTopA,(FL+AX1)/2,1.07,eA,12).rotation.z=Math.PI/2;
+ // fluted front: a row of half-round wooden reeds, fused into one mesh per leg
+ const panel=(len,x,z,ry)=>{const t=fluteMap.clone(),b=fluteBump.clone();for(const k of[t,b]){k.needsUpdate=true;k.repeat.set(len/(16*.062),1)}
+  const m=new T.Mesh(new T.PlaneGeometry(len,.84),mFlute.clone());m.material.map=t;m.material.bumpMap=b;m.position.set(x,.56,z);m.rotation.y=ry;scene.add(m);FLUTES.push([m.material,b])};
+ panel(ZF-LZ0,FL-.006,(LZ0+ZF)/2,-Math.PI/2);panel(AX1-FL,(FL+AX1)/2,FA-.006,Math.PI);
+ // a dark moulding under the lip, a brushed brass kick plate, a brass foot rail on brackets
+ box(.05,.06,ZF-LZ0,mHoneyDark,FL-.02,.99,(LZ0+ZF)/2);box(AX1-FL,.06,.05,mHoneyDark,(FL+AX1)/2,.99,FA-.02);
+ box(.02,.12,ZF-LZ0,mBrassBrushed,FL-.012,.06,(LZ0+ZF)/2);box(AX1-FL,.12,.02,mBrassBrushed,(FL+AX1)/2,.06,FA-.012);
+ cyl(.024,.024,ZF-LZ0,mBrassBrushed,FL-.16,.2,(LZ0+ZF)/2,8).rotation.x=Math.PI/2;cyl(.024,.024,AX1-FL,mBrassBrushed,(FL+AX1)/2,.2,FA-.16,8).rotation.z=Math.PI/2;
+ for(let z=LZ0+.4;z<ZF;z+=1.2){cyl(.012,.012,.16,mBrassBrushed,FL-.08,.2,z,8).rotation.z=Math.PI/2;cyl(.03,.03,.012,mBrassBrushed,FL-.004,.2,z,12).rotation.z=Math.PI/2}
+ for(let x=FL+.4;x<AX1;x+=1.2){cyl(.012,.012,.16,mBrassBrushed,x,.2,FA-.08,8).rotation.x=Math.PI/2;cyl(.03,.03,.012,mBrassBrushed,x,.2,FA-.004,12).rotation.x=Math.PI/2}
+ // contact shadow along the base of the bar on the guest side
+ SHADE.push([FL-.28,(LZ0+ZF)/2,.7,ZF-LZ0+.3],[(FL+AX1)/2,FA-.28,AX1-FL+.3,.7])}
 // the way in behind the bar, beside the DJ corner, is open to everyone
 // lit cubby shelving along the right wall behind the bar, plus a bartender work counter
 const CUB=[1.0,1.5,2.0,2.5,3.0],CZ0=ARMZ+1.7,CZ1=ZF-.4,CL=CZ1-CZ0,CM=(CZ0+CZ1)/2;
@@ -631,27 +716,37 @@ box(.7,.92,CL,mDark,XR-.45,.46,CM,true);box(.78,.05,CL,mHoney,XR-.45,.94,CM);
  for(const y of[...CUB,3.45])box(.38,.05,CL,mHoneyDark,XR-.19,y,CM);for(const z of zs)box(.38,2.45,.05,mHoneyDark,XR-.19,2.22,z-.28);
  for(let k=0;k<18;k++){const l=new T.Mesh(new T.SphereGeometry(.12,6,5),std({color:'#2f5a2a',roughness:.9}));l.position.set(XR-.2,3.55,CZ0+k*(CL/18)+rnd(-.2,.2));l.scale.set(1,.7,1.6);scene.add(l)}
  // bottles in the cubbies and clustered along the bartender edge of the bar, as in the photos
- const geo=new T.CylinderGeometry(.04,.045,.28,10);geo.translate(0,.14,0);const neck=new T.CylinderGeometry(.013,.026,.11,8);neck.translate(0,.33,0);const cap=new T.CylinderGeometry(.016,.016,.04,8);cap.translate(0,.4,0);
+ // ~500 bottles: open-ended 7-sided bodies (shelf and neck hide the ends) keep them at a third of the triangles
+ const geo=new T.CylinderGeometry(.04,.045,.28,7,1,true);geo.translate(0,.14,0);const neck=new T.CylinderGeometry(.013,.026,.11,6,1,true);neck.translate(0,.33,0);const cap=new T.CylinderGeometry(.016,.016,.04,6);cap.translate(0,.4,0);
  const hues=['#3d2410','#1c3a24','#7a2418','#d8cfb0','#2a2238','#8a5a1a','#b8d2cc','#e8e2d0','#4a5a2a'];const pts=[];
  for(const y of CUB)for(let z=CZ0+.08;z<CZ1-.35;z+=rnd(.1,.16))pts.push([XR-.2+rnd(-.05,.05),y+.025,z,rnd(.8,1.05)]);
- const mb=new T.MeshStandardMaterial({roughness:.15,metalness:.1,transparent:true,opacity:.93});
+ const mb=bottleM;
  const a=new T.InstancedMesh(geo,mb,pts.length),b=new T.InstancedMesh(neck,mb,pts.length),c=new T.InstancedMesh(cap,mBrass,pts.length),col=new T.Color();
  pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.scale.set(1,p[3],1);o.updateMatrix();a.setMatrixAt(i,o.matrix);b.setMatrixAt(i,o.matrix);c.setMatrixAt(i,o.matrix);col.set(hues[(Math.random()*hues.length)|0]);a.setColorAt(i,col);b.setColorAt(i,col)});scene.add(a,b,c);
 }
 // green banker's lamps and mushroom lamps on the bar
 function banker(x,z,ry=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const add=(m,px,py,pz)=>{m.position.set(px,py,pz);g.add(m);return m};
  add(new T.Mesh(new T.CylinderGeometry(.07,.08,.03,16),mBrass),0,1.12,0);add(new T.Mesh(new T.CylinderGeometry(.012,.012,.28,6),mBrass),0,1.25,0);
+ add(new T.Mesh(new T.CylinderGeometry(.05,.07,.02,16),mBrassBrushed),0,1.145,0);
+ add(new T.Mesh(new T.CylinderGeometry(.004,.004,.09,4),mBrassBrushed),.05,1.33,.03);add(new T.Mesh(new T.SphereGeometry(.009,8,6),mBrassBrushed),.05,1.28,.03);
+ g.updateMatrixWorld();const bulb=new T.Vector3(0,1.37,0).applyMatrix4(g.matrixWorld);HALO.push([bulb.x,bulb.y,bulb.z,'#ffc070',.55]);POOLS.push([bulb.x,bulb.z,.95,.7,ry]);
  const s=add(new T.Mesh(new T.CylinderGeometry(.09,.09,.42,16,1,true,0,Math.PI),mGreen),0,1.41,0);s.rotation.z=Math.PI/2;const c=add(new T.Mesh(new T.CylinderGeometry(.088,.088,.42,16,1,false,Math.PI,Math.PI),mAmberGlow),0,1.405,0);c.rotation.z=Math.PI/2}
-function mushroom(x,y,z){cyl(.035,.05,.16,mAmberGlow,x,y+.08,z,12);const cap=new T.Mesh(new T.SphereGeometry(.12,20,10,0,Math.PI*2,0,Math.PI/2),std({color:'#f2c48a',emissive:new T.Color('#ffae55'),emissiveIntensity:1.3,roughness:.3,transparent:true,opacity:.92}));cap.position.set(x,y+.15,z);scene.add(cap)}
+function mushroom(x,y,z){HALO.push([x,y+.2,z,'#ffae55',.6]);POOLS.push([x,z,.7,.7,0]);cyl(.035,.05,.16,mAmberGlow,x,y+.08,z,12);const cap=new T.Mesh(new T.SphereGeometry(.12,20,10,0,Math.PI*2,0,Math.PI/2),std({color:'#f2c48a',emissive:new T.Color('#ffae55'),emissiveIntensity:1.3,roughness:.3,transparent:true,opacity:.92}));cap.position.set(x,y+.15,z);scene.add(cap)}
 function candle(x,y,z){cyl(.05,.045,.1,mGlass,x,y+.05,z,12);cyl(.03,.03,.05,mAmberGlow,x,y+.03,z,8)}
 for(let z=BZ0+1;z<ZF;z+=2.4)banker(BX-.3,z);for(let x=BX+.9;x<GATE0;x+=2)banker(x,ARMZ-.3,Math.PI/2);
 for(let z=BZ0+2.2;z<ZF;z+=4.5)mushroom(BX-.32,1.1,z);
 // leather bar chairs, numbered 01–13 exactly as on the plan
 const mLeather=std({color:'#2a1712',roughness:.5});
+const rrect=(w,h,r)=>{const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s};
+const seatGeo=new T.ExtrudeGeometry(rrect(.44,.42,.09),{depth:.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:1,curveSegments:3});seatGeo.rotateX(-Math.PI/2);
+const backGeo=new T.ExtrudeGeometry(rrect(.44,.36,.1),{depth:.035,bevelEnabled:true,bevelThickness:.022,bevelSize:.022,bevelSegments:1,curveSegments:3});
+const legGeo=new T.CylinderGeometry(.017,.012,.74,6,1,true),ferGeo=new T.CylinderGeometry(.016,.016,.035,6),ringGeo=new T.CylinderGeometry(.011,.011,.42,5,1,true),postGeo=new T.CylinderGeometry(.011,.011,.36,5,1,true);
 function barChair(id,x,z,ry){SPOTS.push({id,x,z,ry,y:.78,place:'Ghế '+id});const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const add=(geo,m,px,py,pz)=>{const k=new T.Mesh(geo,m);k.position.set(px,py,pz);g.add(k);return k};
- add(new T.BoxGeometry(.5,.12,.48),mLeather,0,.78,0);add(new T.BoxGeometry(.5,.5,.08),mLeather,0,1.08,-.22);
- for(const [dx,dz] of[[-.2,-.18],[.2,-.18],[-.2,.18],[.2,.18]])add(new T.BoxGeometry(.035,.74,.035),mBlack,dx,.37,dz);
- add(new T.BoxGeometry(.44,.03,.03),mBrass,0,.28,.18);
+ add(seatGeo,mTufted,0,.72,0);const bk=add(backGeo,mTufted,0,1.1,-.25);bk.rotation.x=-.1;
+ for(const [dx,dz] of[[-.18,-.17],[.18,-.17],[-.18,.17],[.18,.17]]){const l=add(legGeo,mIronBar,dx,.37,dz);l.rotation.set(dz*.25,0,-dx*.25);add(ferGeo,mBrassBrushed,dx*1.1,.018,dz*1.1)}
+ for(const [px,pz,ry] of[[0,.19,Math.PI/2],[0,-.19,Math.PI/2],[.19,0,0],[-.19,0,0]]){const r=add(ringGeo,mBrassBrushed,px,.27,pz);r.rotation.set(Math.PI/2,ry,0)}
+ for(const dx of[-.16,.16]){const p=add(postGeo,mIronBar,dx,.95,-.24);p.rotation.x=-.08}
+ SHADE.push([x,z,.85,.85]);
  const tag=numTag(id,0,0,0);g.add(tag);tag.position.set(0,1.42,-.22);SEATS.push({id,x,z,kind:'bar'})}
 [[1,843],[2,797],[3,751]].forEach(([n,px])=>barChair(String(n).padStart(2,'0'),P(px),Q(579),0));
 [648,742,829,918,1013,1101,1192,1284,1376,1473].forEach((py,i)=>barChair(String(i+4).padStart(2,'0'),P(661),Q(py),Math.PI/2));
@@ -674,6 +769,20 @@ for(const [id,py,up,dn] of[['16',864,773,955],['15',1120,1026,1209],['14',1375,1
 const art=canvasTex(256,320,(g,w,h)=>{g.fillStyle='#2a1a10';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.strokeStyle=`hsla(${rnd(20,45)},70%,${rnd(30,65)}%,.5)`;g.lineWidth=rnd(2,8);g.beginPath();g.arc(rnd(40,w-40),rnd(40,h-40),rnd(10,70),rnd(0,6),rnd(0,6));g.stroke()}});
 for(const az of[Q(300),Q(600)]){box(.06,1.5,1.2,mHoneyDark,XL+.03,2.3,az);const m=new T.Mesh(new T.PlaneGeometry(1.05,1.35),std({map:art,roughness:.9}));m.position.set(XL+.065,2.3,az);m.rotation.y=Math.PI/2;scene.add(m)}
 
+// soft wall-base shading along the bar area's long walls (baked ambient occlusion)
+STRIPS.push([XL+.012,ZB,XL+.012,GW0],[XL+.012,GW1,XL+.012,ZF],[XR-.012,NZ2,XR-.012,ZF]);
+for(const py of[1385,1120,864,582,265])SHADE.push([TX,Q(py),2.2,py>800?2:3.1]);
+for(let z=BZ0+.8;z<ZF;z+=2.6){HALO.push([BX-.15,2.47,z,'#ffc27a',.55]);POOLS.push([BX-.15,z,1.6,1.3,0])}
+{const sq=new T.PlaneGeometry(1,1);sq.rotateX(-Math.PI/2);
+ scene.add(new T.Mesh(mergeGeos(SHADE.map(([x,z,w,d])=>[sq,mtx(x,.006,z,0,0,0,w,1,d)])),mContact));
+var poolMesh=new T.Mesh(mergeGeos(POOLS.map(([x,z,w,d,ry])=>[sq,mtx(x,1.109,z,0,ry,0,w,1,d)])),mPool);scene.add(poolMesh);
+ const st=new T.PlaneGeometry(1,1);st.translate(0,.5,0);
+ scene.add(new T.Mesh(mergeGeos(STRIPS.map(([x0,z0,x1,z1])=>{const len=Math.hypot(x1-x0,z1-z0);return [st,mtx((x0+x1)/2,0,(z0+z1)/2,0,Math.PI/2,0,len,.55,1)]})),mContactStrip));
+ // one draw call for every lamp's glow
+ const n=HALO.length,pos=new Float32Array(n*3),col=new Float32Array(n*3),c=new T.Color();HALO.forEach(([x,y,z,h,k],i)=>{pos.set([x,y,z],i*3);c.set(h).multiplyScalar(k);col.set([c.r,c.g,c.b],i*3)});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));
+ var haloPts=new T.Points(g,new T.PointsMaterial({size:.6,map:glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:true}));scene.add(haloPts)}
+const BATCH=batchStatic(scene.children.slice(B0));
 // ---- back wall: projection (a slow warm flicker, like the fire projected in the photo) and the real logo
 const prj=document.createElement('canvas');prj.width=prj.height=256;const pg=prj.getContext('2d');const prjTex=new T.CanvasTexture(prj);
 function drawProj(t){pg.clearRect(0,0,256,256);const s=t*.00035;for(let i=0;i<9;i++){const a=s*(i%2?1:-1)+i*.8,x=128+Math.sin(a*1.7+i)*40,y=170-((t*.02+i*37)%140);const gr=pg.createRadialGradient(x,y,0,x,y,60);gr.addColorStop(0,`hsla(${18+i*3},100%,58%,.5)`);gr.addColorStop(1,'hsla(10,100%,50%,0)');pg.fillStyle=gr;pg.fillRect(0,0,256,256)}const m=pg.createRadialGradient(128,140,50,128,128,128);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');pg.globalCompositeOperation='destination-out';pg.fillStyle=m;pg.fillRect(0,0,256,256);pg.globalCompositeOperation='source-over';prjTex.needsUpdate=true}
@@ -1203,7 +1312,7 @@ function collide(a,staff){const zn=zoneOf(a.x,a.z);
  for(const c of colliders){if(c.staff&&staff)continue;if(c.zn&&c.zn!==zn)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
-if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),relay:()=>({need:relayNeed,sending:!!relayNode,sent:relaySent,sub:relaySubKey,inn:[...relayIn].map(([id,R])=>[id,+R.gain.gain.value.toFixed(2),Math.round(performance.now()-R.at)]),talking:[...others.values()].map(a=>[a.name,!!a.talking])}),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
+if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),relay:()=>({need:relayNeed,sending:!!relayNode,sent:relaySent,sub:relaySubKey,inn:[...relayIn].map(([id,R])=>[id,+R.gain.gain.value.toFixed(2),Math.round(performance.now()-R.at)]),talking:[...others.values()].map(a=>[a.name,!!a.talking])}),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},batch:()=>BATCH,bench:n=>{const gl=renderer.getContext(),px=new Uint8Array(4);renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const t=performance.now();for(let i=0;i<n;i++){renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}return {ms:+((performance.now()-t)/n).toFixed(1),calls:renderer.info.render.calls,tris:renderer.info.render.triangles}},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // joystick (left) + look (anywhere else)
@@ -1873,7 +1982,8 @@ const GOTO=[['Cửa vào',()=>(DX0+DX1)/2,()=>VF-1.4,Math.PI],['Quầy bar',()=>
 function renderGoto(){const box=$('#gotoL');box.textContent='';for(const [n,fx,fz,yw,ok] of GOTO){if(ok&&!ok())continue;const b=document.createElement('button');b.textContent=n;b.onclick=()=>travel(fx(),fz(),yw,n);box.append(b)}$('#gotoMap').textContent=mapOn?'Ẩn sơ đồ nhỏ':'Hiện sơ đồ nhỏ'}
 async function travel(x,z,yw,n){$('#goto').hidden=true;if(mySeat)stand();const f=$('#fade');f.classList.add('on');await sleep(260);me.x=me.tx=x;me.z=me.tz=z;yaw=yw;me.r=yw;camInit=false;
  if(me.smk&&zoneOf(x,z)!=='g'){me.setSmoke(false);sock.emit('smoke',false)}sock.emit('move',{x:+x.toFixed(2),z:+z.toFixed(2),r:+yw.toFixed(2)});await sleep(120);f.classList.remove('on');toast(n)}
-$('#mapBtn').onclick=()=>{const g=$('#goto');g.hidden=!g.hidden;if(!g.hidden)renderGoto()};$('#gotoMap').onclick=()=>{setMap(!mapOn);renderGoto()};$('#gotoX').onclick=()=>$('#goto').hidden=true;
+$('#mapBtn').onclick=()=>{const g=$('#goto');g.hidden=!g.hidden;if(!g.hidden){renderGoto();renderGfx()}};$('#gotoMap').onclick=()=>{setMap(!mapOn);renderGoto()};$('#gotoX').onclick=()=>$('#goto').hidden=true;
+$('#gfxRow').onclick=e=>{const b=e.target.closest('button');if(b){setGfx(b.dataset.g);toast('Đồ họa: '+GFX_NAMES[b.dataset.g])}};
 // ---- poster viewer
 let pstI=0;
 function openPoster(i){if(!POSTERS.length)return;pstI=(i+POSTERS.length)%POSTERS.length;const p=POSTERS[pstI];$('#pstImg').src='/posters/'+p.f+'.jpg';$('#pstImg').alt=p.t;$('#pstCap').textContent=p.t;$('#pst').hidden=false}
@@ -1926,7 +2036,8 @@ function roomTick(now,dt){let open=false;for(const a of [me,...others.values()])
 // ---- quality: drop the render resolution on phones that struggle
 let qT0=0,qN=0,qLevel=0;
 function qualityTick(now){if(!started)return;if(!qT0){qT0=now;qN=0;return}qN++;const el=now-qT0;if(el<4000)return;const fps=qN*1000/el;qT0=now;qN=0;
- if(fps<26&&qLevel<2){qLevel++;renderer.setPixelRatio(qLevel===1?1:.75);resize()}}
+ if(fps>=26||gfxPick!=='auto')return;
+ if(gfxAutoLv==='high'){gfxAutoLv='mid';applyGfx()}else if(gfxAutoLv==='mid'){gfxAutoLv='low';applyGfx()}else if(qLevel<1){qLevel++;renderer.setPixelRatio(.75);resize()}}
 // ---- house ambient: a soft lo-fi bed made live in the browser, loudest at the DJ corner.
 // Plays only when the DJ has nothing on; no files, no streams, nothing to license.
 const AMB={on:false,master:null,bus:null,t:0,step:0,timer:null};
@@ -2001,9 +2112,28 @@ $('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($(
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
  if(sock&&sock.connected)join()};
 
+// ---- graphics level: Tự động / Thấp / Vừa / Cao. Low drops reflections and bump detail and renders at 1x;
+// High adds a warm key light over the bar that casts real shadows (stools, people, lamps) and renders sharper.
+const GFX_ENV=[bottleM,...FLUTES.map(f=>f[0]),mBarTop,mBarTopA,mBrassBrushed,mBrass,mTufted,mIronBar,mGreen,mGlass,mHoney],GFX_BUMP=[[mBarTop,BTL.bump],[mBarTopA,BTA.bump],[mTufted,tuftBump],...FLUTES];
+const barSun=new T.DirectionalLight('#ffd0a0',0);barSun.position.set(BX-2.6,3.5,(BZ0+ZF)/2+1.2);barSun.target.position.set(BX-.2,0,(BZ0+ZF)/2);scene.add(barSun.target);   // the light itself joins the scene only on High
+barSun.castShadow=true;{const c=barSun.shadow.camera;c.left=-9.5;c.right=9.5;c.top=3.2;c.bottom=-3.2;c.near=.2;c.far=8}barSun.shadow.mapSize.set(2048,1024);barSun.shadow.bias=-.0006;barSun.shadow.normalBias=.02;
+renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+for(const o of[floor])o.receiveShadow=true;scene.traverse(o=>{if(o.isMesh&&([mBarTop,mBarTopA,mHoneyDark,mBrassBrushed].includes(o.material)||FLUTES.some(f=>f[0]===o.material)))o.receiveShadow=true});
+const GFX_NAMES={auto:'Tự động',low:'Thấp',mid:'Vừa',high:'Cao'};
+let gfxPick=store.get('419gfx')||'auto',gfx=null,gfxAutoLv=matchMedia('(pointer:coarse)').matches||innerWidth<700?'mid':'high',shT=0;
+function castAll(){scene.traverse(o=>{if(o.isMesh&&!o.castShadow&&!o.userData.ns){const m=o.material;if(!Array.isArray(m)&&!m.transparent&&!m.isMeshBasicMaterial)o.castShadow=true}})}
+function applyGfx(){const lv=gfxPick==='auto'?gfxAutoLv:gfxPick;if(lv===gfx)return;gfx=lv;const hi=lv==='high',lo=lv==='low';
+ renderer.setPixelRatio(lo?1:Math.min(devicePixelRatio,hi?2:1.5));haloPts.visible=poolMesh.visible=!lo;
+ for(const m of GFX_ENV){m.envMap=lo?null:roomEnv;m.needsUpdate=true}for(const [m,b] of GFX_BUMP){m.bumpMap=lo?null:b;m.needsUpdate=true}
+ if(renderer.shadowMap.enabled!==hi){renderer.shadowMap.enabled=hi;if(hi){scene.add(barSun);castAll()}else scene.remove(barSun);scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))o.material.needsUpdate=true})}
+ resize()}
+function setGfx(k){gfxPick=k;store.set('419gfx',k==='auto'?null:k);applyGfx();renderGfx()}
+function renderGfx(){const r=$('#gfxRow');if(!r)return;r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.g===gfxPick))}
+function gfxTick(now){const inBar=gfx==='high'&&zoneOf(me.x,me.z)==='b';barSun.intensity+=((inBar?.55:0)-barSun.intensity)*.08;
+ if(inBar){renderer.shadowMap.needsUpdate=true;if(now-shT>2000){shT=now;castAll()}}}
 // ---- loop
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize);resize();applyGfx();
 const v=new T.Vector3();let last=performance.now(),scrT=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  let fx=-mv.y,sx=mv.x;if(keys.KeyW||keys.ArrowUp)fx=1;if(keys.KeyS||keys.ArrowDown)fx=-1;if(keys.KeyA)sx=-1;if(keys.KeyD)sx=1;if(keys.ArrowLeft)yaw+=dt*2;if(keys.ArrowRight)yaw-=dt*2;
@@ -2023,7 +2153,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));(atPk?(innerWidth<innerHeight?cam.lookAt(PTX+(mySeat.x-PTX)*.25,-1.1,PTZ+(mySeat.z-PTZ)*.25):cam.lookAt(PTX+(mySeat.x-PTX)*.3,.2,PTZ+(mySeat.z-PTZ)*.3)):mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(me.x,1.3,me.z));
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
- voiceTick(now);djTick(now);lightTick(now);
+ voiceTick(now);djTick(now);lightTick(now);gfxTick(now);
  renderer.render(scene,cam);
  const hw=innerWidth/2,hh=innerHeight/2;
  me.mic=micOn;const oz=z=>z==='o'?'g':z,myZ=oz(zoneOf(me.x,me.z));for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[]),dealer]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,(a.ly||1.75)+(a.g.position.y||0),a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&(a===me?!atPoker():(a===npc?myZ==='b':a===dealer?myZ==='p':oz(zoneOf(a.x,a.z))===myZ));a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
