@@ -16,7 +16,7 @@ const REVOKED = new Set((process.env.STAFF_REVOKED || '').split(',').map(s => s.
 
 const HISTORY = 40, CHAT_GAP_MS = 800, TICK_MS = 100;
 const BOUNDS = { x0: -5.8, x1: 5.8, z0: -11.2, z1: 14.4 };
-const ROLES = ['guest', 'bartender', 'server', 'barback'];   // 'owner' chỉ đến từ OWNER_KEY
+const ROLES = ['guest', 'bartender', 'server', 'barback', 'dj'];   // 'owner' chỉ đến từ OWNER_KEY
 
 const app = express();
 app.disable('x-powered-by');
@@ -53,13 +53,29 @@ function readCode(code) {
 const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa });
 const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
+
+// ---------- DJ booth: one YouTube track playing in sync for the whole bar ----------
+const music = { cur: null, queue: [], vol: 70 };   // cur: {vid,title,by,start,paused,pos,dur}
+const canDJ = s => ['owner', 'dj'].includes(players.get(s.id)?.role);
+const ytId = u => { const m = String(u || '').trim().match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/) || String(u || '').trim().match(/^([A-Za-z0-9_-]{11})$/); return m ? m[1] : null; };
+async function ytTitle(vid) {
+  try {
+    const r = await fetch(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${vid}`, { signal: AbortSignal.timeout(3500) });
+    if (!r.ok) return null; const j = await r.json(); return clean(j.title, 90) || null;
+  } catch { return null; }
+}
+const musicOut = () => ({ cur: music.cur && { vid: music.cur.vid, title: music.cur.title, by: music.cur.by, start: music.cur.start, paused: music.cur.paused, pos: music.cur.pos }, queue: music.queue.map(q => ({ title: q.title, by: q.by })), vol: music.vol, now: Date.now() });
+const pushMusic = () => io.emit('music', musicOut());
+function startTrack(t) { music.cur = t ? { ...t, start: Date.now() + 1500, paused: false, pos: 0, dur: 0 } : null; pushMusic(); }
+const nextTrack = () => startTrack(music.queue.shift() || null);
+const elapsed = () => music.cur ? (music.cur.paused ? music.cur.pos : (Date.now() - music.cur.start) / 1000) : 0;
 // ICE servers for voice. Add a TURN relay later with TURN_URL / TURN_USER / TURN_PASS.
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
 if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL.split(','), username: process.env.TURN_USER, credential: process.env.TURN_PASS });
 
 io.on('connection', socket => {
   let lastChat = 0;
-  socket.emit('init', { players: [...players.values()].map(pub), history, state, ice: ICE });
+  socket.emit('init', { players: [...players.values()].map(pub), history, state, ice: ICE, music: musicOut() });
 
   socket.on('join', d => {
     if (players.has(socket.id)) return;
@@ -169,11 +185,38 @@ io.on('connection', socket => {
     p.pa = !!on; io.emit('player', pub(p));
   });
 
+  // ---------- DJ booth (owner or DJ role) ----------
+  socket.on('dj:add', async (url, ack) => {
+    if (!canDJ(socket)) return;
+    const vid = ytId(url); const done = typeof ack === 'function' ? ack : () => {};
+    if (!vid) return done({ error: 'Link YouTube không hợp lệ.' });
+    if (music.queue.length >= 30) return done({ error: 'Hàng chờ đã đủ 30 bài.' });
+    const t = { vid, title: (await ytTitle(vid)) || 'Bài hát trên YouTube', by: players.get(socket.id)?.n || 'DJ' };
+    if (!music.cur) startTrack(t); else { music.queue.push(t); pushMusic(); }
+    done({ ok: true, title: t.title });
+  });
+  socket.on('dj:play', () => { if (!canDJ(socket) || !music.cur || !music.cur.paused) return; music.cur.start = Date.now() - music.cur.pos * 1000; music.cur.paused = false; pushMusic(); });
+  socket.on('dj:pause', () => { if (!canDJ(socket) || !music.cur || music.cur.paused) return; music.cur.pos = elapsed(); music.cur.paused = true; pushMusic(); });
+  socket.on('dj:next', () => { if (canDJ(socket)) nextTrack(); });
+  socket.on('dj:stop', () => { if (canDJ(socket)) { music.queue = []; startTrack(null); } });
+  socket.on('dj:remove', i => { if (canDJ(socket) && Number.isInteger(i) && music.queue[i]) { music.queue.splice(i, 1); pushMusic(); } });
+  socket.on('dj:vol', v => { if (canDJ(socket)) { music.vol = Math.round(clamp(v, 0, 100)); pushMusic(); } });
+  // Every listener's player reports the track length, the end and embed errors; checked against the clock so nobody can skip songs early.
+  socket.on('dj:dur', d => { if (music.cur && d?.vid === music.cur.vid && !music.cur.dur) music.cur.dur = clamp(d.dur, 0, 36000); });
+  socket.on('dj:ended', d => { if (music.cur && d?.vid === music.cur.vid && !music.cur.paused && music.cur.dur && elapsed() >= music.cur.dur - 4) nextTrack(); });
+  socket.on('dj:error', d => {
+    if (!music.cur || d?.vid !== music.cur.vid || elapsed() > 20) return;
+    sys(`Bài "${music.cur.title}" không cho phát trong game, chuyển bài tiếp theo.`); nextTrack();
+  });
+
   socket.on('disconnect', () => {
     muted.delete(socket.id); dirty.delete(socket.id);
     if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); }
   });
 });
+
+// Lưới an toàn: bài đã hết giờ mà không ai báo thì tự chuyển bài.
+setInterval(() => { if (music.cur && !music.cur.paused && music.cur.dur && elapsed() > music.cur.dur + 5) nextTrack(); }, 2000);
 
 // Gom vị trí của mọi người thành một gói, 10 lần mỗi giây.
 setInterval(() => {

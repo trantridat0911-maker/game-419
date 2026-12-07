@@ -65,6 +65,12 @@ button,input{font:inherit;color:inherit}
 .hud[hidden]{display:none}
 #ann{left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);max-width:min(560px,90vw);padding:12px 18px;border-radius:14px;background:rgba(20,13,9,.9);border:1px solid #d9b25a;font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:7}
 #ann.on{opacity:1;transform:translate(-50%,0)}
+#np{right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);width:224px;padding:12px;border-radius:14px;background:rgba(14,10,8,.88);border:1px solid rgba(255,90,160,.35);display:flex;flex-direction:column;gap:8px}
+#np #ytBox,#np iframe{width:200px;height:113px;border-radius:8px;display:block}
+.npText b{display:block;font-size:13px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.npText small{font-size:12px;opacity:.65}
+.npBtns{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){#np{width:auto;max-width:224px}}
 #hint{left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));font-size:13px;opacity:.7;pointer-events:none;text-align:center;width:60%}
 @media(max-width:600px){#hint{display:none}}
 </style>
@@ -74,6 +80,11 @@ button,input{font:inherit;color:inherit}
 <div id="knob"><span></span></div>
 <div class="hud" id="hint">Kéo bên trái để đi · kéo bên phải để xoay · máy tính: WASD, giữ Shift để đi nhanh, Enter để chat</div>
 <div class="hud" id="ann" role="status"></div>
+<div class="hud" id="np" hidden>
+  <div id="ytBox"></div>
+  <div class="npText"><b id="npTitle"></b><small id="npSub"></small></div>
+  <div class="npBtns"><button class="mini" id="npTap" hidden>Chạm để nghe nhạc</button><button class="mini" id="npMute">Tắt nhạc</button></div>
+</div>
 <div class="hud" id="chatbar">
   <div id="quick">
     <button class="btn q">Cheers!</button>
@@ -82,12 +93,20 @@ button,input{font:inherit;color:inherit}
     <button class="btn q">Bài này hay quá</button>
     <form id="say"><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" id="paBtn" hidden>Nói cả quán</button><button class="btn" id="micBtn" aria-pressed="false">Bật micro</button><button class="btn" id="ownBtn" hidden>Quản lý quán</button><button class="btn" id="chatBtn">Trò chuyện</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" id="djBtn" hidden>Mở bàn DJ</button><button class="btn" id="paBtn" hidden>Nói cả quán</button><button class="btn" id="micBtn" aria-pressed="false">Bật micro</button><button class="btn" id="ownBtn" hidden>Quản lý quán</button><button class="btn" id="chatBtn">Trò chuyện</button></div>
 </div>
 
 <style>
-#own{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);z-index:9;background:rgba(14,10,8,.96);border-left:1px solid rgba(217,178,90,.35);padding:max(16px,env(safe-area-inset-top)) 16px 24px;overflow-y:auto;transform:translateX(105%);transition:transform .3s;touch-action:pan-y;user-select:text;-webkit-user-select:text}
-#own.open{transform:none}
+#own,#djp{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);z-index:9;background:rgba(14,10,8,.96);border-left:1px solid rgba(217,178,90,.35);padding:max(16px,env(safe-area-inset-top)) 16px 24px;overflow-y:auto;transform:translateX(105%);transition:transform .3s;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#own.open,#djp.open{transform:none}
+#djp{border-left-color:rgba(255,90,160,.4)}
+#djp h2{font-family:"Cormorant Garamond",serif;font-size:30px;line-height:1.05;margin:0 0 4px}
+#djp h3{font-size:13px;font-weight:600;color:#ff8ac0;margin:22px 0 8px}
+#djp .muted{font-size:13px;opacity:.65;margin:0}
+#djp .row{display:flex;gap:8px;flex-wrap:wrap}
+#djp input:not([type=range]){height:44px;border-radius:10px;border:1px solid rgba(243,230,211,.22);background:rgba(0,0,0,.4);padding:0 12px;font-size:16px;color:inherit;flex:1 1 160px}
+.qrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(243,230,211,.08);font-size:14px}
+.qrow span{overflow-wrap:anywhere}
 #own h2{font-family:"Cormorant Garamond",serif;font-size:30px;line-height:1.05;margin:0 0 4px}
 #own h3{font-size:13px;font-weight:600;color:#d9b25a;margin:22px 0 8px;letter-spacing:.02em}
 #own .muted,#pStatus{font-size:13px;opacity:.65;margin:0}
@@ -106,6 +125,20 @@ button,input{font:inherit;color:inherit}
 #pMsg{min-height:20px;font-size:13px;color:#d9b25a;margin-top:12px}
 #pClose{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px}
 </style>
+<aside id="djp" class="sheet" aria-label="Bàn DJ">
+  <button class="btn" id="djClose" style="position:absolute;top:max(12px,env(safe-area-inset-top));right:12px">Đóng</button>
+  <h2>Bàn DJ</h2>
+  <p class="muted" id="djNow">Chưa phát bài nào</p>
+  <div class="row" style="margin-top:10px"><button class="btn" id="djPlay">Tạm dừng</button><button class="btn" id="djNext">Bài tiếp</button><button class="btn" id="djStop">Dừng hết</button></div>
+  <h3>Âm lượng cả quán</h3>
+  <input id="djVol" type="range" min="0" max="100" value="70" aria-label="Âm lượng cả quán" style="width:100%;accent-color:#ff5aa0">
+  <h3>Thêm bài từ YouTube</h3>
+  <form id="djAdd" class="row"><input id="djUrl" placeholder="Dán link YouTube" autocomplete="off" inputmode="url"><button class="btn">Thêm</button></form>
+  <div id="djMsg" role="status" style="min-height:20px;font-size:13px;color:#ff8ac0;margin-top:8px"></div>
+  <h3>Hàng chờ</h3>
+  <div id="djQueue"></div>
+  <p class="muted" style="margin-top:18px">Cả quán nghe cùng một bài, cùng một đoạn. Đứng gần bàn DJ nghe to hơn.</p>
+</aside>
 <aside id="own" aria-label="Quản lý quán">
   <button class="btn" id="pClose">Đóng</button>
   <h2>Quản lý quán</h2>
@@ -117,7 +150,7 @@ button,input{font:inherit;color:inherit}
   <div id="pPeople"></div>
   <h3>Tạo mã cho nhân viên</h3>
   <p class="muted">Nhân viên dán mã vào ô "Mã nhân viên" lúc vào quán. Thiết bị của họ sẽ nhớ vai trò cho các lần sau.</p>
-  <form id="pGen" class="row" style="margin-top:8px"><input id="pGenName" maxlength="18" placeholder="Tên nhân viên" autocomplete="off"><select id="pGenRole"><option value="bartender">Bartender</option><option value="server">Phục vụ</option><option value="barback">Bar back</option></select><button class="btn">Tạo mã</button></form>
+  <form id="pGen" class="row" style="margin-top:8px"><input id="pGenName" maxlength="18" placeholder="Tên nhân viên" autocomplete="off"><select id="pGenRole"><option value="bartender">Bartender</option><option value="server">Phục vụ</option><option value="barback">Bar back</option><option value="dj">DJ</option></select><button class="btn">Tạo mã</button></form>
   <div id="pCode" hidden><small id="pCodeWho"></small><code id="pCodeText"></code><button class="btn" id="pCopy" type="button">Chép mã</button></div>
   <h3>Thu hồi mã</h3>
   <form id="pRev" class="row"><input id="pRevIn" placeholder="Dán mã cần thu hồi" autocomplete="off"><button class="btn">Thu hồi</button></form>
@@ -373,7 +406,7 @@ function drawScreen(t){drawProj(t)}
 const D=Math.max(-ZB,VF);
 
 // ---- roles
-const ROLE={owner:{t:'Chủ quán',c:'#d9b25a'},bartender:{t:'Bartender',c:'#e9a54a'},server:{t:'Phục vụ',c:'#4fb3a9'},barback:{t:'Bar back',c:'#b49cff'},guest:{t:'Khách',c:'#e8e0d0'}};
+const ROLE={owner:{t:'Chủ quán',c:'#d9b25a'},bartender:{t:'Bartender',c:'#e9a54a'},server:{t:'Phục vụ',c:'#4fb3a9'},barback:{t:'Bar back',c:'#b49cff'},dj:{t:'DJ',c:'#ff5aa0'},guest:{t:'Khách',c:'#e8e0d0'}};
 const isStaffRole=r=>r&&r!=='guest';
 
 // ---- avatars
@@ -405,7 +438,7 @@ function collide(a,staff){a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.m
  for(const c of colliders){if(c.staff&&staff)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
-if(location.search.includes('dbg'))window.__dbg={voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false}};
+if(location.search.includes('dbg'))window.__dbg={music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // joystick (left) + look (anywhere else)
@@ -445,9 +478,10 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('connect',()=>{setNet('Đã kết nối',1);if(started)join()});
  sock.on('disconnect',()=>{setNet('Đang kết nối lại…',0);for(const id of [...vpeers.keys()])closePeer(id,false)});
  sock.on('rtc',m=>onRtc(m));
+ sock.on('music',m=>setMusic(m));
  sock.on('vmuted',on=>{vmuted=!!on;if(on){setMic(false);logLine('','','Chủ quán đã tắt micro của bạn.',1)}else logLine('','','Chủ quán đã mở lại micro cho bạn.',1);renderMic()});
- sock.on('init',d=>{if(Array.isArray(d.ice))ICE=d.ice;for(const id of [...others.keys()])drop(id);(d.players||[]).forEach(upsert);$('#log').textContent='';(d.history||[]).forEach(m=>logLine(m.n,m.c,m.t,0,m.role));if(d.state)applyState(d.state);setNet((d.players||[]).length+' người trong quán',1)});
- sock.on('joined',d=>{if(ownerKey&&d.role!=='owner'){ownerKey=null;store.set('419owner',null);logLine('','','Khóa chủ quán không đúng. Bạn vào quán với tư cách khách.',1)}myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}$('#ownBtn').hidden=d.role!=='owner';renderPeople();renderMic()});
+ sock.on('init',d=>{if(Array.isArray(d.ice))ICE=d.ice;if(d.music)setMusic(d.music);for(const id of [...others.keys()])drop(id);(d.players||[]).forEach(upsert);$('#log').textContent='';(d.history||[]).forEach(m=>logLine(m.n,m.c,m.t,0,m.role));if(d.state)applyState(d.state);setNet((d.players||[]).length+' người trong quán',1)});
+ sock.on('joined',d=>{if(ownerKey&&d.role!=='owner'){ownerKey=null;store.set('419owner',null);logLine('','','Khóa chủ quán không đúng. Bạn vào quán với tư cách khách.',1)}myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}$('#ownBtn').hidden=d.role!=='owner';renderPeople();renderMic();renderDJ()});
  sock.on('badcode',()=>{staffCode=null;store.set('419staff',null);$('#code').value='';logLine('','','Mã nhân viên không hợp lệ hoặc đã bị thu hồi. Bạn vào quán với tư cách khách.',1)});
  sock.on('staffcode',c=>{staffCode=c;store.set('419staff',c);if(c)logLine('','','Chủ quán vừa giao vai trò cho bạn. Thiết bị này sẽ nhớ vai trò cho lần sau.',1);else logLine('','','Vai trò nhân viên của bạn đã được thu lại.',1)});
  sock.on('full',()=>showGate('Quán đã đầy, bạn thử lại sau nhé.'));
@@ -486,7 +520,7 @@ function renderPeople(){const box=$('#pPeople');if(!box||!$('#own').classList.co
  if(!list.length){const e=document.createElement('p');e.className='muted';e.textContent='Chưa có ai khác trong quán.';box.append(e);return}
  for(const [id,a] of list){const row=document.createElement('div');row.className='person';const nm=document.createElement('span');nm.textContent=a.name;nm.style.color=ROLE[a.role].c;row.append(nm);
   if(a.role==='owner'){const t=document.createElement('small');t.textContent='Chủ quán';row.append(t)}else{
-   const sel=document.createElement('select');sel.setAttribute('aria-label','Vai trò của '+a.name);for(const r of['guest','bartender','server','barback']){const o=document.createElement('option');o.value=r;o.textContent=ROLE[r].t;o.selected=a.role===r;sel.append(o)}
+   const sel=document.createElement('select');sel.setAttribute('aria-label','Vai trò của '+a.name);for(const r of['guest','bartender','server','barback','dj']){const o=document.createElement('option');o.value=r;o.textContent=ROLE[r].t;o.selected=a.role===r;sel.append(o)}
    sel.onchange=()=>sock.emit('own:setRole',{id,role:sel.value});
    const mu=document.createElement('button');mu.className='mini';mu.textContent=a.muted?'Mở chat':'Tắt chat';mu.onclick=()=>{a.muted=!a.muted;sock.emit('own:mute',{id,on:a.muted});mu.textContent=a.muted?'Mở chat':'Tắt chat'};
    const k=document.createElement('button');k.className='mini warn';k.textContent='Mời ra';k.onclick=()=>{if(k.dataset.sure){sock.emit('own:kick',id)}else{k.dataset.sure=1;k.textContent='Chắc chắn?';setTimeout(()=>{delete k.dataset.sure;k.textContent='Mời ra'},3000)}};
@@ -559,8 +593,48 @@ function voiceTick(now){
   P.level=levelOf(P.an,P.buf);a.talking=vol>.02&&P.level>.02}
  me.talking=micOn&&myAn?levelOf(myAn,myAn.buf)>.02:false}
 
+// ---- DJ booth: YouTube track in sync for everyone, louder near the booth
+let music={cur:null,queue:[],vol:70},clockSkew=0,yt=null,ytReady=false,ytVid=null,durSent=null,musicOff=store.get('419musicOff')==='1',needTap=false;
+const canDJ=()=>myRole==='owner'||myRole==='dj';
+function loadYT(){if(window.YT&&window.YT.Player){initYT();return}if(loadYT.s)return;loadYT.s=1;window.onYouTubeIframeAPIReady=initYT;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{$('#npSub').textContent='Không tải được trình phát YouTube'};document.head.append(s)}
+function initYT(){if(yt)return;yt=new YT.Player('ytBox',{width:200,height:113,playerVars:{playsinline:1,controls:0,disablekb:1,modestbranding:1,rel:0,fs:0,iv_load_policy:3},
+ events:{onReady:()=>{ytReady=true;syncMusic(true)},
+  onStateChange:e=>{const vid=ytVid;if(e.data===YT.PlayerState.PLAYING){needTap=false;renderNP();if(vid&&durSent!==vid){const d=yt.getDuration();if(d>0){durSent=vid;sock.emit('dj:dur',{vid,dur:d})}}}
+   if(e.data===YT.PlayerState.ENDED&&vid)sock.emit('dj:ended',{vid})},
+  onError:()=>{if(ytVid)sock.emit('dj:error',{vid:ytVid})}}})}
+const serverNow=()=>Date.now()+clockSkew;
+const targetPos=()=>music.cur?(music.cur.paused?music.cur.pos:Math.max(0,(serverNow()-music.cur.start)/1000)):0;
+function syncMusic(force){renderNP();renderDJ();if(!yt||!ytReady)return;const c=music.cur;
+ if(!c||musicOff){if(ytVid&&!c){yt.stopVideo();ytVid=null}else if(musicOff)yt.pauseVideo();return}
+ if(c.vid!==ytVid){ytVid=c.vid;durSent=null;yt.loadVideoById({videoId:c.vid,startSeconds:targetPos()});if(c.paused)setTimeout(()=>yt.pauseVideo(),400);return}
+ const st=yt.getPlayerState();
+ if(c.paused){if(st===YT.PlayerState.PLAYING)yt.pauseVideo();return}
+ if(st!==YT.PlayerState.PLAYING&&st!==YT.PlayerState.BUFFERING){yt.playVideo();setTimeout(()=>{if(yt.getPlayerState()!==YT.PlayerState.PLAYING&&music.cur&&!music.cur.paused&&!musicOff){needTap=true;renderNP()}},1500)}
+ const drift=Math.abs(yt.getCurrentTime()-targetPos());if(force||drift>2.5)yt.seekTo(targetPos(),true)}
+function renderNP(){const c=music.cur,np=$('#np');np.hidden=!c;if(!c)return;$('#npTitle').textContent=c.title;
+ $('#npSub').textContent=(c.paused?'Tạm dừng · ':'Đang phát · ')+'DJ '+c.by;$('#npMute').textContent=musicOff?'Bật nhạc':'Tắt nhạc';$('#npTap').hidden=!(needTap&&!musicOff)}
+$('#npMute').onclick=()=>{musicOff=!musicOff;store.set('419musicOff',musicOff?'1':null);if(!musicOff){loadYT();if(yt&&ytReady){ytVid=null;}}syncMusic(true)};
+$('#npTap').onclick=()=>{needTap=false;if(yt&&ytReady){yt.playVideo();syncMusic(true)}renderNP()};
+// the DJ panel, opened at the booth
+$('#djBtn').onclick=()=>{$('#djp').classList.toggle('open');renderDJ()};
+$('#djClose').onclick=()=>$('#djp').classList.remove('open');
+$('#djAdd').onsubmit=e=>{e.preventDefault();const u=$('#djUrl').value.trim();if(!u)return;$('#djMsg').textContent='Đang thêm…';sock.emit('dj:add',u,r=>{$('#djMsg').textContent=r&&r.error?r.error:'Đã thêm: '+(r&&r.title||'');if(r&&r.ok)$('#djUrl').value=''})};
+$('#djPlay').onclick=()=>sock.emit(music.cur&&music.cur.paused?'dj:play':'dj:pause');
+$('#djNext').onclick=()=>sock.emit('dj:next');
+$('#djStop').onclick=()=>{if($('#djStop').dataset.sure){sock.emit('dj:stop');delete $('#djStop').dataset.sure;$('#djStop').textContent='Dừng hết'}else{$('#djStop').dataset.sure=1;$('#djStop').textContent='Chắc chắn?';setTimeout(()=>{delete $('#djStop').dataset.sure;$('#djStop').textContent='Dừng hết'},3000)}};
+$('#djVol').oninput=e=>{clearTimeout(renderDJ.t);renderDJ.t=setTimeout(()=>sock.emit('dj:vol',+e.target.value),150)};
+function renderDJ(){if(!$('#djp').classList.contains('open'))return;const c=music.cur;$('#djNow').textContent=c?c.title+(c.paused?' (tạm dừng)':''):'Chưa phát bài nào';
+ $('#djPlay').textContent=c&&c.paused?'Phát tiếp':'Tạm dừng';$('#djPlay').disabled=!c;$('#djNext').disabled=!c;if(document.activeElement!==$('#djVol'))$('#djVol').value=music.vol;
+ const q=$('#djQueue');q.textContent='';if(!music.queue.length){const p=document.createElement('p');p.className='muted';p.textContent='Hàng chờ trống.';q.append(p)}
+ music.queue.forEach((t,i)=>{const r=document.createElement('div');r.className='qrow';const s=document.createElement('span');s.textContent=(i+1)+'. '+t.title;const x=document.createElement('button');x.className='mini';x.textContent='Bỏ';x.onclick=()=>sock.emit('dj:remove',i);r.append(s,x);q.append(r)})}
+let djT=0;
+function djTick(now){if(now-djT<500)return;djT=now;
+ const near=canDJ()&&Math.hypot(me.x-DJX,me.z-DJZ)<3.2;$('#djBtn').hidden=!near;if(!near&&$('#djp').classList.contains('open')&&!canDJ())$('#djp').classList.remove('open');
+ if(yt&&ytReady&&music.cur&&!musicOff){const d=Math.hypot(me.x-DJX,me.z-DJZ);const k=clamp(1-(d-3)/22,.3,1);yt.setVolume(Math.round(music.vol*k));syncMusic(false)}}
+
+function setMusic(m){if(!m)return;clockSkew=m.now-Date.now();music=m;if(m.cur&&!musicOff&&started)loadYT();syncMusic(true)}
 // ---- gate
-$('#go').onclick=()=>{ensureCtx();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
+$('#go').onclick=()=>{ensureCtx();if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
  if(sock&&sock.connected)join()};
 
@@ -580,7 +654,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));cam.lookAt(me.x,1.3,me.z);
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
- voiceTick(now);
+ voiceTick(now);djTick(now);
  renderer.render(scene,cam);
  const hw=innerWidth/2,hh=innerHeight/2;
  me.mic=micOn;for(const a of [me,...others.values()]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2;a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}

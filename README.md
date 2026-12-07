@@ -57,6 +57,14 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Một số mạng 4G không kết nối thẳng được. Khi cần, thêm máy chuyển tiếp TURN bằng biến
   `TURN_URL` (nhiều địa chỉ cách nhau dấu phẩy), `TURN_USER`, `TURN_PASS` trên Render.
 
+## Bàn DJ
+
+- Chủ quán giao vai trò **DJ** (trong Quản lý quán, hoặc tạo mã DJ). DJ và chủ quán đứng ở góc DJ sẽ thấy nút **Mở bàn DJ**.
+- Dán link YouTube để thêm bài (tối đa 30 bài chờ). Có phát/tạm dừng, bài tiếp, dừng hết, âm lượng chung.
+- Cả quán nghe cùng bài, cùng đoạn; người vào sau cũng nghe đúng đoạn đang phát. Gần bàn DJ nghe to hơn.
+- Mỗi khách có nút **Tắt nhạc** cho riêng máy mình. Trên điện thoại có thể phải chạm "Chạm để nghe nhạc" một lần.
+- Bài nào YouTube chặn phát nhúng sẽ tự được bỏ qua.
+
 ## Thông số có thể chỉnh
 
 - `MAX_PLAYERS` (biến môi trường): số người tối đa cùng lúc, mặc định 150.
