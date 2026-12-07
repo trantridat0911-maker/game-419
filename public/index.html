@@ -91,9 +91,10 @@ button,input{font:inherit;color:inherit}
     <button class="btn q">Chào mọi người</button>
     <button class="btn q">Ra quầy làm ly không?</button>
     <button class="btn q">Bài này hay quá</button>
+    <button class="btn q">Cho mình xem menu</button>
     <form id="say"><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" id="djBtn" hidden>Mở bàn DJ</button><button class="btn" id="paBtn" hidden>Nói cả quán</button><button class="btn" id="micBtn" aria-pressed="false">Bật micro</button><button class="btn" id="ownBtn" hidden>Quản lý quán</button><button class="btn" id="chatBtn">Trò chuyện</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" id="djBtn" hidden>Mở bàn DJ</button><button class="btn" id="paBtn" hidden>Nói cả quán</button><button class="btn" id="micBtn" aria-pressed="false">Bật micro</button><button class="btn" id="ownBtn" hidden>Quản lý quán</button><button class="btn" id="menuBtn">Menu</button><button class="btn" id="chatBtn">Trò chuyện</button></div>
 </div>
 
 <style>
@@ -124,6 +125,41 @@ button,input{font:inherit;color:inherit}
 #pCodeText{display:block;font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere;margin:6px 0 10px;user-select:all;-webkit-user-select:all}
 #pMsg{min-height:20px;font-size:13px;color:#d9b25a;margin-top:12px}
 #pClose{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px}
+</style>
+<div id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu 419">
+ <div class="mcard">
+  <div class="mhead"><div><h2>Menu 419</h2><p>For One Night</p></div><button class="btn" id="menuClose">Đóng</button></div>
+  <div id="menuTabs" role="tablist"><button role="tab" data-t="drinks">Đồ uống</button><button role="tab" data-t="food">Đồ ăn</button><button role="tab" data-t="orig">Menu gốc</button></div>
+  <div id="menuBody"></div>
+  <div class="mfoot">
+   <p>Giá tính bằng nghìn đồng (VND '000), chưa gồm VAT. Have fun. Drink responsibly.</p>
+   <p>Gọi món tại quán thật: <b>158/6 Nguyễn Công Trứ, phường Bến Thành, TP.HCM</b></p>
+   <a class="btn" href="https://www.google.com/maps/search/?api=1&query=158%2F6%20Nguy%E1%BB%85n%20C%C3%B4ng%20Tr%E1%BB%A9%2C%20B%E1%BA%BFn%20Th%C3%A0nh%2C%20H%E1%BB%93%20Ch%C3%AD%20Minh" target="_blank" rel="noopener">Chỉ đường tới 419</a>
+  </div>
+ </div>
+</div>
+<style>
+#menu{position:fixed;inset:0;z-index:11;background:rgba(6,4,3,.72);display:grid;place-items:center;padding:12px;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#menu[hidden]{display:none}
+.mcard{width:min(560px,100%);max-height:calc(100vh - 24px);overflow-y:auto;background:#f6ecd9;color:#3a1410;border-radius:16px;padding:20px 20px 24px;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mhead h2{font-family:"Be Vietnam Pro",sans-serif;font-weight:700;font-size:34px;line-height:1.05;margin:0;color:#8a1c1c;letter-spacing:-.01em}
+.mhead p{margin:2px 0 0;font-size:14px;color:#8a1c1c}
+.mhead .btn{color:#3a1410;background:transparent;border-color:rgba(58,20,16,.3)}
+#menuTabs{display:flex;gap:6px;margin:16px 0 6px;flex-wrap:wrap}
+#menuTabs button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(138,28,28,.35);background:transparent;color:#8a1c1c;font-weight:600;cursor:pointer}
+#menuTabs button[aria-selected=true]{background:#8a1c1c;color:#f6ecd9}
+#menuBody h3{margin:20px 0 6px;padding:5px 10px;background:#8a1c1c;color:#f6ecd9;font-size:13px;font-weight:600;letter-spacing:.02em;border-radius:4px}
+.mitem{display:flex;justify-content:space-between;gap:16px;padding:9px 2px;border-bottom:1px solid rgba(138,28,28,.14)}
+.mitem>div{flex:1}
+.mitem b{font-weight:600;font-size:16px}
+.mitem small{display:block;font-style:italic;font-size:13px;color:#6a3a30;margin-top:2px}
+.mitem span{font-weight:600;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mnote{margin:10px 0 0;font-size:13px;color:#6a3a30}
+#menuBody img{display:block;width:100%;height:auto;border-radius:8px;margin-top:12px}
+.mfoot{margin-top:18px;font-size:13px;color:#6a3a30}
+.mfoot p{margin:0 0 8px}
+.mfoot .btn{display:inline-flex;align-items:center;color:#f6ecd9;background:#8a1c1c;border-color:#8a1c1c;text-decoration:none;margin-top:4px}
 </style>
 <aside id="djp" class="sheet" aria-label="Bàn DJ">
   <button class="btn" id="djClose" style="position:absolute;top:max(12px,env(safe-area-inset-top));right:12px">Đóng</button>
@@ -491,7 +527,7 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('pos',b=>{for(const [id,x,z,r] of b){const a=others.get(id);if(a){a.tx=x;a.tz=z;a.tr=r}}});
  sock.on('left',id=>{closePeer(id,false);const a=others.get(id);if(a&&started)logLine('','',a.name+' đã rời quán',1);drop(id)});
  sock.on('count',n=>setNet(n+' người trong quán',1));
- sock.on('chat',m=>{logLine(m.n,m.c,m.t,0,m.role);if(m.id===myId)me.speak(m.t);else{const a=others.get(m.id);if(a)a.speak(m.t)}});
+ sock.on('chat',m=>{logLine(m.n,m.c,m.t,0,m.role);if(m.id===myId&&asksMenu(m.t)){logLine('','','Thực đơn hiện tại của 419 đây. Giá tính bằng nghìn đồng, chưa gồm VAT.',1);openMenu('drinks')}if(m.id===myId)me.speak(m.t);else{const a=others.get(m.id);if(a)a.speak(m.t)}});
  sock.on('sys',t=>logLine('','',t,1));
  sock.on('state',applyState);
  sock.on('announce',t=>{announce(t);logLine('','','Chủ quán: '+t,1)});
@@ -633,6 +669,40 @@ function djTick(now){if(now-djT<500)return;djT=now;
  if(yt&&ytReady&&music.cur&&!musicOff){const d=Math.hypot(me.x-DJX,me.z-DJZ);const k=clamp(1-(d-3)/22,.3,1);yt.setVolume(Math.round(music.vol*k));syncMusic(false)}}
 
 function setMusic(m){if(!m)return;clockSkew=m.now-Date.now();music=m;if(m.cur&&!musicOff&&started)loadYT();syncMusic(true)}
+// ---- 419's real menu (MENU_419_a5.pdf), copied as printed. Prices in VND '000, VAT not included.
+const MENU={
+ drinks:[
+  {sec:'Signature',items:[
+   ['Xôi Xoài','250','Vietnam Sticky Rice Wine, Mango, Pandan, Coconut, Lime'],
+   ['Sweet Revenge','250','Tequila, Tamarind, Pineapple Syrup, Lime, Kaffir Lime, Shrimp Salt Rim'],
+   ['Soft Spot','250','Tequila, Soursop, Coconut, Top With Shisho Bianco'],
+   ['Pink Promise','250','Vodka, Geimaicha, Sakura, Soda'],
+   ['Rooting For You','250','Tequila, Mezcal, Sweet Potato, Beetroot, Cinnamon, Soda'],
+   ['Midnight Crush','250','Rum, Blacktea, Grape, Yuzu, Cacao']]},
+  {sec:'Beer',items:[['East West Summer','119'],['East West Good Times','119'],['Asahi','119']]},
+  {sec:'Bottle',items:[['1800 Blanco','1900'],['Sunstory Kakubin','2250'],['Johnnie Walker Black Label','2300'],['Hendrick’s Gin','2500']]},
+  {sec:'Special Drink',items:[['Ginseng Tonic','149']]}],
+ food:[
+  {sec:'SC. 01 - The House Slice',items:[['Detroit Pizza Slice','90','Pizza Detroit / Theo Lát · Pepperoni · Four Cheese · BBQ Chicken']]},
+  {sec:'SC. 02 - Fries',items:[['Regular Fries','90','Khoai Tây Chiên'],['BBQ Chicken','110','Khoai Tây Gà BBQ'],['Cheese Pepperoni','110','Khoai Tây Phô Mai Pepperoni']]},
+  {sec:'SC. 03 - After Hours',items:[['Chicken Popcorn','120','Gà Viên Giòn'],['Fries Rolls','120','Cuốn Chiên Giòn'],['Chicken Pesto','130','Mì Ý Gà Sốt Pesto']]},
+  {sec:'Dip Sauce',items:[['Cheezy · Aioli · Ranch','29']]}]};
+function renderMenu(tab){
+ for(const b of document.querySelectorAll('#menuTabs button'))b.setAttribute('aria-selected',b.dataset.t===tab);
+ const body=$('#menuBody');body.textContent='';
+ if(tab==='orig'){for(const [src,alt] of[['/menu/419-menu-drinks.jpg','Menu đồ uống 419'],['/menu/419-menu-food.jpg','Menu đồ ăn 419 x Lamie Saigon']]){const im=document.createElement('img');im.src=src;im.alt=alt;im.loading='lazy';body.append(im)}return}
+ if(tab==='food'){const p=document.createElement('p');p.className='mnote';p.textContent='419.saigon x Lamie Saigon';body.append(p)}
+ for(const s of MENU[tab]){const h=document.createElement('h3');h.textContent=s.sec;body.append(h);
+  for(const [n,price,desc] of s.items){const r=document.createElement('div');r.className='mitem';const t=document.createElement('div');const b=document.createElement('b');b.textContent=n;t.append(b);
+   if(desc){const d=document.createElement('small');d.textContent=desc;t.append(d)}const pr=document.createElement('span');pr.textContent=price;r.append(t,pr);body.append(r)}}}
+function openMenu(tab){$('#menu').hidden=false;renderMenu(tab||'drinks');$('#menuClose').focus()}
+$('#menuBtn').onclick=()=>openMenu('drinks');
+$('#menuClose').onclick=()=>{$('#menu').hidden=true};
+$('#menu').onclick=e=>{if(e.target.id==='menu')$('#menu').hidden=true};
+for(const b of document.querySelectorAll('#menuTabs button'))b.onclick=()=>renderMenu(b.dataset.t);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#menu').hidden)$('#menu').hidden=true});
+const asksMenu=t=>{t=String(t).toLowerCase();return['menu','thực đơn','thuc don','bao nhiêu tiền','uống gì','đồ uống','đồ ăn','có món gì'].some(k=>t.includes(k))};
+
 // ---- gate
 $('#go').onclick=()=>{ensureCtx();if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
