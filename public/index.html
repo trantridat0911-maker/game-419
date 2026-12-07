@@ -581,10 +581,7 @@ box(BW+.25,.07,ZF-BZ0+.1,mHoney,BX-.05,1.07,(BZ0+ZF)/2);
 box(GATE0-(BX-BW/2),1.05,BW,mHoneyDark,(BX-BW/2+GATE0)/2,.525,ARMZ,true);
 box(GATE0-(BX-BW/2)+.1,.07,BW+.25,mHoney,(BX-BW/2+GATE0)/2,1.07,ARMZ-.05);
 box(.06,.06,ZF-BZ0,mBrass,BX-BW/2-.08,.2,(BZ0+ZF)/2);box(GATE0-(BX-BW/2),.06,.06,mBrass,(BX-BW/2+GATE0)/2,.2,ARMZ-BW/2-.08);
-// staff flap between the arm and the wall
-box(XR-GATE0,.95,.08,mHoneyDark,(GATE0+XR)/2,.6,ARMZ);colliders.push({x0:GATE0,x1:XR,z0:ARMZ-.5,z1:ARMZ+.5,staff:true});
-const staffSign=canvasTex(256,64,(g,w,h)=>{g.fillStyle='#120c08';g.fillRect(0,0,w,h);g.fillStyle='#e9a54a';g.font='600 26px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillText('STAFF ONLY',w/2,42)});
-{const m=new T.Mesh(new T.PlaneGeometry(.8,.2),std({map:staffSign,emissive:new T.Color('#e9a54a'),emissiveMap:staffSign,emissiveIntensity:.5}));m.position.set((GATE0+XR)/2,1.15,ARMZ-.06);m.rotation.y=Math.PI;scene.add(m)}
+// the way in behind the bar, beside the DJ corner, is open to everyone
 // lit cubby shelving along the right wall behind the bar, plus a bartender work counter
 const CUB=[1.0,1.5,2.0,2.5,3.0],CZ0=ARMZ+.8,CZ1=ZF-.4,CL=CZ1-CZ0,CM=(CZ0+CZ1)/2;
 box(.7,.92,CL,mDark,XR-.45,.46,CM,true);box(.78,.05,CL,mHoney,XR-.45,.94,CM);
