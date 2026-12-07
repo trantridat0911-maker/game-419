@@ -575,7 +575,7 @@ const SEATS=[];   // {id,x,z,kind}
 const SPOTS=[];   // chairs you can sit on: {id,x,z,ry,y,place}
 
 // ---- the L-shaped bar: long leg toward the entrance, short arm toward the DJ
-const BX=P(742),BW=1.0,BZ0=Q(605),ARMZ=Q(647),GATE0=XR-.95;
+const BX=P(742),BW=1.0,BZ0=Q(605),ARMZ=Q(647),GATE0=XR-1.3;   // the opening between the short arm and the wall is the way in behind the bar
 box(BW,1.05,ZF-BZ0,mHoneyDark,BX,.525,(BZ0+ZF)/2,true);
 box(BW+.25,.07,ZF-BZ0+.1,mHoney,BX-.05,1.07,(BZ0+ZF)/2);
 box(GATE0-(BX-BW/2),1.05,BW,mHoneyDark,(BX-BW/2+GATE0)/2,.525,ARMZ,true);
@@ -583,7 +583,7 @@ box(GATE0-(BX-BW/2)+.1,.07,BW+.25,mHoney,(BX-BW/2+GATE0)/2,1.07,ARMZ-.05);
 box(.06,.06,ZF-BZ0,mBrass,BX-BW/2-.08,.2,(BZ0+ZF)/2);box(GATE0-(BX-BW/2),.06,.06,mBrass,(BX-BW/2+GATE0)/2,.2,ARMZ-BW/2-.08);
 // the way in behind the bar, beside the DJ corner, is open to everyone
 // lit cubby shelving along the right wall behind the bar, plus a bartender work counter
-const CUB=[1.0,1.5,2.0,2.5,3.0],CZ0=ARMZ+.8,CZ1=ZF-.4,CL=CZ1-CZ0,CM=(CZ0+CZ1)/2;
+const CUB=[1.0,1.5,2.0,2.5,3.0],CZ0=ARMZ+1.7,CZ1=ZF-.4,CL=CZ1-CZ0,CM=(CZ0+CZ1)/2;
 box(.7,.92,CL,mDark,XR-.45,.46,CM,true);box(.78,.05,CL,mHoney,XR-.45,.94,CM);
 {const zs=[];for(let z=CZ0;z<CZ1-.3;z+=.56)zs.push(z+.28);const im=new T.InstancedMesh(new T.PlaneGeometry(.5,.42),std({color:'#000',emissive:new T.Color('#f2c45a'),emissiveIntensity:1.1}),zs.length*CUB.length);const o=new T.Object3D();let i=0;for(const y of CUB)for(const z of zs){o.position.set(XR-.03,y+.22,z);o.rotation.set(0,-Math.PI/2,0);o.updateMatrix();im.setMatrixAt(i++,o.matrix)}scene.add(im);
  for(const y of[...CUB,3.45])box(.38,.05,CL,mHoneyDark,XR-.19,y,CM);for(const z of zs)box(.38,2.45,.05,mHoneyDark,XR-.19,2.22,z-.28);
@@ -611,7 +611,7 @@ function barChair(id,x,z,ry){SPOTS.push({id,x,z,ry,y:.78,place:'Ghế '+id});con
  for(const [dx,dz] of[[-.2,-.18],[.2,-.18],[-.2,.18],[.2,.18]])add(new T.BoxGeometry(.035,.74,.035),mBlack,dx,.37,dz);
  add(new T.BoxGeometry(.44,.03,.03),mBrass,0,.28,.18);
  const tag=numTag(id,0,0,0);g.add(tag);tag.position.set(0,1.42,-.22);SEATS.push({id,x,z,kind:'bar'})}
-[[1,932],[2,843],[3,751]].forEach(([n,px])=>barChair(String(n).padStart(2,'0'),P(px),Q(579),0));
+[[1,900],[2,825],[3,751]].forEach(([n,px])=>barChair(String(n).padStart(2,'0'),P(px),Q(579),0));
 [648,742,829,918,1013,1101,1192,1284,1376,1473].forEach((py,i)=>barChair(String(i+4).padStart(2,'0'),P(661),Q(py),Math.PI/2));
 
 // ---- tables 14–18 along the left wall
@@ -652,7 +652,7 @@ const DJX=P(912),DJZ=Q(450);
 box(P(940)-P(885),1.05,Q(520)-Q(380),mDark,DJX,.525,DJZ,true);box(P(940)-P(885)+.1,.05,Q(520)-Q(380)+.1,mHoney,DJX,1.07,DJZ);
 for(const dz of[-.5,.5])cyl(.2,.2,.03,mBlack,DJX,1.11,DJZ+dz,24);
 box(.25,.05,.4,std({color:'#222',emissive:new T.Color('#2a8cff'),emissiveIntensity:.6}),DJX,1.11,DJZ);
-for(const z of[NZ2+.4,DJZ+1.6])box(.5,1.5,.5,mBlack,XR-.3,.75,z,true);
+for(const z of[NZ2+.4,DJZ+1.12])box(.5,1.5,.5,mBlack,XR-.3,.75,z,true);
 {const n=70,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=XR-.08;pos[i*3+1]=3.2+Math.sin(i*.5)*.12;pos[i*3+2]=NZ2+.2+i*((ARMZ-NZ2-.6)/n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));scene.add(new T.Points(g,new T.PointsMaterial({color:'#ffd98a',size:.07})))}
 numTag('DJ',DJX-.05,1.35,DJZ).rotation.y=-Math.PI/2;
 // plants
