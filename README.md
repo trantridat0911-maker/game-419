@@ -49,6 +49,14 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
   (nhiều mã cách nhau dấu phẩy). Thu hồi trong game có hiệu lực tới khi server khởi động lại.
 - Chỉ nhân viên đi được vào lối sau quầy bar.
 
+## Voice chat
+
+- Bấm **Bật micro** để nói. Người đứng trong khoảng 5–6 m nghe được, xa thì nhỏ dần. Âm thanh có hướng trái/phải.
+- Giọng nói đi thẳng giữa các máy (WebRTC), không qua server, không ghi âm.
+- Chủ quán: nút **Nói cả quán** để cả quán cùng nghe; nút **Tắt mic** cạnh từng người trong bảng Quản lý quán.
+- Một số mạng 4G không kết nối thẳng được. Khi cần, thêm máy chuyển tiếp TURN bằng biến
+  `TURN_URL` (nhiều địa chỉ cách nhau dấu phẩy), `TURN_USER`, `TURN_PASS` trên Render.
+
 ## Thông số có thể chỉnh
 
 - `MAX_PLAYERS` (biến môi trường): số người tối đa cùng lúc, mặc định 150.

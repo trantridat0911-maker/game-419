@@ -25,7 +25,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (_, res) => res.json({ ok: true, players: players.size }));
 
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 8192, pingInterval: 20000 });
+const io = new Server(server, { maxHttpBufferSize: 20000, pingInterval: 20000 });
 
 const players = new Map();   // socket.id -> {id,n,c,x,z,r,role}
 const history = [];
@@ -50,13 +50,16 @@ function readCode(code) {
   try { const d = JSON.parse(Buffer.from(body, 'base64url').toString()); return ROLES.includes(d.r) && d.r !== 'guest' ? { n: clean(d.n, 18), role: d.r, sig } : null; }
   catch { return null; }
 }
-const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role });
+const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa });
 const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
+// ICE servers for voice. Add a TURN relay later with TURN_URL / TURN_USER / TURN_PASS.
+const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL.split(','), username: process.env.TURN_USER, credential: process.env.TURN_PASS });
 
 io.on('connection', socket => {
   let lastChat = 0;
-  socket.emit('init', { players: [...players.values()].map(pub), history, state });
+  socket.emit('init', { players: [...players.values()].map(pub), history, state, ice: ICE });
 
   socket.on('join', d => {
     if (players.has(socket.id)) return;
@@ -137,6 +140,33 @@ io.on('connection', socket => {
     if (!isOwner(socket)) return;
     const p = players.get(id); if (!p || p.role === 'owner') return;
     const s = io.sockets.sockets.get(id); s?.emit('kicked'); s?.disconnect(true);
+  });
+
+  // ---------- voice: relay WebRTC signals between two people who are both in the bar ----------
+  let rtcBudget = 60, rtcT = Date.now();
+  socket.on('rtc', m => {
+    const now = Date.now(); rtcBudget = Math.min(60, rtcBudget + (now - rtcT) / 25); rtcT = now;
+    if (rtcBudget < 1) return; rtcBudget--;
+    if (!m || !players.has(socket.id) || !players.has(m.to) || m.to === socket.id) return;
+    if (JSON.stringify(m.data || {}).length > 16000) return;
+    io.to(m.to).emit('rtc', { from: socket.id, data: m.data });
+  });
+  socket.on('voice', d => {
+    const p = players.get(socket.id); if (!p) return;
+    const mic = !!d?.mic && !p.vm;
+    if (p.mic !== mic) { p.mic = mic; io.emit('player', pub(p)); }
+  });
+  socket.on('own:vmute', ({ id, on } = {}) => {
+    if (!isOwner(socket)) return;
+    const p = players.get(id); if (!p || p.role === 'owner') return;
+    p.vm = !!on; if (on) p.mic = false;
+    io.sockets.sockets.get(id)?.emit('vmuted', p.vm);
+    io.emit('player', pub(p));
+    socket.emit('own:ok', (on ? 'Đã tắt micro của ' : 'Đã mở micro cho ') + p.n);
+  });
+  socket.on('own:pa', on => {
+    const p = players.get(socket.id); if (!p || p.role !== 'owner') return;
+    p.pa = !!on; io.emit('player', pub(p));
   });
 
   socket.on('disconnect', () => {

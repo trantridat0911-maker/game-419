@@ -27,6 +27,8 @@ button,input{font:inherit;color:inherit}
 .tag .say:empty{display:none}
 .tag i{display:block;width:fit-content;margin:3px auto 0;font-style:normal;font-size:11px;font-weight:600;color:#140d09;padding:1px 8px;border-radius:99px}
 .tag i:empty{display:none}
+.tag.mic b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff6a5a;margin-left:6px;vertical-align:1px}
+.tag.talk b{box-shadow:0 0 0 3px #5fd07a;border-color:#5fd07a}
 </style>
 <canvas id="c"></canvas>
 <div id="labels"></div>
@@ -45,6 +47,9 @@ button,input{font:inherit;color:inherit}
 #chatbar{right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .btn{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(243,230,211,.22);background:var(--glass);cursor:pointer}
 .btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.btn.live{background:#5c1612;border-color:#ff6a5a}
+.btn.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6a5a;margin-right:8px;vertical-align:1px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
 #quick{display:none;flex-direction:column;align-items:flex-end;gap:6px}
 #quick.open{display:flex}
 #quick form{display:flex;gap:6px}
@@ -77,7 +82,7 @@ button,input{font:inherit;color:inherit}
     <button class="btn q">Bài này hay quá</button>
     <form id="say"><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
   </div>
-  <div style="display:flex;gap:8px"><button class="btn" id="ownBtn" hidden>Quản lý quán</button><button class="btn" id="chatBtn">Trò chuyện</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" id="paBtn" hidden>Nói cả quán</button><button class="btn" id="micBtn" aria-pressed="false">Bật micro</button><button class="btn" id="ownBtn" hidden>Quản lý quán</button><button class="btn" id="chatBtn">Trò chuyện</button></div>
 </div>
 
 <style>
@@ -90,7 +95,7 @@ button,input{font:inherit;color:inherit}
 #own input,#own select{height:44px;border-radius:10px;border:1px solid rgba(243,230,211,.22);background:rgba(0,0,0,.4);padding:0 12px;font-size:16px;color:inherit;flex:1 1 140px}
 #own select option{background:#1a120e}
 #own .btn{flex:0 0 auto}
-.person{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(243,230,211,.08)}
+.person{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(243,230,211,.08)}
 .person span{grid-column:1/-1;font-weight:600}
 .person select{grid-column:1/2;height:40px!important}
 .person small{opacity:.6}
@@ -400,7 +405,7 @@ function collide(a,staff){a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.m
  for(const c of colliders){if(c.staff&&staff)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
-if(location.search.includes('dbg'))window.__dbg={set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false}};
+if(location.search.includes('dbg'))window.__dbg={voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // joystick (left) + look (anywhere else)
@@ -430,7 +435,7 @@ const others=new Map();let myId=null,started=false,lastSent=0,sentKey='';
 const okColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#e8e0d0';
 const sock=window.io?io({transports:['websocket','polling']}):null;
 function logLine(n,c,text,sys,role){const d=document.createElement('div');if(sys){d.className='sys';d.textContent=text}else{const b=document.createElement('b');b.textContent=n;b.style.color=isStaffRole(role)?ROLE[role].c:okColor(c);d.append(b);if(isStaffRole(role)){const t=document.createElement('small');t.textContent=ROLE[role].t;d.append(t)}d.append(document.createTextNode(text))}const L=$('#log');L.append(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight}
-function upsert(p){if(!p)return;if(p.id===myId){me.setRole(p.role);return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setColor(okColor(p.c));a.setRole(p.role);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
+function upsert(p){if(!p)return;if(p.id===myId){me.setRole(p.role);return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
 function drop(id){const a=others.get(id);if(a){a.remove();others.delete(id);renderPeople()}}
 const setNet=(txt,on)=>{$('#net').textContent=txt;$('#net').classList.toggle('on',!!on)};
 function join(){sock.emit('join',{n:myName,c:myColor,x:me.x,z:me.z,r:me.r,ownerKey:ownerKey||undefined,staffCode:staffCode||undefined})}
@@ -438,9 +443,11 @@ function showGate(msg){started=false;$('#gate').classList.remove('hide');$('#gat
 function announce(t){const a=$('#ann');a.textContent=t;a.classList.add('on');clearTimeout(announce.t);announce.t=setTimeout(()=>a.classList.remove('on'),9000)}
 if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('connect',()=>{setNet('Đã kết nối',1);if(started)join()});
- sock.on('disconnect',()=>setNet('Đang kết nối lại…',0));
- sock.on('init',d=>{for(const id of [...others.keys()])drop(id);(d.players||[]).forEach(upsert);$('#log').textContent='';(d.history||[]).forEach(m=>logLine(m.n,m.c,m.t,0,m.role));if(d.state)applyState(d.state);setNet((d.players||[]).length+' người trong quán',1)});
- sock.on('joined',d=>{if(ownerKey&&d.role!=='owner'){ownerKey=null;store.set('419owner',null);logLine('','','Khóa chủ quán không đúng. Bạn vào quán với tư cách khách.',1)}myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}$('#ownBtn').hidden=d.role!=='owner';renderPeople()});
+ sock.on('disconnect',()=>{setNet('Đang kết nối lại…',0);for(const id of [...vpeers.keys()])closePeer(id,false)});
+ sock.on('rtc',m=>onRtc(m));
+ sock.on('vmuted',on=>{vmuted=!!on;if(on){setMic(false);logLine('','','Chủ quán đã tắt micro của bạn.',1)}else logLine('','','Chủ quán đã mở lại micro cho bạn.',1);renderMic()});
+ sock.on('init',d=>{if(Array.isArray(d.ice))ICE=d.ice;for(const id of [...others.keys()])drop(id);(d.players||[]).forEach(upsert);$('#log').textContent='';(d.history||[]).forEach(m=>logLine(m.n,m.c,m.t,0,m.role));if(d.state)applyState(d.state);setNet((d.players||[]).length+' người trong quán',1)});
+ sock.on('joined',d=>{if(ownerKey&&d.role!=='owner'){ownerKey=null;store.set('419owner',null);logLine('','','Khóa chủ quán không đúng. Bạn vào quán với tư cách khách.',1)}myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}$('#ownBtn').hidden=d.role!=='owner';renderPeople();renderMic()});
  sock.on('badcode',()=>{staffCode=null;store.set('419staff',null);$('#code').value='';logLine('','','Mã nhân viên không hợp lệ hoặc đã bị thu hồi. Bạn vào quán với tư cách khách.',1)});
  sock.on('staffcode',c=>{staffCode=c;store.set('419staff',c);if(c)logLine('','','Chủ quán vừa giao vai trò cho bạn. Thiết bị này sẽ nhớ vai trò cho lần sau.',1);else logLine('','','Vai trò nhân viên của bạn đã được thu lại.',1)});
  sock.on('full',()=>showGate('Quán đã đầy, bạn thử lại sau nhé.'));
@@ -448,7 +455,7 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('kicked',()=>showGate('Bạn đã được mời ra khỏi quán.'));
  sock.on('player',p=>{const isNew=!others.has(p.id)&&p.id!==myId;upsert(p);if(isNew&&started)logLine('','',p.n+' vừa bước vào quán',1)});
  sock.on('pos',b=>{for(const [id,x,z,r] of b){const a=others.get(id);if(a){a.tx=x;a.tz=z;a.tr=r}}});
- sock.on('left',id=>{const a=others.get(id);if(a&&started)logLine('','',a.name+' đã rời quán',1);drop(id)});
+ sock.on('left',id=>{closePeer(id,false);const a=others.get(id);if(a&&started)logLine('','',a.name+' đã rời quán',1);drop(id)});
  sock.on('count',n=>setNet(n+' người trong quán',1));
  sock.on('chat',m=>{logLine(m.n,m.c,m.t,0,m.role);if(m.id===myId)me.speak(m.t);else{const a=others.get(m.id);if(a)a.speak(m.t)}});
  sock.on('sys',t=>logLine('','',t,1));
@@ -483,11 +490,77 @@ function renderPeople(){const box=$('#pPeople');if(!box||!$('#own').classList.co
    sel.onchange=()=>sock.emit('own:setRole',{id,role:sel.value});
    const mu=document.createElement('button');mu.className='mini';mu.textContent=a.muted?'Mở chat':'Tắt chat';mu.onclick=()=>{a.muted=!a.muted;sock.emit('own:mute',{id,on:a.muted});mu.textContent=a.muted?'Mở chat':'Tắt chat'};
    const k=document.createElement('button');k.className='mini warn';k.textContent='Mời ra';k.onclick=()=>{if(k.dataset.sure){sock.emit('own:kick',id)}else{k.dataset.sure=1;k.textContent='Chắc chắn?';setTimeout(()=>{delete k.dataset.sure;k.textContent='Mời ra'},3000)}};
-   row.append(sel,mu,k)}
+   const vm=document.createElement('button');vm.className='mini';vm.textContent=a.vm?'Mở mic':'Tắt mic';vm.onclick=()=>{sock.emit('own:vmute',{id,on:!a.vm});a.vm=!a.vm;vm.textContent=a.vm?'Mở mic':'Tắt mic'};
+   row.append(sel,mu,vm,k)}
   box.append(row)}}
 
+// ---- voice: proximity chat, peer to peer (WebRTC). Nothing is recorded or stored.
+let ICE=[{urls:['stun:stun.l.google.com:19302']}];
+let actx=null,micStream=null,micOn=false,vmuted=false,paOn=false,myLevel=0,myAn=null,voiceNoted=false;
+const vpeers=new Map();
+const V_NEAR=6,V_FAR=8,V_MAX=8;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function ensureCtx(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume().catch(()=>{})}
+const sendRtc=(to,data)=>sock&&sock.emit('rtc',{to,data});
+function makePeer(id){let P=vpeers.get(id);if(P)return P;
+ const pc=new RTCPeerConnection({iceServers:ICE});P={pc,polite:String(myId)<String(id),making:false,ignore:false,level:0};vpeers.set(id,P);
+ if(micStream)for(const t of micStream.getAudioTracks())pc.addTrack(t,micStream);
+ pc.onnegotiationneeded=async()=>{try{P.making=true;await pc.setLocalDescription();sendRtc(id,{d:pc.localDescription})}catch(e){}finally{P.making=false}};
+ pc.onicecandidate=({candidate})=>{if(candidate)sendRtc(id,{c:candidate})};
+ pc.ontrack=e=>attachAudio(P,e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]));
+ pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')closePeer(id,false)};
+ return P}
+function closePeer(id,notify){const P=vpeers.get(id);if(!P)return;vpeers.delete(id);try{P.pc.close()}catch(e){}
+ try{P.src&&P.src.disconnect();P.gain&&P.gain.disconnect()}catch(e){}if(P.audio){P.audio.srcObject=null;P.audio.remove()}if(notify)sendRtc(id,{bye:1});const a=others.get(id);if(a)a.talking=false}
+function attachAudio(P,stream){if(P.stream===stream)return;P.stream=stream;
+ const el=document.createElement('audio');el.autoplay=true;el.playsInline=true;el.srcObject=stream;document.body.append(el);P.audio=el;
+ ensureCtx();
+ if(actx&&actx.createMediaStreamSource){el.muted=true;el.play().catch(()=>{});   // Chrome needs the element playing (muted) for Web Audio to receive remote audio
+  P.src=actx.createMediaStreamSource(stream);P.gain=actx.createGain();P.gain.gain.value=0;P.an=actx.createAnalyser();P.an.fftSize=256;P.buf=new Uint8Array(P.an.fftSize);
+  P.pan=actx.createStereoPanner?actx.createStereoPanner():null;P.src.connect(P.an);P.src.connect(P.gain);if(P.pan){P.gain.connect(P.pan);P.pan.connect(actx.destination)}else P.gain.connect(actx.destination)}
+ else{el.muted=false;el.play().catch(()=>{})}}
+function levelOf(an,buf){an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}
+async function onRtc({from,data}){const a=others.get(from);if(!a||!data)return;
+ if(data.bye){closePeer(from,false);return}
+ const d=Math.hypot(a.x-me.x,a.z-me.z);if(!vpeers.has(from)&&d>V_FAR&&!a.pa&&!paOn){sendRtc(from,{bye:1});return}
+ const P=makePeer(from),pc=P.pc;
+ try{if(data.d){const collision=data.d.type==='offer'&&(P.making||pc.signalingState!=='stable');P.ignore=!P.polite&&collision;if(P.ignore)return;
+   await pc.setRemoteDescription(data.d);if(data.d.type==='offer'){await pc.setLocalDescription();sendRtc(from,{d:pc.localDescription})}}
+  else if(data.c){try{await pc.addIceCandidate(data.c)}catch(e){if(!P.ignore)throw e}}}catch(e){}}
+async function setMic(on){
+ if(on&&vmuted){logLine('','','Chủ quán đang tắt micro của bạn.',1);return}
+ if(on&&!micStream){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){logLine('','','Trình duyệt này không hỗ trợ micro.',1);return}
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){logLine('','','Chưa mở được micro. Hãy cho phép trang dùng micro trong cài đặt trình duyệt rồi thử lại.',1);return}
+  ensureCtx();if(actx){const s=actx.createMediaStreamSource(micStream);myAn=actx.createAnalyser();myAn.fftSize=256;myAn.buf=new Uint8Array(256);s.connect(myAn)}
+  for(const P of vpeers.values())for(const t of micStream.getAudioTracks())P.pc.addTrack(t,micStream)}
+ micOn=!!on&&!!micStream;if(micStream)micStream.getAudioTracks().forEach(t=>t.enabled=micOn);
+ if(micOn&&!voiceNoted){voiceNoted=true;logLine('','','Micro đã bật. Người đứng gần sẽ nghe bạn. Giọng nói đi thẳng giữa các máy, không ghi âm, không lưu lại.',1)}
+ sock&&sock.emit('voice',{mic:micOn});renderMic()}
+function renderMic(){const b=$('#micBtn');b.classList.toggle('live',micOn);b.textContent=vmuted?'Micro bị tắt':micOn?'Micro đang bật':'Bật micro';b.setAttribute('aria-pressed',micOn);
+ const p=$('#paBtn');p.hidden=myRole!=='owner';p.classList.toggle('live',paOn);p.textContent=paOn?'Đang nói cả quán':'Nói cả quán'}
+$('#micBtn').onclick=()=>{ensureCtx();setMic(!micOn)};
+$('#paBtn').onclick=async()=>{ensureCtx();paOn=!paOn;if(paOn&&!micOn)await setMic(true);sock.emit('own:pa',paOn);renderMic()};
+let vTick=0;
+function voiceTick(now){
+ if(!started||!myId)return;
+ // who should I be connected to: the closest people within range, plus anyone talking to the whole bar
+ if(now-vTick>500){vTick=now;
+  const near=[...others.entries()].map(([id,a])=>[id,a,Math.hypot(a.x-me.x,a.z-me.z)]).filter(([id,a,d])=>d<V_NEAR||a.pa||paOn).sort((x,y)=>x[2]-y[2]).slice(0,paOn?60:V_MAX);
+  const want=new Set(near.map(n=>n[0]));
+  if(micStream)for(const id of want)if(!vpeers.has(id))makePeer(id);
+  for(const [id] of vpeers){const a=others.get(id);if(!a){closePeer(id,false);continue}const d=Math.hypot(a.x-me.x,a.z-me.z);if(!want.has(id)&&d>V_FAR&&!a.pa&&!paOn)closePeer(id,true)}}
+ // volume and left/right by position; a muted speaker is silenced on every listener's side too
+ const rx=-Math.cos(yaw),rz=Math.sin(yaw);
+ for(const [id,P] of vpeers){const a=others.get(id);if(!a||!P.gain)continue;const dx=a.x-me.x,dz=a.z-me.z,d=Math.hypot(dx,dz);
+  let vol=a.pa?1:clamp(1-(d-1.5)/5,0,1);if(a.vm)vol=0;P.gain.gain.setTargetAtTime(vol,actx.currentTime,.12);
+  if(P.pan)P.pan.pan.setTargetAtTime(a.pa?0:clamp((dx*rx+dz*rz)/Math.max(d,.6),-1,1)*.75,actx.currentTime,.12);
+  P.level=levelOf(P.an,P.buf);a.talking=vol>.02&&P.level>.02}
+ me.talking=micOn&&myAn?levelOf(myAn,myAn.buf)>.02:false}
+
 // ---- gate
-$('#go').onclick=()=>{myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
+$('#go').onclick=()=>{ensureCtx();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
  if(sock&&sock.connected)join()};
 
@@ -507,9 +580,10 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));cam.lookAt(me.x,1.3,me.z);
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
+ voiceTick(now);
  renderer.render(scene,cam);
  const hw=innerWidth/2,hh=innerHeight/2;
- for(const a of [me,...others.values()]){if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2;a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
+ me.mic=micOn;for(const a of [me,...others.values()]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2;a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }
