@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>419 Saigon 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed, cinematic, late-night. IDEA: a film set of the bar you can walk into.
+   PICTURE: the 3D room itself, full screen. COLOUR: near-black wood, amber light, one red neon.
+   TYPE: Cormorant Garamond titles, Be Vietnam Pro UI. LAYOUT: full-bleed canvas, quiet HUD at edges. */
+:root{color-scheme:dark;--bg:#0b0807;--ink:#f3e6d3;--amber:#e9a54a;--red:#e2333b;--glass:rgba(16,11,9,.72)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;will-change:transform}
+.tag b{display:inline-block;font-weight:600;font-size:13px;padding:2px 9px;border-radius:99px;background:rgba(10,7,6,.7);border:1px solid rgba(233,165,74,.35)}
+.tag .say{display:block;max-width:220px;white-space:normal;margin:0 auto 6px;padding:7px 11px;border-radius:12px;background:#f3e6d3;color:#1a120e;font-size:14px;line-height:1.35}
+.tag .say:empty{display:none}
+</style>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+
+<style>
+.hud{position:fixed;z-index:5}
+#top{top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+#brand{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:700;letter-spacing:.02em}
+#brand i{font-weight:500;color:var(--amber);font-size:16px;margin-left:6px}
+#net{font-size:13px;padding:5px 11px;border-radius:99px;background:var(--glass);border:1px solid rgba(243,230,211,.15)}
+#net::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#777;margin-right:7px;vertical-align:1px}
+#net.on::before{background:#5fd07a}
+#joy{left:0;bottom:0;width:50%;height:46%;}
+#knob{position:fixed;width:120px;height:120px;border-radius:50%;border:1.5px solid rgba(243,230,211,.3);background:rgba(243,230,211,.06);display:none;z-index:6;pointer-events:none}
+#knob span{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(233,165,74,.55)}
+#chatbar{right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(243,230,211,.22);background:var(--glass);cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#quick{display:none;flex-direction:column;align-items:flex-end;gap:6px}
+#quick.open{display:flex}
+#quick form{display:flex;gap:6px}
+#quick input{width:190px;height:44px;border-radius:99px;border:1px solid rgba(243,230,211,.25);background:rgba(10,7,6,.85);padding:0 14px;font-size:16px}
+@media(max-width:600px){#brand i{display:none}#brand{font-size:19px}}
+#log{left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 48px);width:min(330px,62vw);max-height:34vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.4;mask-image:linear-gradient(to bottom,transparent,#000 22%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);pointer-events:auto;scrollbar-width:none}
+#log::-webkit-scrollbar{display:none}
+#log div{background:rgba(10,7,6,.55);padding:4px 10px;border-radius:10px;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+#log b{font-weight:600;margin-right:6px}
+#log .sys{opacity:.6;font-style:italic}
+#log.hidden{display:none}
+#hint{left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));font-size:13px;opacity:.7;pointer-events:none;text-align:center;width:60%}
+@media(max-width:600px){#hint{display:none}}
+</style>
+<div class="hud" id="top"><div id="brand">419 Saigon<i>For One Night</i></div><div id="net">Đang kết nối…</div></div>
+<div class="hud" id="log" aria-live="polite"></div>
+<div class="hud" id="joy"></div>
+<div id="knob"><span></span></div>
+<div class="hud" id="hint">Kéo bên trái để đi · kéo bên phải để xoay · máy tính: WASD + kéo chuột</div>
+<div class="hud" id="chatbar">
+  <div id="quick">
+    <button class="btn q">Cheers!</button>
+    <button class="btn q">Chào mọi người</button>
+    <button class="btn q">Ra quầy làm ly không?</button>
+    <button class="btn q">Bài này hay quá</button>
+    <form id="say"><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
+  </div>
+  <div style="display:flex;gap:8px"><button class="btn" id="modeBtn">Chế độ: Chill</button><button class="btn" id="chatBtn">Trò chuyện</button></div>
+</div>
+
+<style>
+#gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 80% at 50% 110%,rgba(226,51,59,.28),transparent 60%),rgba(8,6,5,.86);backdrop-filter:blur(3px)}
+#gate.hide{display:none}
+.card{width:min(380px,100%);text-align:center}
+.card h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:52px;line-height:1.05;margin:0}
+.card h1 span{color:var(--red);text-shadow:0 0 18px rgba(226,51,59,.7)}
+.card p{margin:8px 0 22px;opacity:.8;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px}
+.card label{display:block;text-align:left;font-size:13px;opacity:.75;margin-bottom:6px}
+#nm{width:100%;height:48px;border-radius:12px;border:1px solid rgba(243,230,211,.25);background:rgba(0,0,0,.4);padding:0 14px;font-size:16px;margin-bottom:16px}
+#sw{display:flex;gap:10px;justify-content:center;margin-bottom:22px}
+#sw button{width:44px;height:44px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+#sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px rgba(243,230,211,.2)}
+#go{width:100%;height:50px;border:0;border-radius:12px;background:var(--amber);color:#1a120e;font-weight:600;font-size:16px;cursor:pointer}
+.small{font-size:12px;opacity:.55;margin-top:14px}
+</style>
+<div id="gate"><div class="card">
+  <h1><span>419</span> Saigon</h1>
+  <p>Between the moments</p>
+  <label for="nm">Tên của bạn trong quán</label>
+  <input id="nm" maxlength="18" placeholder="Ví dụ: Dino" autocomplete="off">
+  <div id="sw"></div>
+  <button id="go">Đẩy cửa bước vào</button>
+  <div class="small">Mọi người trong quán đều thấy tên và tin nhắn của bạn</div>
+</div></div>
+
+<script src="/vendor/three.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const COLORS=['#e9a54a','#e2333b','#4fb3a9','#8e7cf0','#e8e0d0','#6fa8ff'];
+let myName='', myColor=COLORS[Math.floor(Math.random()*COLORS.length)];
+try{myName=localStorage.getItem('419n')||'';myColor=localStorage.getItem('419c')||myColor}catch(e){}
+$('#nm').value=myName;
+$('#sw').innerHTML=COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Màu ${c}" aria-pressed="${c===myColor}"></button>`).join('');
+$('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;myColor=b.dataset.c;$('#sw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(me)me.setColor(myColor);if(started&&sock)sock.emit('look',{n:myName,c:myColor})};
+
+if(!window.THREE){$('#net').textContent='Không tải được 3D';}
+const T=THREE;
+const renderer=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.outputEncoding=T.sRGBEncoding;
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const scene=new T.Scene();scene.background=new T.Color('#0b0807');scene.fog=new T.Fog('#0b0807',8,22);
+const cam=new T.PerspectiveCamera(62,1,.05,60);
+
+const XL=-5,XR=3.2,D=8,H=3.4,ROOF=4.8; // room: x from XL to XR, z from -D to D
+const W=Math.max(-XL,XR),SX=-2.2,SZ=-D+1.2;
+
+// ---- helpers
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
+const std=(o)=>new T.MeshStandardMaterial(Object.assign({roughness:.8,metalness:0},o));
+const colliders=[];
+function box(w,h,d,mat,x,y,z,solid){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);if(solid)colliders.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});return m}
+const cyl=(rt,rb,h,mat,x,y,z,seg=16)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);scene.add(m);return m};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+// ---- textures
+const grain=(g,w,h,n,a)=>{for(let k=0;k<n;k++){g.strokeStyle=`rgba(0,0,0,${Math.random()*a})`;g.beginPath();const y=Math.random()*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+rnd(-4,4),w*.6,y+rnd(-4,4),w,y+rnd(-2,2));g.stroke()}};
+const floorTex=canvasTex(512,512,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=`hsl(20,28%,${9+Math.random()*4}%)`;g.fillRect(0,i*64,w,64);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,i*64+62,w,2);g.fillRect(i%2?w*.35:w*.75,i*64,2,62)}grain(g,w,h,160,.2)});
+floorTex.wrapS=floorTex.wrapT=T.RepeatWrapping;floorTex.repeat.set(3,6);
+const plankTex=canvasTex(512,512,(g,w,h)=>{for(let i=0;i<10;i++){const y=i*51.2;g.fillStyle=`hsl(${18+Math.random()*6},${34+Math.random()*10}%,${14+Math.random()*6}%)`;g.fillRect(0,y,w,51.2);g.fillStyle='rgba(0,0,0,.75)';g.fillRect(0,y+47,w,4.2);g.fillStyle='rgba(255,200,150,.06)';g.fillRect(0,y,w,3)}grain(g,w,h,220,.18)});
+plankTex.wrapS=plankTex.wrapT=T.RepeatWrapping;plankTex.repeat.set(4,1.6);
+const honeyTex=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#9a5a26';g.fillRect(0,0,w,h);for(let k=0;k<70;k++){g.strokeStyle=`rgba(${Math.random()<.5?60:200},${Math.random()<.5?25:120},10,${Math.random()*.25})`;g.lineWidth=rnd(.5,2.5);g.beginPath();const y=Math.random()*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+rnd(-6,6),w*.7,y+rnd(-6,6),w,y);g.stroke()}});
+honeyTex.wrapS=honeyTex.wrapT=T.RepeatWrapping;honeyTex.repeat.set(1,8);
+
+// ---- materials
+const mFloor=std({map:floorTex,roughness:.6});
+const mPlank=std({map:plankTex,roughness:.85});
+const mHoney=std({map:honeyTex,roughness:.28,metalness:.05});
+const mHoneyDark=std({color:'#5a3015',roughness:.5});
+const mDark=std({color:'#1a100b',roughness:.6});
+const mBlack=std({color:'#0d0a09',roughness:.7});
+const mBrass=std({color:'#c49a52',roughness:.3,metalness:.85});
+const mGreen=std({color:'#1f8a3c',emissive:new T.Color('#4dff7a'),emissiveIntensity:.55,roughness:.2,side:T.DoubleSide});
+const mAmberGlow=std({color:'#000',emissive:new T.Color('#ffb15a'),emissiveIntensity:1.8});
+const mGlass=new T.MeshStandardMaterial({color:'#d9e6e0',roughness:.08,metalness:.1,transparent:true,opacity:.35});
+const mLid=std({color:'#c8a57a',roughness:.75});
+const mCeramic=std({color:'#2d3e5a',roughness:.5});
+
+// ---- room shell
+const floor=new T.Mesh(new T.PlaneGeometry(XR-XL,D*2),mFloor);floor.rotation.x=-Math.PI/2;floor.position.x=(XL+XR)/2;scene.add(floor);
+const ceil=new T.Mesh(new T.PlaneGeometry(XR-XL,D*2),std({color:'#1a0f0a',roughness:.9}));ceil.rotation.x=Math.PI/2;ceil.position.set((XL+XR)/2,H,0);scene.add(ceil);
+const wall=(w,x,z,r)=>{const m=new T.Mesh(new T.PlaneGeometry(w,H),mPlank);m.position.set(x,H/2,z);m.rotation.y=r;scene.add(m)};
+wall(XR-XL,(XL+XR)/2,-D,0);wall(XR-XL,(XL+XR)/2,D,Math.PI);wall(D*2,XL,0,Math.PI/2);wall(D*2,XR,0,-Math.PI/2);
+// A-frame roof with lattice panels and big rafters (as in the videos)
+const latTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#1c120c';g.fillRect(0,0,w,h);g.fillStyle='rgba(120,80,50,.25)';for(let i=0;i<900;i++)g.fillRect(Math.random()*w,Math.random()*h,2,2);g.strokeStyle='#8a5a32';g.lineWidth=7;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke()}});
+latTex.wrapS=latTex.wrapT=T.RepeatWrapping;
+const RM=(XL+XR)/2,half=(XR-XL)/2,slope=Math.atan2(ROOF-H,half),rl=Math.hypot(half,ROOF-H);
+for(const side of[-1,1]){const tx=latTex.clone();tx.needsUpdate=true;tx.repeat.set(rl/1.2,D*2/1.2);const r=new T.Mesh(new T.PlaneGeometry(rl,D*2),std({map:tx,roughness:.9,side:T.DoubleSide}));r.position.set(RM+side*half/2,(H+ROOF)/2,0);r.rotation.set(Math.PI/2,side*slope,0);r.rotation.order='YXZ';r.rotation.set(Math.PI/2,0,0);r.rotateY(-side*slope);scene.add(r)
+ for(let z=-D+1;z<D;z+=2.6){const b=new T.Mesh(new T.BoxGeometry(rl,.22,.16),mHoneyDark);b.position.set(RM+side*half/2,(H+ROOF)/2-.12,z);b.rotation.z=-side*slope;scene.add(b)}}
+for(const z of[-D+.02,D-.02]){const s=new T.Shape();s.moveTo(XL,H);s.lineTo(XR,H);s.lineTo(RM,ROOF);s.lineTo(XL,H);const m=new T.Mesh(new T.ShapeGeometry(s),mPlank);m.position.z=z;if(z>0)m.rotation.y=0;m.material.side=T.DoubleSide;scene.add(m)}
+box(.2,.25,D*2,mHoneyDark,RM,ROOF-.15,0);
+box(XR-XL,.18,.18,mHoneyDark,RM,H,-D+.1);
+
+// ---- the long bar (runs along z; guests on the left, bartenders on the right)
+const bz0=-6,bz1=3,bx=.35,bl=bz1-bz0,bm=(bz0+bz1)/2;
+box(.9,1.0,bl,mHoneyDark,bx,.5,bm,true);
+box(1.15,.07,bl+.15,mHoney,bx,1.035,bm);
+box(.06,.06,bl,mBrass,bx-.48,.2,bm); // foot rail
+// bartender working well + back bar along right wall
+box(.7,.9,bl,mDark,XR-.45,.45,bm,true);
+const CUB=[1.0,1.5,2.0,2.5,3.0];
+{const cub=new T.PlaneGeometry(.5,.42),cm=std({color:'#000',emissive:new T.Color('#f2c45a'),emissiveIntensity:1.1});const zs=[];for(let z=bz0;z<bz1-.3;z+=.56)zs.push(z+.28);const im=new T.InstancedMesh(cub,cm,zs.length*CUB.length);const o=new T.Object3D();let i=0;for(const y of CUB)for(const z of zs){o.position.set(XR-.03,y+.22,z);o.rotation.set(0,-Math.PI/2,0);o.updateMatrix();im.setMatrixAt(i++,o.matrix)}scene.add(im);
+ for(const y of[...CUB,3.45])box(.38,.05,bl,mHoneyDark,XR-.19,y,bm);for(const z of zs)box(.38,2.45,.05,mHoneyDark,XR-.19,2.22,z-.28);
+ for(let k=0;k<12;k++){const l=new T.Mesh(new T.SphereGeometry(.12,6,5),std({color:'#2f5a2a',roughness:.9}));l.position.set(XR-.2,3.55,bz0+k*.75+rnd(-.2,.2));l.scale.set(1,.7,1.6);scene.add(l)}}
+colliders.push({x0:bx+.45,x1:XR,z0:bz0-.1,z1:bz0+.05}); // keep guests out of the bartender aisle (back end)
+colliders.push({x0:bx+.45,x1:XR-.9,z0:bz1-.05,z1:bz1+.1}); // front end, leave a gap for staff
+// bottles: back shelves + clustered on the bar edge (bartender side), as in the photos
+{
+ const geo=new T.CylinderGeometry(.04,.045,.28,10);geo.translate(0,.14,0);
+ const neck=new T.CylinderGeometry(.013,.026,.11,8);neck.translate(0,.33,0);
+ const cap=new T.CylinderGeometry(.016,.016,.04,8);cap.translate(0,.4,0);
+ const hues=['#3d2410','#1c3a24','#7a2418','#d8cfb0','#2a2238','#8a5a1a','#b8d2cc','#e8e2d0','#4a5a2a'];
+ const pts=[];
+ for(const y of CUB)for(let z=bz0+.08;z<bz1-.35;z+=rnd(.1,.16))pts.push([XR-.2+rnd(-.05,.05),y+.025,z,rnd(.8,1.05)]);
+ for(let z=bz0+.15;z<bz1-.15;z+=rnd(.09,.16)){pts.push([bx+.33+rnd(-.05,.05),1.07,z,rnd(.85,1.25)]);if(Math.random()<.45)pts.push([bx+.2,1.07,z+.04,rnd(.8,1.1)])}
+ const mb=new T.MeshStandardMaterial({roughness:.15,metalness:.1,transparent:true,opacity:.93});
+ const mk=g=>new T.InstancedMesh(g,mb,pts.length),a=mk(geo),b=mk(neck),c=new T.InstancedMesh(cap,mBrass,pts.length);const o=new T.Object3D(),col=new T.Color();
+ pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.scale.set(1,p[3],1);o.updateMatrix();a.setMatrixAt(i,o.matrix);b.setMatrixAt(i,o.matrix);c.setMatrixAt(i,o.matrix);col.set(hues[(Math.random()*hues.length)|0]);a.setColorAt(i,col);b.setColorAt(i,col)});
+ scene.add(a,b,c);
+ // glass jars with wooden lids in a row on the bar
+ const jarG=new T.CylinderGeometry(.1,.1,.2,16),lidG=new T.CylinderGeometry(.105,.105,.06,16),fillG=new T.CylinderGeometry(.09,.09,.12,12);
+ const jars=[];for(let z=bz0+.35;z<bz1-.3;z+=rnd(.24,.32))jars.push(z);
+ const jA=new T.InstancedMesh(jarG,mGlass,jars.length),jL=new T.InstancedMesh(lidG,mLid,jars.length),jF=new T.InstancedMesh(fillG,std({color:'#6b3a14',roughness:.9}),jars.length);
+ jars.forEach((z,i)=>{o.position.set(bx+.02,1.17,z);o.scale.set(1,1,1);o.updateMatrix();jA.setMatrixAt(i,o.matrix);o.position.y=1.3;o.updateMatrix();jL.setMatrixAt(i,o.matrix);o.position.y=1.13;o.updateMatrix();jF.setMatrixAt(i,o.matrix)});
+ scene.add(jF,jA,jL);
+}
+// green banker's lamps along the guest edge
+function banker(x,z){cyl(.07,.08,.03,mBrass,x,1.085,z);cyl(.012,.012,.28,mBrass,x,1.22,z,6);const s=new T.Mesh(new T.CylinderGeometry(.09,.09,.42,16,1,true,0,Math.PI),mGreen);s.rotation.set(0,0,Math.PI/2);s.rotation.order='ZYX';s.position.set(x,1.38,z);s.rotation.x=0;scene.add(s);const cap=new T.Mesh(new T.CylinderGeometry(.088,.088,.42,16,1,false,Math.PI,Math.PI),mAmberGlow);cap.rotation.z=Math.PI/2;cap.position.set(x,1.375,z);scene.add(cap)}
+// ribbed mushroom lamps
+function mushroom(x,y,z){cyl(.035,.05,.16,mAmberGlow,x,y+.08,z,12);const cap=new T.Mesh(new T.SphereGeometry(.12,20,10,0,Math.PI*2,0,Math.PI/2),std({color:'#f2c48a',emissive:new T.Color('#ffae55'),emissiveIntensity:1.3,roughness:.3,transparent:true,opacity:.92}));cap.position.set(x,y+.15,z);scene.add(cap)}
+for(let z=bz0+.6;z<bz1;z+=1.5)banker(bx-.3,z);
+for(let z=bz0+1.35;z<bz1;z+=3)mushroom(bx-.32,1.07,z);
+// ceramic cups + glasses at guest seats
+for(let z=bz0+.5;z<bz1;z+=.9){cyl(.035,.03,.08,mCeramic,bx-.4,1.11,z+.12,12);if(Math.random()<.6){const g=cyl(.04,.035,.11,std({color:'#e9a54a',roughness:.1,transparent:true,opacity:.7,emissive:new T.Color('#5a3410'),emissiveIntensity:.4}),bx-.36,1.125,z-.12,10)}}
+// guest chairs on the left side
+for(let z=bz0+.5;z<bz1;z+=.9){box(.42,.05,.42,mHoneyDark,bx-.95,.72,z);box(.04,.72,.04,mBlack,bx-1.12,.36,z-.17);box(.04,.72,.04,mBlack,bx-1.12,.36,z+.17);box(.04,.72,.04,mBlack,bx-.78,.36,z-.17);box(.04,.72,.04,mBlack,bx-.78,.36,z+.17);box(.04,.42,.4,mHoneyDark,bx-1.16,.95,z)}
+
+// ---- ceiling fans with tulip glass lamps
+const fans=[];
+function fan(x,z){const g=new T.Group();g.position.set(x,H-.55,z);const hub=new T.Mesh(new T.CylinderGeometry(.09,.12,.14,12),mHoneyDark);g.add(hub);const rod=new T.Mesh(new T.CylinderGeometry(.015,.015,.45,6),mBrass);rod.position.y=.3;g.add(rod);
+ const blades=new T.Group();for(let i=0;i<5;i++){const b=new T.Mesh(new T.BoxGeometry(.62,.015,.13),mHoneyDark);b.position.x=.38;const p=new T.Group();p.rotation.y=i*Math.PI*2/5;p.add(b);blades.add(p)}g.add(blades);
+ const tulip=std({color:'#f5c08a',emissive:new T.Color('#ff9a45'),emissiveIntensity:1.2,roughness:.3,side:T.DoubleSide});
+ for(let i=0;i<3;i++){const a=i*Math.PI*2/3,t=new T.Mesh(new T.CylinderGeometry(.08,.04,.13,10,1,true),tulip);t.position.set(Math.cos(a)*.15,-.15,Math.sin(a)*.15);g.add(t)}
+ scene.add(g);fans.push(blades)}
+fan(-2.6,-3.5);fan(-2.6,2);fan(-2.2,6);
+
+// ---- left wall: projected light painting over a framed artwork
+const art=canvasTex(256,320,(g,w,h)=>{g.fillStyle='#2a1a10';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.strokeStyle=`hsla(${rnd(20,45)},70%,${rnd(30,65)}%,.5)`;g.lineWidth=rnd(2,8);g.beginPath();g.arc(rnd(40,w-40),rnd(40,h-40),rnd(10,70),rnd(0,6),rnd(0,6));g.stroke()}});
+box(.06,1.9,1.5,mHoneyDark,XL+.03,1.85,-2.2);
+const artM=new T.Mesh(new T.PlaneGeometry(1.3,1.7),std({map:art,roughness:.9}));artM.position.set(XL+.065,1.85,-2.2);artM.rotation.y=Math.PI/2;scene.add(artM);
+const prj=document.createElement('canvas');prj.width=prj.height=256;const pg=prj.getContext('2d');const prjTex=new T.CanvasTexture(prj);
+function drawProj(t){pg.clearRect(0,0,256,256);const s=t*.00025;for(let i=0;i<7;i++){const a=s*(i%2?1:-1)+i*.9,r=30+i*13,x=128+Math.cos(a)*r*.6,y=128+Math.sin(a*1.3)*r*.5;const gr=pg.createRadialGradient(x,y,0,x,y,70);gr.addColorStop(0,`hsla(${28+i*3},100%,60%,.55)`);gr.addColorStop(1,'hsla(20,100%,50%,0)');pg.fillStyle=gr;pg.fillRect(0,0,256,256)}const m=pg.createRadialGradient(128,128,60,128,128,128);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');pg.globalCompositeOperation='destination-out';pg.fillStyle=m;pg.fillRect(0,0,256,256);pg.globalCompositeOperation='source-over';prjTex.needsUpdate=true}
+const proj=new T.Mesh(new T.PlaneGeometry(4,3.2),new T.MeshBasicMaterial({map:prjTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));proj.position.set(XL+.08,1.9,-2.2);proj.rotation.y=Math.PI/2;scene.add(proj);
+// small tables along the left wall
+for(const z of[-5.6,.8,3.6]){box(.6,.05,.6,mHoney,XL+.55,.74,z);box(.06,.72,.06,mBlack,XL+.55,.36,z,true);mushroom(XL+.45,.765,z-.12);for(const dz of[-.55,.55]){box(.4,.05,.4,mHoneyDark,XL+.6,.46,z+dz);box(.05,.44,.05,mBlack,XL+.6,.22,z+dz,true)}}
+
+// ---- back wall: illuminated 419 sign + bartender's station light
+const signTex=canvasTex(512,320,(g,w,h)=>{g.fillStyle='#050505';g.fillRect(0,0,w,h);g.textAlign='center';g.shadowColor='#fff';g.shadowBlur=14;g.fillStyle='#fdf6ec';g.font='700 120px "Cormorant Garamond", serif';g.fillText('419',w/2,150);g.font='600 36px "Be Vietnam Pro", sans-serif';g.fillText('S A I G O N',w/2,210);g.font='italic 500 34px "Cormorant Garamond", serif';g.shadowBlur=8;g.fillText('for one night',w/2,262)});
+const sign=new T.Mesh(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map:signTex}));sign.position.set(SX,2.3,-D+.06);sign.scale.set(.8,.8,1);scene.add(sign);
+
+// ---- DJ corner (front, right side) + entrance (front, left)
+// DJ stage at the far end: platform, arch with fairy lights and greenery
+
+box(3.6,.25,2.2,mHoneyDark,SX,.125,SZ,false);colliders.push({x0:SX-1.8,x1:SX+1.8,z0:SZ+.3,z1:SZ+.75});
+box(1.7,1.0,.7,mDark,SX,.75,SZ+.45,false);box(1.8,.05,.8,mHoney,SX,1.27,SZ+.45);
+for(const dx of[-.45,.45])cyl(.2,.2,.03,mBlack,SX+dx,1.31,SZ+.4,24);
+box(.4,.05,.25,std({color:'#222',emissive:new T.Color('#2a8cff'),emissiveIntensity:.6}),SX,1.31,SZ+.4);
+for(const dx of[-1.6,1.6])box(.45,1.3,.45,mBlack,SX+dx,.9,SZ+.6,true);
+const arch=new T.Mesh(new T.TorusGeometry(1.75,.09,8,40,Math.PI),mHoney);arch.position.set(SX,1.7,SZ-.4);scene.add(arch);
+for(const dx of[-1.75,1.75])box(.18,1.7,.18,mHoney,SX+dx,.85,SZ-.4);
+{const n=70,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.PI*i/(n-1);pos[i*3]=SX+Math.cos(a)*1.75+rnd(-.08,.08);pos[i*3+1]=1.7+Math.sin(a)*1.75+rnd(-.08,.08);pos[i*3+2]=SZ-.3}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));scene.add(new T.Points(g,new T.PointsMaterial({color:'#ffd98a',size:.07,sizeAttenuation:true})));
+ for(let i=0;i<26;i++){const a=Math.PI*i/25,l=new T.Mesh(new T.SphereGeometry(.13,6,5),std({color:'#2f5a2a',roughness:.9}));l.position.set(SX+Math.cos(a)*1.78,1.7+Math.sin(a)*1.78,SZ-.35);scene.add(l)}}
+box(1.3,2.4,.08,mHoneyDark,-3.3,1.2,D-.05);box(.06,.06,.06,mBrass,-2.75,1.1,D-.1);
+for(const [x,z] of[[-4.6,7.5],[-4.6,-7.5]]){box(.4,.5,.4,mDark,x,.25,z,true);for(let i=0;i<5;i++){const lf=new T.Mesh(new T.ConeGeometry(.1,.85,5),std({color:'#1f3a22'}));lf.position.set(x+rnd(-.1,.1),.85,z+rnd(-.1,.1));lf.rotation.set(rnd(-.3,.3),0,rnd(-.3,.3));scene.add(lf)}}
+
+// ---- big paper lanterns
+const lanTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#ff7a4a';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,30,10,.35)';g.lineWidth=2;for(let y=4;y<h;y+=9){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}});
+const lanM=std({map:lanTex,emissive:new T.Color('#ff5a30'),emissiveMap:lanTex,emissiveIntensity:1.1,roughness:.9});
+for(const [x,y,z,r] of[[-2.4,3.4,4,.55],[-.5,3.5,-1,.45],[-3.4,3.3,-4.2,.4],[-1.2,3.7,1.8,.35]]){const m=new T.Mesh(new T.SphereGeometry(r,24,16),lanM);m.position.set(x,y,z);m.scale.y=.92;scene.add(m);cyl(.004,.004,ROOF-y-r,mBlack,x,y+r+(ROOF-y-r)/2-.2,z,4)}
+// moving-head lights for party mode
+const heads=[];const beamM=new T.MeshBasicMaterial({color:'#5a5aff',transparent:true,opacity:.12,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+for(const [x,z,c] of[[-3.6,-3,'#6a4bff'],[-.6,-3,'#2a7bff'],[-3.6,2,'#b04bff'],[-.6,2,'#2a7bff']]){const g=new T.Group();g.position.set(x,4.1-(Math.abs(x-RM)/half)*(ROOF-H)*.8,z);const hd=new T.Mesh(new T.BoxGeometry(.22,.26,.22),mBlack);g.add(hd);const bg=new T.ConeGeometry(.9,5,20,1,true);bg.translate(0,-2.5,0);const bm2=beamM.clone();bm2.color.set(c);const beam=new T.Mesh(bg,bm2);g.add(beam);scene.add(g);heads.push({g,beam,p:Math.random()*6})}
+// ---- lights (few, warm)
+scene.add(new T.AmbientLight('#4a2c1c',.5));
+scene.add(new T.HemisphereLight('#ffb98a','#120805',.3));
+const pl=(c,i,d,x,y,z)=>{const l=new T.PointLight(c,i,d,2);l.position.set(x,y,z);scene.add(l);return l};
+const warmA=pl('#ffb35c',4,5,bx-.2,1.7,-4),warmB=pl('#ffb35c',4,5,bx-.2,1.7,0);pl('#8dffa0',.8,3,bx-.3,1.5,1.5);
+const redL=pl('#ff3a26',3,8,-1.5,3.4,1);
+pl('#ff8a3c',3,6,XL+1.6,2.2,-2.2);
+pl('#ffb070',2,6,-2.4,2.8,3.5);
+const partyL=pl('#6a5aff',0,12,RM,3.2,0),stageL=pl('#ff4a6a',1.6,5,SX,2.4,SZ+1);
+function drawScreen(t){drawProj(t)}
+
+// ---- avatars
+const bodyG=new T.CylinderGeometry(.2,.27,.95,16);bodyG.translate(0,.75,0);
+const headG=new T.SphereGeometry(.17,18,14);headG.translate(0,1.4,0);
+const visorG=new T.BoxGeometry(.2,.06,.06);visorG.translate(0,1.42,.15);
+class Avatar{
+ constructor(name,color,me){this.g=new T.Group();this.mat=std({color,roughness:.5});this.g.add(new T.Mesh(bodyG,this.mat),new T.Mesh(headG,this.mat),new T.Mesh(visorG,new T.MeshBasicMaterial({color:'#1a120e'})));scene.add(this.g);
+  this.el=document.createElement('div');this.el.className='tag';this.say=document.createElement('span');this.say.className='say';this.nm=document.createElement('b');this.el.append(this.say,this.nm);$('#labels').append(this.el);
+  this.setName(name);this.x=0;this.z=0;this.r=0;this.tx=0;this.tz=0;this.tr=0;this.sayUntil=0;this.lastSay='';this.me=me;this.bob=Math.random()*9}
+ setName(n){this.nm.textContent=n+(this.me?' (bạn)':'')}
+ setColor(c){this.mat.color.set(c)}
+ speak(t){this.say.textContent=t;this.sayUntil=performance.now()+6500}
+ remove(){scene.remove(this.g);this.el.remove()}
+}
+const me=new Avatar('Khách',myColor,true);me.x=me.tx=-3.4+Math.random()*2.2;me.z=me.tz=4.6+Math.random()*2;me.r=Math.PI;
+
+// ---- movement + collision
+const R=.3;
+function collide(a){a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.max(-D+R+.1,Math.min(D-R-.1,a.z));
+ for(const c of colliders){if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
+let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
+
+// joystick (left) + look (anywhere else)
+const knob=$('#knob'),kn=knob.firstElementChild;let joyId=null,jx=0,jy=0,lookId=null,lx=0,ly=0;
+$('#joy').addEventListener('pointerdown',e=>{if(joyId!==null)return;joyId=e.pointerId;jx=e.clientX;jy=e.clientY;knob.style.display='block';knob.style.left=(jx-60)+'px';knob.style.top=(jy-60)+'px';kn.style.transform='';e.preventDefault()});
+$('#c').addEventListener('pointerdown',e=>{if(lookId!==null)return;lookId=e.pointerId;lx=e.clientX;ly=e.clientY});
+addEventListener('pointermove',e=>{
+ if(e.pointerId===joyId){let dx=e.clientX-jx,dy=e.clientY-jy;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}kn.style.transform=`translate(${dx}px,${dy}px)`;mv.x=dx/m;mv.y=dy/m}
+ else if(e.pointerId===lookId){yaw-=(e.clientX-lx)*.006;pitch=Math.max(-.25,Math.min(.7,pitch+(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY}});
+const end=e=>{if(e.pointerId===joyId){joyId=null;mv.x=mv.y=0;knob.style.display='none'}if(e.pointerId===lookId)lookId=null};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+
+// ---- mode
+let party=false;$('#modeBtn').onclick=()=>{party=!party;$('#modeBtn').textContent='Chế độ: '+(party?'Tiệc':'Chill');scene.fog.color.set(party?'#07061a':'#0b0807');scene.background.set(party?'#07061a':'#0b0807')};
+
+// ---- online: Socket.IO
+const others=new Map();let myId=null,started=false,lastSent=0,sentKey='';
+const okColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#e8e0d0';
+const sock=window.io?io({transports:['websocket','polling']}):null;
+function logLine(n,c,text,sys){const d=document.createElement('div');if(sys){d.className='sys';d.textContent=text}else{const b=document.createElement('b');b.textContent=n;b.style.color=okColor(c);d.append(b,document.createTextNode(text))}const L=$('#log');L.append(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight}
+function upsert(p){if(!p||p.id===myId)return;let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setColor(okColor(p.c));a.tx=p.x;a.tz=p.z;a.tr=p.r;return a}
+function drop(id){const a=others.get(id);if(a){a.remove();others.delete(id)}}
+const setNet=(txt,on)=>{$('#net').textContent=txt;$('#net').classList.toggle('on',!!on)};
+if(!sock)setNet('Không kết nối được máy chủ');else{
+ sock.on('connect',()=>{setNet('Đã kết nối',1);if(started)sock.emit('join',{n:myName,c:myColor,x:me.x,z:me.z,r:me.r})});
+ sock.on('disconnect',()=>setNet('Đang kết nối lại…',0));
+ sock.on('init',d=>{for(const id of [...others.keys()])drop(id);(d.players||[]).forEach(upsert);$('#log').textContent='';(d.history||[]).forEach(m=>logLine(m.n,m.c,m.t));setNet((d.players||[]).length+' người trong quán',1)});
+ sock.on('joined',d=>{myId=d.id;drop(myId)});
+ sock.on('full',()=>{setNet('Quán đã đầy, thử lại sau',0)});
+ sock.on('player',p=>{const isNew=!others.has(p.id)&&p.id!==myId;upsert(p);if(isNew&&started)logLine('', '', p.n+' vừa bước vào quán',1)});
+ sock.on('move',([id,x,z,r])=>{const a=others.get(id);if(a){a.tx=x;a.tz=z;a.tr=r}});
+ sock.on('left',id=>{const a=others.get(id);if(a&&started)logLine('','',a.nm.textContent+' đã rời quán',1);drop(id)});
+ sock.on('count',n=>setNet(n+' người trong quán',1));
+ sock.on('chat',m=>{logLine(m.n,m.c,m.t);if(m.id===myId)me.speak(m.t);else{const a=others.get(m.id);if(a)a.speak(m.t)}});
+}
+
+// ---- chat
+$('#chatBtn').onclick=()=>{$('#quick').classList.toggle('open');if($('#quick').classList.contains('open'))setTimeout(()=>$('#sayIn').focus(),50)};
+function say(t){t=String(t).trim().slice(0,120);if(!t||!started)return;if(sock&&sock.connected)sock.emit('chat',t);else me.speak(t);$('#quick').classList.remove('open')}
+document.querySelectorAll('.q').forEach(b=>b.onclick=()=>say(b.textContent));
+$('#say').onsubmit=e=>{e.preventDefault();say($('#sayIn').value);$('#sayIn').value='';$('#sayIn').blur()};
+addEventListener('keydown',e=>{if(e.key==='Enter'&&started&&document.activeElement.tagName!=='INPUT'){$('#quick').classList.add('open');$('#sayIn').focus();e.preventDefault()}});
+
+// ---- gate
+$('#go').onclick=()=>{myName=($('#nm').value.trim()||'Khách').slice(0,18);try{localStorage.setItem('419n',myName);localStorage.setItem('419c',myColor)}catch(e){}
+ me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');started=true;
+ if(sock&&sock.connected)sock.emit('join',{n:myName,c:myColor,x:me.x,z:me.z,r:me.r})};
+
+// ---- loop
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const v=new T.Vector3();let last=performance.now(),scrT=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ // input
+ let fx=-mv.y,sx=mv.x;if(keys.KeyW||keys.ArrowUp)fx=1;if(keys.KeyS||keys.ArrowDown)fx=-1;if(keys.KeyA)sx=-1;if(keys.KeyD)sx=1;if(keys.ArrowLeft)yaw+=dt*2;if(keys.ArrowRight)yaw-=dt*2;
+ const mag=Math.min(1,Math.hypot(fx,sx));
+ if(started&&mag>.08){const sp=2.4*mag,fwdX=Math.sin(yaw),fwdZ=Math.cos(yaw);me.x+=(fwdX*fx-fwdZ*sx)*sp*dt/mag*mag;me.z+=(fwdZ*fx+fwdX*sx)*sp*dt/mag*mag;me.r=Math.atan2(fwdX*fx-fwdZ*sx,fwdZ*fx+fwdX*sx);collide(me);me.walk=1}else me.walk=0;
+ me.g.position.set(me.x,me.walk?Math.abs(Math.sin(now*.012))*.04:0,me.z);me.g.rotation.y=me.r;
+ // publish ~10/s
+ if(sock&&started&&myId&&now-lastSent>90){const k=me.x.toFixed(2)+','+me.z.toFixed(2)+','+me.r.toFixed(2);if(k!==sentKey){sock.emit('move',{x:+me.x.toFixed(2),z:+me.z.toFixed(2),r:+me.r.toFixed(2)});sentKey=k}lastSent=now}
+ // others
+ for(const a of others.values()){const k=Math.min(1,dt*8),moving=Math.hypot(a.tx-a.x,a.tz-a.z)>.02;a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;let dr=a.tr-a.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));a.r+=dr*k;a.g.position.set(a.x,moving?Math.abs(Math.sin(now*.012+a.bob))*.04:0,a.z);a.g.rotation.y=a.r}
+ // camera (third person, kept inside the room)
+ const dist=innerWidth<innerHeight?4.2:3.4;let cx=me.x-Math.sin(yaw)*dist*Math.cos(pitch),cz=me.z-Math.cos(yaw)*dist*Math.cos(pitch),cy=1.55+Math.sin(pitch)*dist;
+ cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(-D+.25,Math.min(D-.25,cz));cy=Math.min(3.6,cy);
+ if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));cam.lookAt(me.x,1.3,me.z);
+ // ambience
+ redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?3.5+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
+ if(now-scrT>90){drawScreen(now);scrT=now}
+ renderer.render(scene,cam);
+ // labels
+ const hw=innerWidth/2,hh=innerHeight/2;
+ for(const a of [me,...others.values()]){if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2;a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

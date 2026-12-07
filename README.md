@@ -1,0 +1,43 @@
+# 419 Saigon 3D: quán bar online
+
+Web game 3D của quán 419. Ai mở link cũng vào được quán, đặt tên, chọn màu,
+nhìn thấy những người khác đang đi lại và chat chung, không cần tài khoản.
+
+## Bên trong gói này
+
+- `server.js`: máy chủ. Phục vụ trang game, đồng bộ vị trí người chơi và tin nhắn (Socket.IO).
+- `public/index.html`: toàn bộ game 3D (Three.js).
+- `render.yaml`: cấu hình sẵn để đưa lên Render.com.
+
+## Chạy thử trên máy tính
+
+Cần cài Node.js 18 trở lên (tải ở nodejs.org).
+
+```
+npm install
+npm start
+```
+
+Mở http://localhost:3000. Mở thêm một tab hoặc dùng điện thoại cùng mạng wifi
+vào `http://<IP máy tính>:3000` để thấy hai người trong quán.
+
+## Đưa lên mạng (Render.com, khoảng 15 phút)
+
+1. Tạo tài khoản GitHub, tạo một repository mới, tải toàn bộ thư mục này lên
+   (trừ thư mục `node_modules` nếu có).
+2. Tạo tài khoản Render.com, chọn **New → Blueprint**, rồi chọn repository vừa tạo.
+   Render tự đọc `render.yaml` để cài và chạy.
+3. Sau vài phút, Render cấp một link dạng `https://419-saigon-3d.onrender.com`.
+   Đó là link chơi.
+4. Muốn dùng tên miền riêng, ví dụ `play.419saigon.com`: vào **Settings → Custom Domains**
+   trên Render, rồi thêm bản ghi CNAME ở nơi anh mua tên miền.
+
+Lưu ý: gói miễn phí của Render sẽ "ngủ" khi không có ai vào. Người đầu tiên
+phải chờ khoảng một phút để server thức dậy. Muốn chạy liên tục thì chuyển sang
+gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạy Node.js đều dùng được.
+
+## Thông số có thể chỉnh
+
+- `MAX_PLAYERS` (biến môi trường): số người tối đa cùng lúc, mặc định 150.
+- Tin nhắn tối đa 120 ký tự, mỗi người cách nhau ít nhất 0,8 giây để chống spam.
+- Server giữ 40 tin nhắn gần nhất để người mới vào đọc được. Khi khởi động lại server, lịch sử chat sẽ mất.

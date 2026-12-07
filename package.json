@@ -1,0 +1,13 @@
+{
+  "name": "419-saigon-3d",
+  "version": "1.0.0",
+  "description": "419 Saigon — quán bar 3D online: đi lại, nhìn thấy nhau và trò chuyện",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "three": "0.128.0"
+  }
+}
