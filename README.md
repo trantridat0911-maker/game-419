@@ -117,3 +117,11 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Lối ra ở tường phải của sảnh vào (biển "Khu vườn ›"), dẫn ra khu vườn ngoài trời: trời sao, dây đèn bóng tròn, hàng rào tre, cây xanh, sàn gỗ, đường đá. Chỗ ngồi: 4 ghế lounge quanh bếp lửa, 4 bàn tròn (10 ghế), ghế băng dài. Ghế G1–G14.
 - Chỉ hút thuốc được ở khu vườn: bấm "Hút thuốc" (nhân vật cầm điếu thuốc, khói bốc lên, thỉnh thoảng rít và nhả khói, mọi người đều thấy), "Dập thuốc" để tắt. Đi vào trong quán thuốc tự dập; máy chủ cũng từ chối hút thuốc ngoài vườn.
 - Ngoài vườn nhạc quán nhỏ và trầm hơn, có tiếng dế.
+
+## Hồ bơi và sân khấu
+
+- Từ khu vườn đi qua lối mở ở hàng rào phía đông. Hồ phát sáng có đèn dưới nước, thang, 8 ghế tắm nắng (W1–W8), 2 chòi cabana, hàng dừa, tường cây xanh.
+- Đi xuống hồ là bơi: ngập tới ngực, đi chậm lại, có gợn sóng.
+- Sân khấu: giàn khung, 2 cụm loa line array treo, 4 loa sub, bàn DJ 2 CDJ + mixer, màn LED 7 m, 6 đèn moving head, laser, đèn chớp, khói sân khấu. Tất cả theo một đồng hồ nhịp 124 BPM đồng bộ với máy chủ nên mọi người thấy cùng một màn.
+- Khi không ai phát YouTube: tự chơi nhạc deep house đúng nhịp đèn (to nhất ở sân khấu, vọng nhỏ ra vườn). Khi DJ phát YouTube: nhạc vang to ở hồ; DJ đứng trước sân khấu cũng mở được bàn DJ.
+- Chủ quán bật "Tiệc" trong Quản lý quán: laser, đèn chớp và màn LED chạy hết công suất. Không bật: đèn quét chậm, màu dịu.
