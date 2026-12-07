@@ -15,7 +15,7 @@ if (!process.env.OWNER_KEY) console.warn('[419] Chưa đặt OWNER_KEY. Khóa t�
 const REVOKED = new Set((process.env.STAFF_REVOKED || '').split(',').map(s => s.trim()).filter(Boolean));
 
 const HISTORY = 40, CHAT_GAP_MS = 800, TICK_MS = 100;
-const BOUNDS = { x0: -10, x1: 6, z0: -13, z1: 13 };
+const BOUNDS = { x0: -5.8, x1: 5.8, z0: -11.2, z1: 14.4 };
 const ROLES = ['guest', 'bartender', 'server', 'barback'];   // 'owner' chỉ đến từ OWNER_KEY
 
 const app = express();

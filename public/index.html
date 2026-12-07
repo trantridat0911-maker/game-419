@@ -172,8 +172,7 @@ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const scene=new T.Scene();scene.background=new T.Color('#0b0807');scene.fog=new T.Fog('#0b0807',10,34);
 const cam=new T.PerspectiveCamera(62,1,.05,80);
 
-const XL=-10,XR=6,D=13,H=3.8,ROOF=6; // room: x from XL to XR, z from -D to D
-const W=Math.max(-XL,XR),SX=-3,SZ=-D+1.9;
+const XL=-5.8,XR=5.8,H=3.8,ROOF=6.2;
 
 // ---- helpers
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
@@ -206,140 +205,167 @@ const mGlass=new T.MeshStandardMaterial({color:'#d9e6e0',roughness:.08,metalness
 const mLid=std({color:'#c8a57a',roughness:.75});
 const mCeramic=std({color:'#2d3e5a',roughness:.5});
 
-// ---- room shell
-const floor=new T.Mesh(new T.PlaneGeometry(XR-XL,D*2),mFloor);floor.rotation.x=-Math.PI/2;floor.position.x=(XL+XR)/2;scene.add(floor);
-const ceil=new T.Mesh(new T.PlaneGeometry(XR-XL,D*2),std({color:'#1a0f0a',roughness:.9}));ceil.rotation.x=Math.PI/2;ceil.position.set((XL+XR)/2,H,0);scene.add(ceil);
-const wall=(w,x,z,r)=>{const m=new T.Mesh(new T.PlaneGeometry(w,H),mPlank);m.position.set(x,H/2,z);m.rotation.y=r;scene.add(m)};
-wall(XR-XL,(XL+XR)/2,-D,0);wall(XR-XL,(XL+XR)/2,D,Math.PI);wall(D*2,XL,0,Math.PI/2);wall(D*2,XR,0,-Math.PI/2);
-// A-frame roof with lattice panels and big rafters (as in the videos)
+// ---- room shell, laid out from 419's real floor plan (scaled up ~1.5x so avatars have room)
+// plan pixel -> world metres
+const S=.016,P=(px)=>(px-619)*S,Q=(py)=>(py-821)*S;
+const ZB=Q(128),ZF=Q(1515),VF=ZF+3.2;           // back wall, front wall, end of entrance vestibule
+const NX=P(565),NX2=P(877),NZ=Q(355),NZ2=Q(307); // the notch at the back (alcove for table 18 on the left, DJ corner on the right)
+const brickTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#1b1411';g.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let c=-1;c<9;c++){const x=c*64+(r%2?32:0),y=r*32;g.fillStyle=`hsl(${16+Math.random()*10},${18+Math.random()*12}%,${17+Math.random()*9}%)`;g.fillRect(x+2,y+2,60,28)}for(let i=0;i<1600;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;
+const mBrick=std({map:brickTex,roughness:.95});
+const floor=new T.Mesh(new T.PlaneGeometry(XR-XL,VF-ZB),mFloor);floor.rotation.x=-Math.PI/2;floor.position.set(0,0,(ZB+VF)/2);scene.add(floor);
+floorTex.repeat.set(4,9);
+// walls: wall(x0,z0,x1,z1,material,repeatX)
+function wall(x0,z0,x1,z1,mat,h=H){const len=Math.hypot(x1-x0,z1-z0);const t=mat.map?mat.map.clone():null;if(t){t.needsUpdate=true;t.repeat.set(len/2.6,h/2.4)}const m=new T.Mesh(new T.PlaneGeometry(len,h),t?std({map:t,roughness:.92}):mat);m.material.side=T.DoubleSide;m.position.set((x0+x1)/2,h/2,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0)-Math.PI/2;scene.add(m);return m}
+wall(XL,ZB,XL,ZF,mBrick);wall(XR,NZ2,XR,ZF,mBrick);
+wall(XL,ZB,NX,ZB,mPlank);wall(NX,ZB,NX,NZ,mPlank);wall(NX,NZ,NX2,NZ,mPlank);wall(NX2,NZ,NX2,NZ2,mPlank);wall(NX2,NZ2,XR,NZ2,mPlank);
+// front wall with the entrance doorway, then a short dark vestibule outside it
+const DX0=-2.15,DX1=-.35;
+wall(XL,ZF,DX0,ZF,mBrick);wall(DX1,ZF,XR,ZF,mBrick);box(DX1-DX0,H-2.5,.12,mBrick,(DX0+DX1)/2,2.5+(H-2.5)/2,ZF);
+wall(DX0-.4,ZF,DX0-.4,VF,mPlank);wall(DX1+.4,ZF,DX1+.4,VF,mPlank);wall(DX0-.4,VF,DX1+.4,VF,mPlank);
+{const c=new T.Mesh(new T.PlaneGeometry(DX1-DX0+.8,VF-ZF),std({color:'#0c0806'}));c.rotation.x=Math.PI/2;c.position.set((DX0+DX1)/2,H*.8,(ZF+VF)/2);scene.add(c)}
+// solid blocks outside the plan's outline (the notch) and beside the vestibule
+colliders.push({x0:NX,x1:NX2,z0:ZB-1,z1:NZ},{x0:NX2,x1:XR,z0:ZB-1,z1:NZ2},{x0:XL,x1:DX0-.4,z0:ZF,z1:VF+1},{x0:DX1+.4,x1:XR,z0:ZF,z1:VF+1},{x0:XL,x1:DX0,z0:ZF-.06,z1:ZF+.06},{x0:DX1,x1:XR,z0:ZF-.06,z1:ZF+.06});
+// A-frame roof with lattice panels and big rafters (as in the photos)
 const latTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#1c120c';g.fillRect(0,0,w,h);g.fillStyle='rgba(120,80,50,.25)';for(let i=0;i<900;i++)g.fillRect(Math.random()*w,Math.random()*h,2,2);g.strokeStyle='#8a5a32';g.lineWidth=7;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke()}});
 latTex.wrapS=latTex.wrapT=T.RepeatWrapping;
-const RM=(XL+XR)/2,half=(XR-XL)/2,slope=Math.atan2(ROOF-H,half),rl=Math.hypot(half,ROOF-H);
-for(const side of[-1,1]){const tx=latTex.clone();tx.needsUpdate=true;tx.repeat.set(rl/1.2,D*2/1.2);const r=new T.Mesh(new T.PlaneGeometry(rl,D*2),std({map:tx,roughness:.9,side:T.DoubleSide}));r.position.set(RM+side*half/2,(H+ROOF)/2,0);r.rotation.set(Math.PI/2,side*slope,0);r.rotation.order='YXZ';r.rotation.set(Math.PI/2,0,0);r.rotateY(-side*slope);scene.add(r)
- for(let z=-D+1;z<D;z+=2.6){const b=new T.Mesh(new T.BoxGeometry(rl,.22,.16),mHoneyDark);b.position.set(RM+side*half/2,(H+ROOF)/2-.12,z);b.rotation.z=-side*slope;scene.add(b)}}
-for(const z of[-D+.02,D-.02]){const s=new T.Shape();s.moveTo(XL,H);s.lineTo(XR,H);s.lineTo(RM,ROOF);s.lineTo(XL,H);const m=new T.Mesh(new T.ShapeGeometry(s),mPlank);m.position.z=z;if(z>0)m.rotation.y=0;m.material.side=T.DoubleSide;scene.add(m)}
-box(.2,.25,D*2,mHoneyDark,RM,ROOF-.15,0);
-box(XR-XL,.18,.18,mHoneyDark,RM,H,-D+.1);
+const RM=(XL+XR)/2,half=(XR-XL)/2,slope=Math.atan2(ROOF-H,half),rl=Math.hypot(half,ROOF-H),RL=ZF-ZB,RZ=(ZB+ZF)/2;
+for(const side of[-1,1]){const tx=latTex.clone();tx.needsUpdate=true;tx.repeat.set(rl/1.2,RL/1.2);const r=new T.Mesh(new T.PlaneGeometry(rl,RL),std({map:tx,roughness:.9,side:T.DoubleSide}));r.position.set(RM+side*half/2,(H+ROOF)/2,RZ);r.rotation.set(Math.PI/2,0,0);r.rotateY(-side*slope);scene.add(r);
+ for(let z=ZB+1.2;z<ZF;z+=3){const b=new T.Mesh(new T.BoxGeometry(rl,.24,.18),mHoneyDark);b.position.set(RM+side*half/2,(H+ROOF)/2-.13,z);b.rotation.z=-side*slope;scene.add(b)}}
+for(const z of[ZB+.01,ZF-.01]){const s=new T.Shape();s.moveTo(XL,H);s.lineTo(XR,H);s.lineTo(RM,ROOF);s.lineTo(XL,H);const m=new T.Mesh(new T.ShapeGeometry(s),mPlank);m.position.z=z;m.material.side=T.DoubleSide;scene.add(m)}
+box(.22,.26,RL,mHoneyDark,RM,ROOF-.15,RZ);
+// close the space above the notch walls up to the roofline
+{const s=new T.Shape();s.moveTo(XL,0);s.lineTo(XR,0);s.lineTo(XR,H);s.lineTo(RM,ROOF);s.lineTo(XL,H);s.lineTo(XL,0);const m=new T.Mesh(new T.ShapeGeometry(s),mPlank);m.material.side=T.DoubleSide;m.position.z=NZ2;m.scale.y=1;scene.add(m);m.visible=false}
 
-// ---- the long bar (runs along z; guests on the left, bartenders on the right)
-const bz0=-9.5,bz1=5.5,bx=XR-2.9,bl=bz1-bz0,bm=(bz0+bz1)/2;
-box(.9,1.0,bl,mHoneyDark,bx,.5,bm,true);
-box(1.15,.07,bl+.15,mHoney,bx,1.035,bm);
-box(.06,.06,bl,mBrass,bx-.48,.2,bm); // foot rail
-// bartender working well + back bar along right wall
-box(.7,.9,bl,mDark,XR-.45,.45,bm,true);
-const CUB=[1.0,1.5,2.0,2.5,3.0];
-{const cub=new T.PlaneGeometry(.5,.42),cm=std({color:'#000',emissive:new T.Color('#f2c45a'),emissiveIntensity:1.1});const zs=[];for(let z=bz0;z<bz1-.3;z+=.56)zs.push(z+.28);const im=new T.InstancedMesh(cub,cm,zs.length*CUB.length);const o=new T.Object3D();let i=0;for(const y of CUB)for(const z of zs){o.position.set(XR-.03,y+.22,z);o.rotation.set(0,-Math.PI/2,0);o.updateMatrix();im.setMatrixAt(i++,o.matrix)}scene.add(im);
- for(const y of[...CUB,3.45])box(.38,.05,bl,mHoneyDark,XR-.19,y,bm);for(const z of zs)box(.38,2.45,.05,mHoneyDark,XR-.19,2.22,z-.28);
- for(let k=0;k<20;k++){const l=new T.Mesh(new T.SphereGeometry(.12,6,5),std({color:'#2f5a2a',roughness:.9}));l.position.set(XR-.2,3.55,bz0+k*.75+rnd(-.2,.2));l.scale.set(1,.7,1.6);scene.add(l)}}
-// bartender aisle: only staff can pass these two gates
-colliders.push({x0:bx+.45,x1:XR-.8,z0:bz0-.1,z1:bz0+.05,staff:true},{x0:bx+.45,x1:XR-.8,z0:bz1-.05,z1:bz1+.1,staff:true});
-for(const z of[bz0-.02,bz1+.03]){const g=box(XR-.8-bx-.45,.9,.05,mHoneyDark,(bx+.45+XR-.8)/2,.45,z);}
+// ---- table and seat numbers (used later for ordering)
+function numTex(t){return canvasTex(128,64,(g,w,h)=>{g.fillStyle='#120c08';g.fillRect(0,0,w,h);g.strokeStyle='#d9b25a';g.lineWidth=3;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#f3e6d3';g.font='600 34px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+2)})}
+function numTag(t,x,y,z){const g=new T.Group();g.position.set(x,y,z);const m=std({map:numTex(t),emissive:new T.Color('#ffffff'),emissiveMap:null,emissiveIntensity:0,roughness:.6});m.emissiveMap=m.map;m.emissiveIntensity=.35;
+ for(const r of[0,Math.PI]){const p=new T.Mesh(new T.PlaneGeometry(.26,.13),m);p.rotation.y=r;p.position.z=r?-.004:.004;g.add(p)}scene.add(g);return g}
+const SEATS=[];   // {id,x,z,kind}
+
+// ---- the L-shaped bar: long leg toward the entrance, short arm toward the DJ
+const BX=P(742),BW=1.0,BZ0=Q(605),ARMZ=Q(647),GATE0=XR-.95;
+box(BW,1.05,ZF-BZ0,mHoneyDark,BX,.525,(BZ0+ZF)/2,true);
+box(BW+.25,.07,ZF-BZ0+.1,mHoney,BX-.05,1.07,(BZ0+ZF)/2);
+box(GATE0-(BX-BW/2),1.05,BW,mHoneyDark,(BX-BW/2+GATE0)/2,.525,ARMZ,true);
+box(GATE0-(BX-BW/2)+.1,.07,BW+.25,mHoney,(BX-BW/2+GATE0)/2,1.07,ARMZ-.05);
+box(.06,.06,ZF-BZ0,mBrass,BX-BW/2-.08,.2,(BZ0+ZF)/2);box(GATE0-(BX-BW/2),.06,.06,mBrass,(BX-BW/2+GATE0)/2,.2,ARMZ-BW/2-.08);
+// staff flap between the arm and the wall
+box(XR-GATE0,.95,.08,mHoneyDark,(GATE0+XR)/2,.6,ARMZ);colliders.push({x0:GATE0,x1:XR,z0:ARMZ-.5,z1:ARMZ+.5,staff:true});
 const staffSign=canvasTex(256,64,(g,w,h)=>{g.fillStyle='#120c08';g.fillRect(0,0,w,h);g.fillStyle='#e9a54a';g.font='600 26px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillText('STAFF ONLY',w/2,42)});
-{const m=new T.Mesh(new T.PlaneGeometry(.9,.22),std({map:staffSign,emissive:new T.Color('#e9a54a'),emissiveMap:staffSign,emissiveIntensity:.5}));m.position.set((bx+.45+XR-.8)/2,1.0,bz1+.06);scene.add(m)}
-// bottles: back shelves + clustered on the bar edge (bartender side), as in the photos
-{
- const geo=new T.CylinderGeometry(.04,.045,.28,10);geo.translate(0,.14,0);
- const neck=new T.CylinderGeometry(.013,.026,.11,8);neck.translate(0,.33,0);
- const cap=new T.CylinderGeometry(.016,.016,.04,8);cap.translate(0,.4,0);
- const hues=['#3d2410','#1c3a24','#7a2418','#d8cfb0','#2a2238','#8a5a1a','#b8d2cc','#e8e2d0','#4a5a2a'];
- const pts=[];
- for(const y of CUB)for(let z=bz0+.08;z<bz1-.35;z+=rnd(.1,.16))pts.push([XR-.2+rnd(-.05,.05),y+.025,z,rnd(.8,1.05)]);
- for(let z=bz0+.15;z<bz1-.15;z+=rnd(.09,.16)){pts.push([bx+.33+rnd(-.05,.05),1.07,z,rnd(.85,1.25)]);if(Math.random()<.45)pts.push([bx+.2,1.07,z+.04,rnd(.8,1.1)])}
+{const m=new T.Mesh(new T.PlaneGeometry(.8,.2),std({map:staffSign,emissive:new T.Color('#e9a54a'),emissiveMap:staffSign,emissiveIntensity:.5}));m.position.set((GATE0+XR)/2,1.15,ARMZ-.06);m.rotation.y=Math.PI;scene.add(m)}
+// lit cubby shelving along the right wall behind the bar, plus a bartender work counter
+const CUB=[1.0,1.5,2.0,2.5,3.0],CZ0=ARMZ+.8,CZ1=ZF-.4,CL=CZ1-CZ0,CM=(CZ0+CZ1)/2;
+box(.7,.92,CL,mDark,XR-.45,.46,CM,true);box(.78,.05,CL,mHoney,XR-.45,.94,CM);
+{const zs=[];for(let z=CZ0;z<CZ1-.3;z+=.56)zs.push(z+.28);const im=new T.InstancedMesh(new T.PlaneGeometry(.5,.42),std({color:'#000',emissive:new T.Color('#f2c45a'),emissiveIntensity:1.1}),zs.length*CUB.length);const o=new T.Object3D();let i=0;for(const y of CUB)for(const z of zs){o.position.set(XR-.03,y+.22,z);o.rotation.set(0,-Math.PI/2,0);o.updateMatrix();im.setMatrixAt(i++,o.matrix)}scene.add(im);
+ for(const y of[...CUB,3.45])box(.38,.05,CL,mHoneyDark,XR-.19,y,CM);for(const z of zs)box(.38,2.45,.05,mHoneyDark,XR-.19,2.22,z-.28);
+ for(let k=0;k<18;k++){const l=new T.Mesh(new T.SphereGeometry(.12,6,5),std({color:'#2f5a2a',roughness:.9}));l.position.set(XR-.2,3.55,CZ0+k*(CL/18)+rnd(-.2,.2));l.scale.set(1,.7,1.6);scene.add(l)}
+ // bottles in the cubbies and clustered along the bartender edge of the bar, as in the photos
+ const geo=new T.CylinderGeometry(.04,.045,.28,10);geo.translate(0,.14,0);const neck=new T.CylinderGeometry(.013,.026,.11,8);neck.translate(0,.33,0);const cap=new T.CylinderGeometry(.016,.016,.04,8);cap.translate(0,.4,0);
+ const hues=['#3d2410','#1c3a24','#7a2418','#d8cfb0','#2a2238','#8a5a1a','#b8d2cc','#e8e2d0','#4a5a2a'];const pts=[];
+ for(const y of CUB)for(let z=CZ0+.08;z<CZ1-.35;z+=rnd(.1,.16))pts.push([XR-.2+rnd(-.05,.05),y+.025,z,rnd(.8,1.05)]);
+ for(let z=BZ0+.2;z<ZF-.2;z+=rnd(.09,.16)){pts.push([BX+.33+rnd(-.05,.05),1.1,z,rnd(.85,1.25)]);if(Math.random()<.45)pts.push([BX+.2,1.1,z+.04,rnd(.8,1.1)])}
+ for(let x=BX+.6;x<GATE0-.2;x+=rnd(.1,.16))pts.push([x,1.1,ARMZ+.33+rnd(-.05,.05),rnd(.85,1.2)]);
  const mb=new T.MeshStandardMaterial({roughness:.15,metalness:.1,transparent:true,opacity:.93});
- const mk=g=>new T.InstancedMesh(g,mb,pts.length),a=mk(geo),b=mk(neck),c=new T.InstancedMesh(cap,mBrass,pts.length);const o=new T.Object3D(),col=new T.Color();
- pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.scale.set(1,p[3],1);o.updateMatrix();a.setMatrixAt(i,o.matrix);b.setMatrixAt(i,o.matrix);c.setMatrixAt(i,o.matrix);col.set(hues[(Math.random()*hues.length)|0]);a.setColorAt(i,col);b.setColorAt(i,col)});
- scene.add(a,b,c);
- // glass jars with wooden lids in a row on the bar
- const jarG=new T.CylinderGeometry(.1,.1,.2,16),lidG=new T.CylinderGeometry(.105,.105,.06,16),fillG=new T.CylinderGeometry(.09,.09,.12,12);
- const jars=[];for(let z=bz0+.35;z<bz1-.3;z+=rnd(.24,.32))jars.push(z);
- const jA=new T.InstancedMesh(jarG,mGlass,jars.length),jL=new T.InstancedMesh(lidG,mLid,jars.length),jF=new T.InstancedMesh(fillG,std({color:'#6b3a14',roughness:.9}),jars.length);
- jars.forEach((z,i)=>{o.position.set(bx+.02,1.17,z);o.scale.set(1,1,1);o.updateMatrix();jA.setMatrixAt(i,o.matrix);o.position.y=1.3;o.updateMatrix();jL.setMatrixAt(i,o.matrix);o.position.y=1.13;o.updateMatrix();jF.setMatrixAt(i,o.matrix)});
- scene.add(jF,jA,jL);
-}
-// green banker's lamps along the guest edge
-function banker(x,z){cyl(.07,.08,.03,mBrass,x,1.085,z);cyl(.012,.012,.28,mBrass,x,1.22,z,6);const s=new T.Mesh(new T.CylinderGeometry(.09,.09,.42,16,1,true,0,Math.PI),mGreen);s.rotation.set(0,0,Math.PI/2);s.rotation.order='ZYX';s.position.set(x,1.38,z);s.rotation.x=0;scene.add(s);const cap=new T.Mesh(new T.CylinderGeometry(.088,.088,.42,16,1,false,Math.PI,Math.PI),mAmberGlow);cap.rotation.z=Math.PI/2;cap.position.set(x,1.375,z);scene.add(cap)}
-// ribbed mushroom lamps
+ const a=new T.InstancedMesh(geo,mb,pts.length),b=new T.InstancedMesh(neck,mb,pts.length),c=new T.InstancedMesh(cap,mBrass,pts.length),col=new T.Color();
+ pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.scale.set(1,p[3],1);o.updateMatrix();a.setMatrixAt(i,o.matrix);b.setMatrixAt(i,o.matrix);c.setMatrixAt(i,o.matrix);col.set(hues[(Math.random()*hues.length)|0]);a.setColorAt(i,col);b.setColorAt(i,col)});scene.add(a,b,c);
+ // jars with wooden lids along the guest edge of the long leg
+ const jars=[];for(let z=BZ0+.5;z<ZF-.3;z+=rnd(.26,.34))jars.push(z);
+ const jA=new T.InstancedMesh(new T.CylinderGeometry(.1,.1,.2,16),mGlass,jars.length),jL=new T.InstancedMesh(new T.CylinderGeometry(.105,.105,.06,16),mLid,jars.length),jF=new T.InstancedMesh(new T.CylinderGeometry(.09,.09,.12,12),std({color:'#6b3a14',roughness:.9}),jars.length);
+ jars.forEach((z,i)=>{o.scale.set(1,1,1);o.position.set(BX+.05,1.2,z);o.updateMatrix();jA.setMatrixAt(i,o.matrix);o.position.y=1.33;o.updateMatrix();jL.setMatrixAt(i,o.matrix);o.position.y=1.16;o.updateMatrix();jF.setMatrixAt(i,o.matrix)});scene.add(jF,jA,jL)}
+// green banker's lamps and mushroom lamps on the bar
+function banker(x,z,ry=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const add=(m,px,py,pz)=>{m.position.set(px,py,pz);g.add(m);return m};
+ add(new T.Mesh(new T.CylinderGeometry(.07,.08,.03,16),mBrass),0,1.12,0);add(new T.Mesh(new T.CylinderGeometry(.012,.012,.28,6),mBrass),0,1.25,0);
+ const s=add(new T.Mesh(new T.CylinderGeometry(.09,.09,.42,16,1,true,0,Math.PI),mGreen),0,1.41,0);s.rotation.z=Math.PI/2;const c=add(new T.Mesh(new T.CylinderGeometry(.088,.088,.42,16,1,false,Math.PI,Math.PI),mAmberGlow),0,1.405,0);c.rotation.z=Math.PI/2}
 function mushroom(x,y,z){cyl(.035,.05,.16,mAmberGlow,x,y+.08,z,12);const cap=new T.Mesh(new T.SphereGeometry(.12,20,10,0,Math.PI*2,0,Math.PI/2),std({color:'#f2c48a',emissive:new T.Color('#ffae55'),emissiveIntensity:1.3,roughness:.3,transparent:true,opacity:.92}));cap.position.set(x,y+.15,z);scene.add(cap)}
-for(let z=bz0+.6;z<bz1;z+=1.5)banker(bx-.3,z);
-for(let z=bz0+1.35;z<bz1;z+=3)mushroom(bx-.32,1.07,z);
-// ceramic cups + glasses at guest seats
-for(let z=bz0+.5;z<bz1;z+=.9){cyl(.035,.03,.08,mCeramic,bx-.4,1.11,z+.12,12);if(Math.random()<.6){const g=cyl(.04,.035,.11,std({color:'#e9a54a',roughness:.1,transparent:true,opacity:.7,emissive:new T.Color('#5a3410'),emissiveIntensity:.4}),bx-.36,1.125,z-.12,10)}}
-// guest chairs on the left side
-for(let z=bz0+.5;z<bz1;z+=.9){box(.42,.05,.42,mHoneyDark,bx-.95,.72,z);box(.04,.72,.04,mBlack,bx-1.12,.36,z-.17);box(.04,.72,.04,mBlack,bx-1.12,.36,z+.17);box(.04,.72,.04,mBlack,bx-.78,.36,z-.17);box(.04,.72,.04,mBlack,bx-.78,.36,z+.17);box(.04,.42,.4,mHoneyDark,bx-1.16,.95,z)}
+function candle(x,y,z){cyl(.05,.045,.1,mGlass,x,y+.05,z,12);cyl(.03,.03,.05,mAmberGlow,x,y+.03,z,8)}
+for(let z=BZ0+1;z<ZF;z+=2.4)banker(BX-.3,z);for(let x=BX+.9;x<GATE0;x+=2)banker(x,ARMZ-.3,Math.PI/2);
+for(let z=BZ0+2.2;z<ZF;z+=4.5)mushroom(BX-.32,1.1,z);
+// leather bar chairs, numbered 01–13 exactly as on the plan
+const mLeather=std({color:'#2a1712',roughness:.5});
+function barChair(id,x,z,ry){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const add=(geo,m,px,py,pz)=>{const k=new T.Mesh(geo,m);k.position.set(px,py,pz);g.add(k);return k};
+ add(new T.BoxGeometry(.5,.12,.48),mLeather,0,.78,0);add(new T.BoxGeometry(.5,.5,.08),mLeather,0,1.08,-.22);
+ for(const [dx,dz] of[[-.2,-.18],[.2,-.18],[-.2,.18],[.2,.18]])add(new T.BoxGeometry(.035,.74,.035),mBlack,dx,.37,dz);
+ add(new T.BoxGeometry(.44,.03,.03),mBrass,0,.28,.18);
+ const tag=numTag(id,0,0,0);g.add(tag);tag.position.set(0,1.42,-.22);SEATS.push({id,x,z,kind:'bar'})}
+[[1,932],[2,843],[3,751]].forEach(([n,px])=>barChair(String(n).padStart(2,'0'),P(px),Q(579),0));
+[648,742,829,918,1013,1101,1192,1284,1376,1473].forEach((py,i)=>barChair(String(i+4).padStart(2,'0'),P(661),Q(py),Math.PI/2));
+// glasses and ceramic cups at a few bar seats
+for(let z=BZ0+.6;z<ZF;z+=1.5){cyl(.035,.03,.08,mCeramic,BX-.42,1.14,z+.12,12);if(Math.random()<.6)cyl(.04,.035,.11,std({color:'#e9a54a',roughness:.1,transparent:true,opacity:.7,emissive:new T.Color('#5a3410'),emissiveIntensity:.4}),BX-.38,1.155,z-.12,10)}
 
-// ---- ceiling fans with tulip glass lamps
-const fans=[];
-function fan(x,z){const g=new T.Group();g.position.set(x,H-.55,z);const hub=new T.Mesh(new T.CylinderGeometry(.09,.12,.14,12),mHoneyDark);g.add(hub);const rod=new T.Mesh(new T.CylinderGeometry(.015,.015,.45,6),mBrass);rod.position.y=.3;g.add(rod);
- const blades=new T.Group();for(let i=0;i<5;i++){const b=new T.Mesh(new T.BoxGeometry(.62,.015,.13),mHoneyDark);b.position.x=.38;const p=new T.Group();p.rotation.y=i*Math.PI*2/5;p.add(b);blades.add(p)}g.add(blades);
- const tulip=std({color:'#f5c08a',emissive:new T.Color('#ff9a45'),emissiveIntensity:1.2,roughness:.3,side:T.DoubleSide});
- for(let i=0;i<3;i++){const a=i*Math.PI*2/3,t=new T.Mesh(new T.CylinderGeometry(.08,.04,.13,10,1,true),tulip);t.position.set(Math.cos(a)*.15,-.15,Math.sin(a)*.15);g.add(t)}
- scene.add(g);fans.push(blades)}
-fan(-6.5,-3);fan(-6.5,4);fan(-.5,-1);fan(-.5,6);
-
-// ---- left wall: projected light painting over a framed artwork
+// ---- tables 14–18 along the left wall
+const mTable=std({color:'#4a2214',roughness:.32,metalness:.05});
+function table(id,cx,cz,w,d,chairs){box(w,.07,d,mTable,cx,.76,cz);box(.1,.73,.1,mBlack,cx,.37,cz,true);colliders.push({x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2});
+ candle(cx-.1,.795,cz);numTag(id,cx+.2,.9,cz).rotation.y=Math.PI/2;
+ for(const [x,z,ry] of chairs){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const k=(geo,m,px,py,pz)=>{const q=new T.Mesh(geo,m);q.position.set(px,py,pz);g.add(q)};
+  k(new T.BoxGeometry(.5,.1,.48),mLeather,0,.47,0);k(new T.BoxGeometry(.5,.5,.08),mLeather,0,.75,.22);for(const [dx,dz] of[[-.2,-.18],[.2,-.18],[-.2,.18],[.2,.18]])k(new T.BoxGeometry(.035,.44,.035),mBlack,dx,.22,dz)}
+ SEATS.push({id,x:cx,z:cz,kind:'table'})}
+const TX=P(408);
+table('18',TX,Q(265),1.4,2.4,[[TX-1.05,Q(220),-Math.PI/2],[TX-1.05,Q(320),-Math.PI/2],[TX+1.05,Q(220),Math.PI/2],[TX+1.05,Q(320),Math.PI/2]]);
+table('17',TX,Q(582),1.4,2.4,[[TX-1.05,Q(531),-Math.PI/2],[TX-1.05,Q(631),-Math.PI/2],[TX+1.05,Q(531),Math.PI/2],[TX+1.05,Q(631),Math.PI/2]]);
+for(const [id,py,up,dn] of[['16',864,773,955],['15',1120,1026,1209],['14',1375,1279,1462]])table(id,TX,Q(py),1.5,1.3,[[TX,Q(up),Math.PI],[TX,Q(dn),0]]);
+// long mirror on the left wall, framed artwork above it (as in the photos)
+{const mir=new T.Mesh(new T.PlaneGeometry(Q(1500)-Q(700),1.1),(m=>{m.emissiveMap=m.map;return m})(std({map:canvasTex(512,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a2c24');gr.addColorStop(1,'#1c1512');g.fillStyle=gr;g.fillRect(0,0,w,h);for(let i=0;i<70;i++){const x=Math.random()*w,y=Math.random()*h,r=2+Math.random()*7;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(255,190,120,.55)');q.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}g.fillStyle='rgba(255,255,255,.05)';for(let x=0;x<w;x+=90){g.beginPath();g.moveTo(x,0);g.lineTo(x+40,0);g.lineTo(x-20,h);g.lineTo(x-60,h);g.fill()}}),roughness:.1,metalness:.5,emissive:new T.Color('#ffffff'),emissiveIntensity:.15})));mir.position.set(XL+.03,1.55,(Q(700)+Q(1500))/2);mir.rotation.y=Math.PI/2;scene.add(mir);
+ box(.05,.06,Q(1500)-Q(700)+.1,mBrass,XL+.04,2.12,(Q(700)+Q(1500))/2);box(.05,.06,Q(1500)-Q(700)+.1,mBrass,XL+.04,.98,(Q(700)+Q(1500))/2);
+ box(.5,.5,Q(1500)-Q(700),mHoneyDark,XL+.25,.25,(Q(700)+Q(1500))/2)}
 const art=canvasTex(256,320,(g,w,h)=>{g.fillStyle='#2a1a10';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.strokeStyle=`hsla(${rnd(20,45)},70%,${rnd(30,65)}%,.5)`;g.lineWidth=rnd(2,8);g.beginPath();g.arc(rnd(40,w-40),rnd(40,h-40),rnd(10,70),rnd(0,6),rnd(0,6));g.stroke()}});
-for(const az of[-4.3,0.2]){box(.06,1.5,1.2,mHoneyDark,XL+.03,2.45,az);const artM=new T.Mesh(new T.PlaneGeometry(1.05,1.35),std({map:art,roughness:.9}));artM.position.set(XL+.065,2.45,az);artM.rotation.y=Math.PI/2;scene.add(artM)}
-const prj=document.createElement('canvas');prj.width=prj.height=256;const pg=prj.getContext('2d');const prjTex=new T.CanvasTexture(prj);
-function drawProj(t){pg.clearRect(0,0,256,256);const s=t*.00025;for(let i=0;i<7;i++){const a=s*(i%2?1:-1)+i*.9,r=30+i*13,x=128+Math.cos(a)*r*.6,y=128+Math.sin(a*1.3)*r*.5;const gr=pg.createRadialGradient(x,y,0,x,y,70);gr.addColorStop(0,`hsla(${28+i*3},100%,60%,.55)`);gr.addColorStop(1,'hsla(20,100%,50%,0)');pg.fillStyle=gr;pg.fillRect(0,0,256,256)}const m=pg.createRadialGradient(128,128,60,128,128,128);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');pg.globalCompositeOperation='destination-out';pg.fillStyle=m;pg.fillRect(0,0,256,256);pg.globalCompositeOperation='source-over';prjTex.needsUpdate=true}
-const proj=new T.Mesh(new T.PlaneGeometry(4,3.2),new T.MeshBasicMaterial({map:prjTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));proj.position.set(XL+.08,2.4,-2);proj.scale.set(2.2,1.1,1);proj.rotation.y=Math.PI/2;scene.add(proj);
-// small tables along the left wall
-const mSofa=std({color:'#3a1612',roughness:.6});
-for(const z of[-8.5,-4.3,-.1,4.1]){box(.25,1.1,2.6,mSofa,XL+.15,.55,z,true);box(.6,.42,2.6,mSofa,XL+.55,.21,z,true);box(.85,.05,1.4,mHoney,XL+1.6,.7,z);box(.08,.68,.08,mBlack,XL+1.6,.34,z,true);mushroom(XL+1.55,.725,z-.35);
- for(const dz of[-.45,.45]){box(.42,.05,.42,mHoneyDark,XL+2.45,.46,z+dz);box(.05,.44,.05,mBlack,XL+2.45,.22,z+dz,true)}}
-// standing tables
-for(const [x,z] of[[-5,2.5],[-1.5,1],[0.6,-2.5],[-4.5,6.5],[-0.5,5.5]]){box(.08,1.05,.08,mBrass,x,.52,z,true);const t=cyl(.4,.4,.05,mHoney,x,1.06,z,24);cyl(.25,.28,.04,mBrass,x,.02,z,20);mushroom(x+.1,1.085,z)}
+for(const az of[Q(300),Q(600)]){box(.06,1.5,1.2,mHoneyDark,XL+.03,2.3,az);const m=new T.Mesh(new T.PlaneGeometry(1.05,1.35),std({map:art,roughness:.9}));m.position.set(XL+.065,2.3,az);m.rotation.y=Math.PI/2;scene.add(m)}
 
-// ---- back wall: illuminated 419 sign + bartender's station light
-const signTexOld=canvasTex(8,8,(g,w,h)=>{g.fillStyle='#050505';g.fillRect(0,0,w,h);g.textAlign='center';g.shadowColor='#fff';g.shadowBlur=14;g.fillStyle='#fdf6ec';g.font='700 120px "Cormorant Garamond", serif';g.fillText('419',w/2,150);g.font='600 36px "Be Vietnam Pro", sans-serif';g.fillText('S A I G O N',w/2,210);g.font='italic 500 34px "Cormorant Garamond", serif';g.shadowBlur=8;g.fillText('for one night',w/2,262)});
+// ---- back wall: projection (a slow warm flicker, like the fire projected in the photo) and the real logo
+const prj=document.createElement('canvas');prj.width=prj.height=256;const pg=prj.getContext('2d');const prjTex=new T.CanvasTexture(prj);
+function drawProj(t){pg.clearRect(0,0,256,256);const s=t*.00035;for(let i=0;i<9;i++){const a=s*(i%2?1:-1)+i*.8,x=128+Math.sin(a*1.7+i)*40,y=170-((t*.02+i*37)%140);const gr=pg.createRadialGradient(x,y,0,x,y,60);gr.addColorStop(0,`hsla(${18+i*3},100%,58%,.5)`);gr.addColorStop(1,'hsla(10,100%,50%,0)');pg.fillStyle=gr;pg.fillRect(0,0,256,256)}const m=pg.createRadialGradient(128,140,50,128,128,128);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');pg.globalCompositeOperation='destination-out';pg.fillStyle=m;pg.fillRect(0,0,256,256);pg.globalCompositeOperation='source-over';prjTex.needsUpdate=true}
+const proj=new T.Mesh(new T.PlaneGeometry(3.2,2.8),new T.MeshBasicMaterial({map:prjTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));proj.position.set((NX+NX2)/2,1.9,NZ+.04);scene.add(proj);
 const logoTex=new T.TextureLoader().load('/logo.png');logoTex.encoding=T.sRGBEncoding;
 const logoMat=new T.MeshBasicMaterial({map:logoTex,transparent:true,color:'#fff4e2',depthWrite:false});
-const glowTex=canvasTex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,220,170,.55)');gr.addColorStop(1,'rgba(255,200,150,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
-const glowMat=new T.MeshBasicMaterial({map:glowTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
-function logo(size,x,y,z,ry){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;const bg=new T.Mesh(new T.PlaneGeometry(size*1.6,size*1.6),glowMat);bg.position.z=-.005;const l=new T.Mesh(new T.PlaneGeometry(size,size),logoMat);g.add(bg,l);scene.add(g);return g}
-box(2.2,2.2,.06,mBlack,SX,3.3,-D+.04);logo(1.9,SX,3.3,-D+.09,0);
+function logo(size,x,y,z,ry){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;const bd=new T.Mesh(new T.PlaneGeometry(size*1.15,size*1.15),mBlack);bd.position.z=-.01;const l=new T.Mesh(new T.PlaneGeometry(size,size),logoMat);g.add(bd,l);scene.add(g);return g}
+logo(1.1,(NX+NX2)/2,3.35,NZ+.03,0);
+logo(.9,XL+.05,2.75,Q(900),Math.PI/2);       // above the mirror
+logo(.7,DX0-.38,2.1,ZF+1.6,Math.PI/2);        // inside the entrance vestibule
+logo(.5,(DX0+DX1)/2,2.95,ZF+.07,0);           // over the doorway, seen when arriving
+const norTex=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#14100d';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.6)';for(let x=w/3;x<w;x+=w/3)g.fillRect(x-2,16,4,h)});
+{const n=new T.Mesh(new T.PlaneGeometry(DX1-DX0,.55),std({map:norTex,side:T.DoubleSide,roughness:1}));n.position.set((DX0+DX1)/2,2.22,ZF);scene.add(n)}
+box(1.1,2.3,.08,mHoneyDark,(DX0+DX1)/2,1.15,VF-.05);
 
-// ---- DJ corner (front, right side) + entrance (front, left)
-// DJ stage at the far end: platform, arch with fairy lights and greenery
+// ---- DJ booth in the back-right corner
+const DJX=P(912),DJZ=Q(450);
+box(P(940)-P(885),1.05,Q(520)-Q(380),mDark,DJX,.525,DJZ,true);box(P(940)-P(885)+.1,.05,Q(520)-Q(380)+.1,mHoney,DJX,1.07,DJZ);
+for(const dz of[-.5,.5])cyl(.2,.2,.03,mBlack,DJX,1.11,DJZ+dz,24);
+box(.25,.05,.4,std({color:'#222',emissive:new T.Color('#2a8cff'),emissiveIntensity:.6}),DJX,1.11,DJZ);
+for(const z of[NZ2+.4,DJZ+1.6])box(.5,1.5,.5,mBlack,XR-.3,.75,z,true);
+{const n=70,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=XR-.08;pos[i*3+1]=3.2+Math.sin(i*.5)*.12;pos[i*3+2]=NZ2+.2+i*((ARMZ-NZ2-.6)/n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));scene.add(new T.Points(g,new T.PointsMaterial({color:'#ffd98a',size:.07})))}
+numTag('DJ',DJX-.05,1.35,DJZ).rotation.y=-Math.PI/2;
+// plants
+for(const [x,z] of[[XL+.4,ZB+.4],[NX-.4,ZB+.4],[XL+.4,ZF-.4],[DX1+.5,ZF-.4]]){box(.4,.5,.4,mDark,x,.25,z,true);for(let i=0;i<5;i++){const lf=new T.Mesh(new T.ConeGeometry(.1,.85,5),std({color:'#1f3a22'}));lf.position.set(x+rnd(-.1,.1),.85,z+rnd(-.1,.1));lf.rotation.set(rnd(-.3,.3),0,rnd(-.3,.3));scene.add(lf)}}
 
-box(6,.25,3,mHoneyDark,SX,.125,SZ,false);colliders.push({x0:SX-1.2,x1:SX+1.2,z0:SZ+.15,z1:SZ+.75});
-box(1.7,1.0,.7,mDark,SX,.75,SZ+.45,false);box(1.8,.05,.8,mHoney,SX,1.27,SZ+.45);
-for(const dx of[-.45,.45])cyl(.2,.2,.03,mBlack,SX+dx,1.31,SZ+.4,24);
-box(.4,.05,.25,std({color:'#222',emissive:new T.Color('#2a8cff'),emissiveIntensity:.6}),SX,1.31,SZ+.4);
-for(const dx of[-2.6,2.6])box(.55,1.6,.55,mBlack,SX+dx,1.05,SZ+.9,true);
-const arch=new T.Mesh(new T.TorusGeometry(2.6,.11,8,48,Math.PI),mHoney);arch.position.set(SX,2.2,SZ-.9);scene.add(arch);
-for(const dx of[-2.6,2.6])box(.22,2.2,.22,mHoney,SX+dx,1.1,SZ-.9);
-{const n=110,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.PI*i/(n-1);pos[i*3]=SX+Math.cos(a)*2.6+rnd(-.1,.1);pos[i*3+1]=2.2+Math.sin(a)*2.6+rnd(-.1,.1);pos[i*3+2]=SZ-.8}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));scene.add(new T.Points(g,new T.PointsMaterial({color:'#ffd98a',size:.07,sizeAttenuation:true})));
- for(let i=0;i<38;i++){const a=Math.PI*i/37,l=new T.Mesh(new T.SphereGeometry(.15,6,5),std({color:'#2f5a2a',roughness:.9}));l.position.set(SX+Math.cos(a)*2.64,2.2+Math.sin(a)*2.64,SZ-.85);scene.add(l)}}
-// dance floor
-{const df=new T.Mesh(new T.PlaneGeometry(7,6),std({color:'#140d0a',roughness:.25,metalness:.3}));df.rotation.x=-Math.PI/2;df.position.set(SX,.006,-6.2);scene.add(df)}
-// secret entrance: a dark vestibule in the front-left corner
-const VX=-6.2,VZ=9;
-box(.16,H,D-VZ,mPlank,VX,H/2,(VZ+D)/2,true);          // side wall
-box(VX-1.3-XL,H,.16,mPlank,(XL+VX-1.3)/2,H/2,VZ,true); // inner wall, leaves a doorway near VX
-box(1.3,H-2.4,.16,mPlank,VX-.65,2.4+(H-2.4)/2,VZ);      // lintel over doorway
-const norTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#14100d';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.6)';for(let x=w/3;x<w;x+=w/3)g.fillRect(x-2,30,4,h)});
-{const n=new T.Mesh(new T.PlaneGeometry(1.3,.62),std({map:norTex,side:T.DoubleSide,roughness:1}));n.position.set(VX-.65,2.09,VZ);scene.add(n);logo(.42,VX-.65,2.1,VZ+.01,0)}
-box(1.2,2.4,.08,mHoneyDark,-8.1,1.2,D-.05);box(.06,.06,.06,mBrass,-7.6,1.1,D-.1);
-logo(.9,VX-.1,2.1,11,-Math.PI/2);
-for(const [x,z] of[[-9.5,12.4],[5.5,12.4],[-9.5,-12.4]]){box(.4,.5,.4,mDark,x,.25,z,true);for(let i=0;i<5;i++){const lf=new T.Mesh(new T.ConeGeometry(.1,.85,5),std({color:'#1f3a22'}));lf.position.set(x+rnd(-.1,.1),.85,z+rnd(-.1,.1));lf.rotation.set(rnd(-.3,.3),0,rnd(-.3,.3));scene.add(lf)}}
-
-// ---- big paper lanterns
+// ---- ceiling: fans with tulip glass, enamel pendant lamps, paper lanterns
+const fans=[];
+function fan(x,z){const g=new T.Group();g.position.set(x,H-.45,z);g.add(new T.Mesh(new T.CylinderGeometry(.09,.12,.14,12),mHoneyDark));const rod=new T.Mesh(new T.CylinderGeometry(.015,.015,.6,6),mBrass);rod.position.y=.37;g.add(rod);
+ const blades=new T.Group();for(let i=0;i<5;i++){const b=new T.Mesh(new T.BoxGeometry(.62,.015,.13),mHoneyDark);b.position.x=.38;const p=new T.Group();p.rotation.y=i*Math.PI*2/5;p.add(b);blades.add(p)}g.add(blades);
+ const tulip=std({color:'#f5c08a',emissive:new T.Color('#ff9a45'),emissiveIntensity:1.2,roughness:.3,side:T.DoubleSide});
+ for(let i=0;i<3;i++){const a=i*Math.PI*2/3,t=new T.Mesh(new T.CylinderGeometry(.08,.04,.13,10,1,true),tulip);t.position.set(Math.cos(a)*.15,-.15,Math.sin(a)*.15);g.add(t)}scene.add(g);fans.push(blades)}
+fan(-2.2,Q(450));fan(-1,Q(1000));fan(-1,Q(1350));
+const enamel=std({color:'#e8dcc0',roughness:.4,side:T.DoubleSide}),bulbM=std({color:'#000',emissive:new T.Color('#ffc27a'),emissiveIntensity:2.6});
+function pendant(x,z,y=2.5){const s=new T.Mesh(new T.ConeGeometry(.22,.16,20,1,true),enamel);s.position.set(x,y,z);scene.add(s);cyl(.05,.05,.04,bulbM,x,y-.06,z,10);cyl(.006,.006,ROOF-y,mBlack,x,(ROOF+y)/2,z,4)}
+for(const py of[265,582,864,1120,1375])pendant(TX,Q(py),2.35);
+for(let z=BZ0+.8;z<ZF;z+=2.6)pendant(BX-.15,z,2.55);
 const lanTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#ff7a4a';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,30,10,.35)';g.lineWidth=2;for(let y=4;y<h;y+=9){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}});
 const lanM=std({map:lanTex,emissive:new T.Color('#ff5a30'),emissiveMap:lanTex,emissiveIntensity:1.1,roughness:.9});
-for(const [x,y,z,r] of[[-3,4.4,-6,.75],[-6.5,4.0,1,.55],[0,4.3,3,.5],[-2.5,4.6,8,.6],[1.8,4.2,-3,.4],[-7.5,4.0,-9.5,.45],[-4,4.8,-1.5,.4]]){const m=new T.Mesh(new T.SphereGeometry(r,24,16),lanM);m.position.set(x,y,z);m.scale.y=.92;scene.add(m);cyl(.004,.004,ROOF-y-r,mBlack,x,y+r+(ROOF-y-r)/2-.2,z,4)}
-// moving-head lights for party mode
+for(const [x,y,z,r] of[[-.6,4.4,Q(470),.65],[.2,4.6,Q(800),.5],[-1.2,4.5,Q(1200),.55]]){const m=new T.Mesh(new T.SphereGeometry(r,24,16),lanM);m.position.set(x,y,z);m.scale.y=.92;scene.add(m);cyl(.004,.004,ROOF-y-r,mBlack,x,y+r+(ROOF-y-r)/2-.2,z,4)}
+// moving-head lights for party mode, over the open floor between the tables and the bar
 const heads=[];const beamM=new T.MeshBasicMaterial({color:'#5a5aff',transparent:true,opacity:.12,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
-for(const [x,z,c] of[[-6.5,-9,'#6a4bff'],[.5,-9,'#2a7bff'],[-6.5,-3.5,'#b04bff'],[.5,-3.5,'#2a7bff'],[-3,-1.5,'#ff4bd0']]){const g=new T.Group();g.position.set(x,ROOF-.6-(Math.abs(x-RM)/half)*(ROOF-H),z);const hd=new T.Mesh(new T.BoxGeometry(.22,.26,.22),mBlack);g.add(hd);const bg=new T.ConeGeometry(1.1,6,20,1,true);bg.translate(0,-3,0);const bm2=beamM.clone();bm2.color.set(c);const beam=new T.Mesh(bg,bm2);g.add(beam);scene.add(g);heads.push({g,beam,p:Math.random()*6})}
-// ---- lights (few, warm)
-scene.add(new T.AmbientLight('#4a2c1c',.5));
+for(const [x,z,c] of[[-.8,Q(420),'#6a4bff'],[2.2,Q(450),'#2a7bff'],[-.8,Q(900),'#b04bff'],[-.8,Q(1300),'#2a7bff']]){const g=new T.Group();g.position.set(x,ROOF-.6-(Math.abs(x-RM)/half)*(ROOF-H),z);g.add(new T.Mesh(new T.BoxGeometry(.22,.26,.22),mBlack));const bg=new T.ConeGeometry(1.1,6,20,1,true);bg.translate(0,-3,0);const m=beamM.clone();m.color.set(c);g.add(new T.Mesh(bg,m));scene.add(g);heads.push({g,p:Math.random()*6})}
+
+// ---- lights (kept few for phones)
+scene.add(new T.AmbientLight('#4a2c1c',.55));
 scene.add(new T.HemisphereLight('#ffb98a','#120805',.3));
 const pl=(c,i,d,x,y,z)=>{const l=new T.PointLight(c,i,d,2);l.position.set(x,y,z);scene.add(l);return l};
-const warmA=pl('#ffb35c',4,6,bx-.2,1.8,-5.5),warmB=pl('#ffb35c',4,6,bx-.2,1.8,1.5);
-const redL=pl('#ff3a26',3,12,-3,4,1.5);
-pl('#ff8a3c',3,8,XL+1.8,2.4,-2.5);pl('#ffb070',2.4,9,-3,3,6.5);pl('#c0302a',1.4,5,-8,2.6,11);
-const partyL=pl('#6a5aff',0,20,SX,4,-4),stageL=pl('#ffcf9a',2.2,7,SX,2.8,SZ+1.8);
+const warmA=pl('#ffb35c',4,7,BX-.3,2,Q(800)),warmB=pl('#ffb35c',4,7,BX-.3,2,Q(1300));
+pl('#ffb070',3.2,7,TX+.5,2.2,Q(420));pl('#ffb070',3.2,7,TX+.5,2.2,Q(1120));
+const redL=pl('#ff3a26',3,10,0,4,Q(700));
+pl('#ff7a3c',2.4,6,(NX+NX2)/2,2.2,NZ+1.2);pl('#c0302a',1.4,4,(DX0+DX1)/2,2.4,ZF+1.6);pl('#ffc58a',2,6,BX+1.6,2.4,Q(1100));
+const partyL=pl('#6a5aff',0,16,0,4,Q(700));
 function drawScreen(t){drawProj(t)}
+const D=Math.max(-ZB,VF);
 
 // ---- roles
 const ROLE={owner:{t:'Chủ quán',c:'#d9b25a'},bartender:{t:'Bartender',c:'#e9a54a'},server:{t:'Phục vụ',c:'#4fb3a9'},barback:{t:'Bar back',c:'#b49cff'},guest:{t:'Khách',c:'#e8e0d0'}};
@@ -366,14 +392,15 @@ class Avatar{
  remove(){scene.remove(this.g);this.el.remove()}
 }
 const me=new Avatar('Khách',myColor,true);
-function spawn(){me.x=me.tx=-7.3+Math.random()*.6;me.z=me.tz=10.8+Math.random()*1.2;me.r=Math.PI;yaw=Math.PI}
+function spawn(){me.x=me.tx=(DX0+DX1)/2+(Math.random()-.5)*.8;me.z=me.tz=VF-1.4+Math.random()*.6;me.r=Math.PI;yaw=Math.PI}
 
 // ---- movement + collision
 const R=.3;
-function collide(a,staff){a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.max(-D+R+.1,Math.min(D-R-.1,a.z));
+function collide(a,staff){a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.max(ZB+R+.1,Math.min(VF-R-.1,a.z));
  for(const c of colliders){if(c.staff&&staff)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
+if(location.search.includes('dbg'))window.__dbg={set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // joystick (left) + look (anywhere else)
@@ -476,7 +503,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(sock&&started&&myId&&now-lastSent>90){const k=me.x.toFixed(2)+','+me.z.toFixed(2)+','+me.r.toFixed(2);if(k!==sentKey){sock.emit('move',{x:+me.x.toFixed(2),z:+me.z.toFixed(2),r:+me.r.toFixed(2)});sentKey=k}lastSent=now}
  for(const a of others.values()){const k=Math.min(1,dt*8),moving=Math.hypot(a.tx-a.x,a.tz-a.z)>.02;a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;let dr=a.tr-a.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));a.r+=dr*k;a.g.position.set(a.x,moving?Math.abs(Math.sin(now*.012+a.bob))*.04:0,a.z);a.g.rotation.y=a.r}
  const dist=innerWidth<innerHeight?4.2:3.6;let cx=me.x-Math.sin(yaw)*dist*Math.cos(pitch),cz=me.z-Math.cos(yaw)*dist*Math.cos(pitch),cy=1.55+Math.sin(pitch)*dist;
- cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(-D+.25,Math.min(D-.25,cz));cy=Math.min(H-.2,cy);
+ cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy);
  if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));cam.lookAt(me.x,1.3,me.z);
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
