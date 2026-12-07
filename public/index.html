@@ -561,7 +561,7 @@ wall(XL,ZB,DRX0,ZB,mPlank);wall(DRX1,ZB,NX,ZB,mPlank);box(DRX1-DRX0,H-2.45,.1,mP
 // front wall with the entrance doorway, then a short dark vestibule outside it
 const DX0=-2.15,DX1=-.35;
 // the garden lies outside, to the right of the entrance hall, through a side door in the hall's right wall (must match GARDEN in server.js)
-const GX0=DX1+.4,GX1=9.5,GZ1=20,GD0=11.9,GD1=13.1;
+const GX0=DX1+.4,GX1=9.5,GZ1=20,GD0=11.45,GD1=13.75;
 wall(XL,ZF,DX0,ZF,mBrick);wall(DX1,ZF,XR,ZF,mBrick);box(DX1-DX0,H-2.5,.12,mBrick,(DX0+DX1)/2,2.5+(H-2.5)/2,ZF);
 wall(DX0-.4,ZF,DX0-.4,VF,mPlank);wall(GX0,ZF,GX0,GD0,mPlank);wall(GX0,GD1,GX0,VF,mPlank);box(.1,H-2.45,GD1-GD0,mPlank,GX0,2.45+(H-2.45)/2,(GD0+GD1)/2);wall(DX0-.4,VF,DX1+.4,VF,mPlank);
 {const c=new T.Mesh(new T.PlaneGeometry(DX1-DX0+.8,VF-ZF),std({color:'#0c0806'}));c.rotation.x=Math.PI/2;c.position.set((DX0+DX1)/2,H*.8,(ZF+VF)/2);scene.add(c)}
@@ -586,7 +586,7 @@ const SEATS=[];   // {id,x,z,kind}
 const SPOTS=[];   // chairs you can sit on: {id,x,z,ry,y,place}
 
 // ---- the L-shaped bar: long leg toward the entrance, short arm toward the DJ
-const BX=P(742),BW=1.0,BZ0=Q(605),ARMZ=Q(647),GATE0=XR-1.3;   // the opening between the short arm and the wall is the way in behind the bar
+const BX=P(742),BW=1.0,BZ0=Q(605),ARMZ=Q(647),GATE0=XR-1.8;   // the opening between the short arm and the wall is the way in behind the bar
 box(BW,1.05,ZF-BZ0,mHoneyDark,BX,.525,(BZ0+ZF)/2,true);
 box(BW+.25,.07,ZF-BZ0+.1,mHoney,BX-.05,1.07,(BZ0+ZF)/2);
 box(GATE0-(BX-BW/2),1.05,BW,mHoneyDark,(BX-BW/2+GATE0)/2,.525,ARMZ,true);
@@ -622,7 +622,7 @@ function barChair(id,x,z,ry){SPOTS.push({id,x,z,ry,y:.78,place:'Ghế '+id});con
  for(const [dx,dz] of[[-.2,-.18],[.2,-.18],[-.2,.18],[.2,.18]])add(new T.BoxGeometry(.035,.74,.035),mBlack,dx,.37,dz);
  add(new T.BoxGeometry(.44,.03,.03),mBrass,0,.28,.18);
  const tag=numTag(id,0,0,0);g.add(tag);tag.position.set(0,1.42,-.22);SEATS.push({id,x,z,kind:'bar'})}
-[[1,900],[2,825],[3,751]].forEach(([n,px])=>barChair(String(n).padStart(2,'0'),P(px),Q(579),0));
+[[1,843],[2,797],[3,751]].forEach(([n,px])=>barChair(String(n).padStart(2,'0'),P(px),Q(579),0));
 [648,742,829,918,1013,1101,1192,1284,1376,1473].forEach((py,i)=>barChair(String(i+4).padStart(2,'0'),P(661),Q(py),Math.PI/2));
 
 // ---- tables 14–18 along the left wall
@@ -871,7 +871,7 @@ const leafM=std({color:'#1c3a1e',roughness:.9}),leafM2=std({color:'#2b4d25',roug
 function tree(x,z,s=1){cyl(.09*s,.13*s,1.8*s,trunkM,x,.9*s,z,8);for(let i=0;i<6;i++){const l=new T.Mesh(new T.SphereGeometry(rnd(.45,.7)*s,10,8),i%2?leafM:leafM2);l.position.set(x+rnd(-.5,.5)*s,(1.9+rnd(0,.8))*s,z+rnd(-.5,.5)*s);scene.add(l)}colliders.push({x0:x-.2,x1:x+.2,z0:z-.2,z1:z+.2})}
 tree(GX1-.8,ZF+.9,1.1);tree(GX1-.9,GZ1-.9,1.25);tree(GX0+.9,GZ1-.8,1.15);
 function potPlant(x,z){box(.42,.42,.42,std({color:'#4a3626',roughness:.8}),x,.21,z,true);for(let i=0;i<6;i++){const lf=new T.Mesh(new T.ConeGeometry(.1,.9,5),leafM2);lf.position.set(x+rnd(-.12,.12),.8,z+rnd(-.12,.12));lf.rotation.set(rnd(-.35,.35),0,rnd(-.35,.35));scene.add(lf)}}
-potPlant(GX0+.4,ZF+.45);potPlant(XR+.3,ZF+.45);potPlant(GX1-.45,(ZF+GZ1)/2);
+potPlant(XR+.3,ZF+.45);potPlant(GX0+.45,GZ1-4.6);potPlant(GX1-.45,(ZF+GZ1)/2);
 // festoon lights strung across, on poles along the far fence
 const bulbGlow=std({color:'#000',emissive:new T.Color('#ffcf7a'),emissiveIntensity:2.2});
 {const pts=[];const poles=[[GX0+.3,GZ1-.3],[(GX0+GX1)/2,GZ1-.3],[GX1-.3,GZ1-.3]];for(const [x,z] of poles){cyl(.04,.05,3.1,trunkM,x,1.55,z,6)}
@@ -902,12 +902,12 @@ function bistro(n,cx,cz,ids){cyl(.36,.36,.03,std({color:'#e8e0d0',roughness:.4})
  ids.forEach((id,k)=>{const a=k*Math.PI*2/ids.length+.3,x=cx+Math.cos(a)*.72,z=cz+Math.sin(a)*.72,face=Math.atan2(cx-x,cz-z);SPOTS.push({id,x,z,ry:face,y:.47,place:'Khu vườn'});
   const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);const add=(geo,m,px,py,pz)=>{const q=new T.Mesh(geo,m);q.position.set(px,py,pz);g.add(q)};
   add(new T.CylinderGeometry(.2,.2,.04,14),mIron,0,.46,0);add(new T.CylinderGeometry(.21,.21,.03,14),mCushion,0,.49,0);add(new T.BoxGeometry(.4,.4,.03),mIron,0,.72,-.19);for(const [dx,dz] of[[-.14,-.14],[.14,-.14],[-.14,.14],[.14,.14]])add(new T.CylinderGeometry(.012,.012,.46,6),mIron,dx,.23,dz)})}
-bistro(1,1.7,ZF+1.6,['G5','G6']);bistro(2,7.6,ZF+1.7,['G7','G8','G9']);bistro(3,7.7,GZ1-2.4,['G10','G11']);bistro(4,1.6,GZ1-2.6,['G12','G13','G14']);
+bistro(1,3.6,ZF+1.5,['G5','G6']);bistro(2,7.6,ZF+1.7,['G7','G8','G9']);bistro(3,7.7,GZ1-2.4,['G10','G11']);bistro(4,1.6,GZ1-2.6,['G12','G13','G14']);
 // a long bench against the far fence
 box(2.6,.08,.5,std({color:'#6b4a2c',roughness:.7}),FPX,.45,GZ1-.45,true);for(const dx of[-1.1,0,1.1])box(.08,.42,.42,mIron,FPX+dx,.21,GZ1-.45);
 // smoking area sign
 const smkTex=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#1b140c';g.fillRect(0,0,w,h);g.strokeStyle='#c49a52';g.lineWidth=5;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#e8c98a';g.textAlign='center';g.font='600 46px "Playfair Display",serif';g.fillText('Khu vực hút thuốc',w/2,110);g.font='28px "Be Vietnam Pro",sans-serif';g.fillStyle='#d8c8a8';g.fillText('Smoking area · Garden 419',w/2,170)});
-{cyl(.035,.035,1.4,trunkM,GX0+.55,.7,ZF+2.6,6);const m=new T.Mesh(new T.PlaneGeometry(.8,.4),std({map:smkTex,roughness:.8,emissive:new T.Color('#ffffff'),emissiveMap:smkTex,emissiveIntensity:.25}));m.position.set(GX0+.58,1.45,ZF+2.6);m.rotation.y=Math.PI/2;scene.add(m)}
+{cyl(.035,.035,1.4,trunkM,GX0+.55,.7,GD1+.9,6);const m=new T.Mesh(new T.PlaneGeometry(.8,.4),std({map:smkTex,roughness:.8,emissive:new T.Color('#ffffff'),emissiveMap:smkTex,emissiveIntensity:.25}));m.position.set(GX0+.58,1.45,GD1+.9);m.rotation.y=Math.PI/2;scene.add(m)}
 // moving-head lights for party mode, over the open floor between the tables and the bar
 const heads=[];const beamM=new T.MeshBasicMaterial({color:'#5a5aff',transparent:true,opacity:.12,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
 for(const [x,z,c] of[[-.8,Q(420),'#6a4bff'],[2.2,Q(450),'#2a7bff'],[-.8,Q(900),'#b04bff'],[-.8,Q(1300),'#2a7bff']]){const g=new T.Group();g.position.set(x,ROOF-.6-(Math.abs(x-RM)/half)*(ROOF-H),z);g.add(new T.Mesh(new T.BoxGeometry(.22,.26,.22),mBlack));const bg=new T.ConeGeometry(1.1,6,20,1,true);bg.translate(0,-3,0);const m=beamM.clone();m.color.set(c);g.add(new T.Mesh(bg,m));scene.add(g);heads.push({g,p:Math.random()*6})}
@@ -1720,7 +1720,10 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  fnbTick(now);qualityTick(now);smokeTick(now,dt);cricketTick(now);if(mapOn&&now-mapT>250){mapT=now;drawMap()}
  const seated=!!mySeat,dist=seated?2.4:(innerWidth<innerHeight?4.2:3.6),pt=pitch,cyw=seated?yaw+.6:yaw;let cx=me.x-Math.sin(cyw)*dist*Math.cos(pt),cz=me.z-Math.cos(cyw)*dist*Math.cos(pt),cy=seated?2.0:1.55+Math.sin(pt)*dist;
  const atPk=atPoker();if(atPk){const dx=mySeat.x-PTX,dz=mySeat.z-PTZ,L=Math.hypot(dx,dz)||1,tall=innerWidth<innerHeight;cx=mySeat.x+dx/L*(tall?1.25:.9);cz=mySeat.z+dz/L*(tall?1.25:.9);cy=tall?3.9:2.7}
- if(zoneOf(me.x,me.z)==='g'){cx=Math.max(GX0+.2,Math.min(GX1-.2,cx));cz=Math.max(ZF+.3,Math.min(GZ1-.2,cz));cy=Math.min(5,cy)}else if(inPk(me)){cx=Math.max(PX0+.25,Math.min(PX1-.25,cx));cz=Math.max(PZ0+.25,Math.min(me.z>NZ2-.3?NZ:NZ2-.3,cz));cy=Math.min(PH-.2,cy)}else if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else{cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy)}
+ if(zoneOf(me.x,me.z)==='g'){cx=Math.max(GX0+.2,Math.min(GX1-.2,cx));cz=Math.max(ZF+.3,Math.min(GZ1-.2,cz));cy=Math.min(5,cy)}else if(inPk(me)){cx=Math.max(PX0+.25,Math.min(PX1-.25,cx));cz=Math.max(PZ0+.25,Math.min(me.z>NZ2-.3?NZ:NZ2-.3,cz));cy=Math.min(PH-.2,cy)}else if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else if(me.z>ZF){cx=Math.max(DX0-.4+.2,Math.min(GX0-.2,cx));if(!(cx>DX0+.1&&cx<DX1-.1))cz=Math.max(ZF+.2,cz);cz=Math.min(VF-.2,cz);cy=Math.min(H*.8-.15,cy)}   // entrance hall
+ else{cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy);
+  if(cx>NX){if(cx<NX2)cz=Math.max(cz,NZ+.25);else cz=Math.max(cz,NZ2+.25)}                     // don't look through the back walls of the DJ corner
+  if(cz>ZF-.2&&!(cx>DX0+.1&&cx<DX1-.1))cz=ZF-.2}
  roomTick(now,dt);
  if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));(atPk?(innerWidth<innerHeight?cam.lookAt(PTX+(mySeat.x-PTX)*.25,-1.1,PTZ+(mySeat.z-PTZ)*.25):cam.lookAt(PTX+(mySeat.x-PTX)*.3,.2,PTZ+(mySeat.z-PTZ)*.3)):mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(me.x,1.3,me.z));
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
