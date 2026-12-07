@@ -121,7 +121,26 @@ button,input{font:inherit;color:inherit}
 .npText b{display:block;font-size:13px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .npText small{font-size:12px;opacity:.65}
 .npBtns{display:flex;gap:6px;flex-wrap:wrap}
-@media(max-width:600px){#np{width:auto;max-width:224px}}
+#np .npIc{display:none}
+@media(max-width:600px){
+ /* phone: the player folds into a slim bar (tap it to open the video), so it doesn't cover the room or the chat */
+ #np{width:min(212px,54vw);max-width:none;padding:6px;gap:8px;border-radius:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;top:calc(max(10px,env(safe-area-inset-top)) + 44px);cursor:pointer}
+ #np #ytBox,#np iframe{width:60px;height:34px;border-radius:6px;pointer-events:none}
+ #np .npText{min-width:0}
+ #np .npText b{font-size:12px;-webkit-line-clamp:1;line-height:1.25}
+ #np .npText small{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #np .npBtns{display:none}
+ #np .npIc{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(243,230,211,.22);background:rgba(255,255,255,.06);color:#f3e6d3;padding:0;cursor:pointer}
+ #np .npIc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #np .npIc.tap{border-color:var(--amber);color:var(--amber);animation:pulse 1.4s infinite}
+ #np.amb{grid-template-columns:minmax(0,1fr) auto;padding:6px 6px 6px 12px;width:auto;max-width:54vw}
+ #np.big{display:flex;flex-direction:column;align-items:stretch;width:min(250px,66vw);padding:10px;gap:8px}
+ #np.big #ytBox,#np.big iframe{width:100%;height:auto;aspect-ratio:16/9;pointer-events:auto}
+ #np.big .npText b{-webkit-line-clamp:2;font-size:13px}
+ #np.big .npBtns{display:flex}
+ #np.big .npIc{display:none}
+ #log{width:min(300px,56vw);max-height:24vh;font-size:13px}
+}
 #hint{left:172px;bottom:max(16px,env(safe-area-inset-bottom));font-size:12px;opacity:.6;pointer-events:none;max-width:40vw}
 @media(max-width:700px){#hint{display:none}}
 </style>
@@ -137,6 +156,7 @@ button,input{font:inherit;color:inherit}
   <div id="ytBox"></div>
   <div class="npText"><b id="npTitle"></b><small id="npSub"></small></div>
   <div class="npBtns"><button class="mini" id="npTap" hidden>Chạm để nghe nhạc</button><button class="mini" id="npMute">Tắt nhạc</button></div>
+  <button class="npIc" id="npIc" type="button" aria-label="Tắt nhạc"><svg viewBox="0 0 24 24"><path id="npIcP" d="M4 9v6h4l5 4V5L8 9H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
 </div>
 <div class="hud" id="act" hidden></div>
 <div class="hud" id="quick">
@@ -959,9 +979,14 @@ function syncMusic(force){renderNP();renderDJ();if(!yt||!ytReady)return;const c=
  if(st!==YT.PlayerState.PLAYING&&st!==YT.PlayerState.BUFFERING){yt.playVideo();setTimeout(()=>{if(yt.getPlayerState()!==YT.PlayerState.PLAYING&&music.cur&&!music.cur.paused&&!musicOff){needTap=true;renderNP()}},1500)}
  const drift=Math.abs(yt.getCurrentTime()-targetPos());if(force||drift>2.5)yt.seekTo(targetPos(),true)}
 function renderNP(){const c=music.cur,np=$('#np');np.classList.toggle('amb',!c);
- if(!c){const show=started&&(AMB.on||musicOff);np.hidden=!show;if(!show)return;$('#npTitle').textContent='Chill 419 · nhạc nền';$('#npSub').textContent=musicOff?'Đang tắt trên máy bạn':'Nghe rõ nhất ở khu DJ';$('#npMute').textContent=musicOff?'Bật nhạc':'Tắt nhạc';$('#npTap').hidden=true;return}
+ if(!c){const show=started&&(AMB.on||musicOff);np.hidden=!show;if(!show)return;$('#npTitle').textContent='Chill 419 · nhạc nền';$('#npSub').textContent=musicOff?'Đang tắt trên máy bạn':'Nghe rõ nhất ở khu DJ';$('#npMute').textContent=musicOff?'Bật nhạc':'Tắt nhạc';$('#npTap').hidden=true;np.classList.remove('big');npIcon();return}
  np.hidden=false;$('#npTitle').textContent=c.title;
- $('#npSub').textContent=(c.paused?'Tạm dừng · ':'Đang phát · ')+'DJ '+c.by;$('#npMute').textContent=musicOff?'Bật nhạc':'Tắt nhạc';$('#npTap').hidden=!(needTap&&!musicOff)}
+ $('#npSub').textContent=(c.paused?'Tạm dừng · ':'Đang phát · ')+'DJ '+c.by;$('#npMute').textContent=musicOff?'Bật nhạc':'Tắt nhạc';$('#npTap').hidden=!(needTap&&!musicOff);npIcon()}
+function npIcon(){const ic=$('#npIc'),tap=!!(music.cur&&needTap&&!musicOff);ic.classList.toggle('tap',tap);
+ $('#npIcP').setAttribute('d',tap?'M8 5v14l11-7z':musicOff?'M4 9v6h4l5 4V5L8 9H4zM16 9l5 6M21 9l-5 6':'M4 9v6h4l5 4V5L8 9H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12');
+ ic.setAttribute('aria-label',tap?'Chạm để nghe nhạc':musicOff?'Bật nhạc':'Tắt nhạc')}
+$('#npIc').onclick=e=>{e.stopPropagation();if(music.cur&&needTap&&!musicOff)$('#npTap').onclick();else $('#npMute').onclick()};
+$('#np').addEventListener('click',e=>{if(innerWidth>600||e.target.closest('button')||$('#np').classList.contains('amb'))return;$('#np').classList.toggle('big')});
 $('#npMute').onclick=()=>{musicOff=!musicOff;store.set('419musicOff',musicOff?'1':null);if(!musicOff){loadYT();if(yt&&ytReady){ytVid=null;}}syncMusic(true)};
 $('#npTap').onclick=()=>{needTap=false;if(yt&&ytReady){yt.playVideo();syncMusic(true)}renderNP()};
 // the DJ panel, opened at the booth
