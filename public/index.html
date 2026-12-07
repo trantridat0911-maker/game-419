@@ -368,6 +368,13 @@ button,input{font:inherit;color:inherit}
 </aside>
 
 <style>
+#inapp{position:fixed;left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 4px);z-index:30;display:flex;justify-content:center}
+#inapp .in{width:min(440px,100%);padding:16px;border-radius:16px;background:#0e0a08;border:1px solid rgba(233,165,74,.55);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#inapp b{display:block;font-family:"Playfair Display",serif;font-size:19px;line-height:1.25;color:#f3e6d3}
+#inapp p{margin:6px 0 12px;font-size:14px;line-height:1.45;opacity:.85}
+#inapp .ib{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#inapp #inappGo{flex:1 1 100%;min-height:48px;border:0;border-radius:99px;background:var(--amber);color:#1a120e;font-weight:600;font-size:16px;cursor:pointer}
+#inapp[hidden]{display:none}
 #gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;overflow-y:auto;background:radial-gradient(90% 60% at 50% 105%,rgba(226,51,59,.32),transparent 62%),radial-gradient(60% 40% at 50% 0%,rgba(233,165,74,.12),transparent 70%),rgba(8,6,5,.88);backdrop-filter:blur(4px);touch-action:pan-y}
 #gate.hide{display:none}
 .card{width:min(400px,100%);text-align:center}
@@ -393,6 +400,10 @@ button,input{font:inherit;color:inherit}
 .how b{display:block;font-size:13px;color:var(--amber);margin-bottom:2px}
 .small{font-size:12px;opacity:.5;margin-top:14px}
 </style>
+<div id="inapp" hidden role="dialog" aria-labelledby="inappT"><div class="in">
+  <b id="inappT"></b><p id="inappP"></p>
+  <div class="ib"><button id="inappGo"></button><button class="mini" id="inappCopy">Chép link</button><button class="mini" id="inappX">Để sau</button></div>
+</div></div>
 <div id="gate"><div class="card">
   <img class="mark" src="/logo.png" alt="419 Saigon">
   <h1>Một đêm ở 419</h1>
@@ -895,13 +906,27 @@ function micError(e){const n=e&&e.name||'';
  if(n==='NotFoundError'||n==='OverconstrainedError')return 'Không tìm thấy micro trên thiết bị này.';
  if(n==='NotReadableError'||n==='AbortError')return 'Micro đang bị ứng dụng khác dùng (cuộc gọi, Zoom, ghi âm…). Tắt ứng dụng đó rồi bấm Micro lại.';
  return 'Chưa mở được micro. Hãy cho phép trang dùng micro trong cài đặt trình duyệt rồi thử lại.'}
+// ---- opened inside Instagram / Facebook / Messenger / Zalo / TikTok: offer to jump to the real browser in one tap
+const APPN=/Instagram/i.test(UA)?'Instagram':/Messenger/i.test(UA)?'Messenger':/FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)?'Facebook':/Zalo/i.test(UA)?'Zalo':/TikTok|musical_ly|Bytedance/i.test(UA)?'TikTok':/Line\//i.test(UA)?'LINE':'ứng dụng này',ANDROID=/Android/i.test(UA);
+function outsideUrl(){const u=new URL(location.href);u.hash='';if(!u.searchParams.get('from'))u.searchParams.set('from',APPN==='ứng dụng này'?'app':APPN.toLowerCase());return u}
+function showInapp(why){if(!INAPP)return;const br=ANDROID?'Chrome':'Safari';
+ $('#inappT').textContent='Đang mở trong '+APPN;
+ $('#inappP').textContent=(why||APPN+' giới hạn micro và nhạc trong game.')+' Mở bằng '+br+' để nói chuyện bằng giọng và nghe DJ trọn vẹn.';
+ $('#inappGo').textContent='Mở bằng '+br;$('#inapp').hidden=false}
+$('#inappGo').onclick=()=>{const u=outsideUrl(),url=u.toString();
+ if(ANDROID)location.href='intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+ else location.href='x-safari-'+url;   // iOS 17+: hands the page to Safari
+ setTimeout(()=>{if(!document.hidden)$('#inappP').textContent='Nếu '+(ANDROID?'Chrome':'Safari')+' chưa mở: bấm dấu ⋯ ở góc trên bên phải, chọn "Mở trong trình duyệt" (hoặc "Mở bằng trình duyệt ngoài"). Hoặc bấm Chép link rồi dán vào '+(ANDROID?'Chrome':'Safari')+'.'},1600)};
+$('#inappCopy').onclick=async()=>{const url=outsideUrl().toString();try{await navigator.clipboard.writeText(url);$('#inappCopy').textContent='Đã chép'}catch(e){prompt('Chép link này rồi dán vào trình duyệt:',url)}};
+$('#inappX').onclick=()=>{$('#inapp').hidden=true;try{sessionStorage.setItem('419inappX','1')}catch(e){}};
+try{if(INAPP&&!sessionStorage.getItem('419inappX'))showInapp()}catch(e){if(INAPP)showInapp()}
 async function setMic(on){
  if(on&&vmuted){logLine('','','Chủ quán đang tắt micro của bạn.',1);return}
  if(on&&!micStream){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){const t=INAPP?micError():'Trình duyệt này không hỗ trợ micro. Hãy mở quán bằng Safari hoặc Chrome bản mới.';logLine('','',t,1);toast(t);return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){const t=INAPP?micError():'Trình duyệt này không hỗ trợ micro. Hãy mở quán bằng Safari hoặc Chrome bản mới.';logLine('','',t,1);if(INAPP)showInapp(APPN+' không cho game dùng micro.');else toast(t);return}
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
   catch(e){if(e&&(e.name==='OverconstrainedError'||e.name==='NotReadableError'||e.name==='TypeError')){try{micStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e2){e=e2}}
-   if(!micStream){const t=micError(e);logLine('','',t,1);toast(t);return}}
+   if(!micStream){const t=micError(e);logLine('','',t,1);if(INAPP)showInapp(APPN+' không cho game dùng micro.');else toast(t);return}}
   ensureCtx();if(actx){const s=actx.createMediaStreamSource(micStream);myAn=actx.createAnalyser();myAn.fftSize=256;myAn.buf=new Uint8Array(256);s.connect(myAn)}
   micStream.getAudioTracks().forEach(t=>t.onended=()=>{micStream=null;micOn=false;relayStop();for(const id of [...vpeers.keys()])closePeer(id,true);sock&&sock.emit('voice',{mic:false});renderMic();logLine('','','Micro vừa bị ngắt (có cuộc gọi hoặc ứng dụng khác dùng micro). Bấm Micro để bật lại.',1)});
   for(const P of vpeers.values())for(const t of micStream.getAudioTracks())try{P.pc.addTrack(t,micStream)}catch(e){}}
