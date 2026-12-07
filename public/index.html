@@ -125,6 +125,14 @@ button,input{font:inherit;color:inherit}
 #pk .pkNote{font-size:10.5px;opacity:.5;text-align:center}
 body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 @media(max-width:600px){#pk{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 150px)}}
+#pst{position:fixed;inset:0;z-index:27;display:flex;align-items:center;justify-content:center;gap:6px;padding:16px;background:rgba(6,4,3,.92)}
+#pst[hidden]{display:none}
+#pst figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:min(560px,100%)}
+#pst img{max-width:100%;max-height:calc(100vh - 110px);border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#pst figcaption{font-size:14px;opacity:.8;text-align:center}
+#pstX{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,230,211,.25);background:rgba(0,0,0,.4);color:#f3e6d3;font-size:26px;cursor:pointer}
+.pstN{flex:0 0 auto;width:42px;height:64px;border-radius:12px;border:1px solid rgba(243,230,211,.2);background:rgba(0,0,0,.35);color:#f3e6d3;font-size:30px;cursor:pointer}
+@media(max-width:600px){.pstN{position:absolute;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 4px);height:48px}#pstP{left:16px}#pstNx{right:16px}#pst img{max-height:calc(100vh - 150px)}}
 #quick .emg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(400px,92vw)}
 #quick .emg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;padding:0 2px;border-radius:14px;border:1px solid rgba(233,165,74,.35);background:rgba(16,11,9,.92);cursor:pointer;font-size:11.5px;line-height:1.1;color:#f3e6d3}
 #quick .emg button b{font-size:22px;line-height:1;font-weight:400}
@@ -191,6 +199,7 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
   <button class="npIc" id="npIc" type="button" aria-label="Tắt nhạc"><svg viewBox="0 0 24 24"><path id="npIcP" d="M4 9v6h4l5 4V5L8 9H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
 </div>
 <div class="hud" id="act" hidden></div>
+<div id="pst" hidden role="dialog" aria-label="Poster"><button id="pstX" aria-label="Đóng">×</button><button class="pstN" id="pstP" aria-label="Poster trước">‹</button><figure><img id="pstImg" alt=""><figcaption id="pstCap"></figcaption></figure><button class="pstN" id="pstNx" aria-label="Poster sau">›</button></div>
 <div class="hud" id="pk" hidden aria-label="Bàn poker">
   <div class="pkTop"><div id="pkBoard" class="pcs"></div><b id="pkPot"></b></div>
   <div class="pkMe"><div id="pkHole" class="pcs big"></div><div class="pkInfo"><b id="pkChips"></b><small id="pkStatus"></small></div><button class="mini" id="pkLeave">Rời bàn</button></div>
@@ -640,7 +649,14 @@ const logoTex=new T.TextureLoader().load('/logo.png');logoTex.encoding=T.sRGBEnc
 const logoMat=new T.MeshBasicMaterial({map:logoTex,transparent:true,color:'#fff4e2',depthWrite:false});
 function logo(size,x,y,z,ry){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;const bd=new T.Mesh(new T.PlaneGeometry(size*1.15,size*1.15),mBlack);bd.position.z=-.01;const l=new T.Mesh(new T.PlaneGeometry(size,size),logoMat);g.add(bd,l);scene.add(g);return g}
 logo(1.1,2.4,3.35,NZ+.03,0);
-logo(.9,XL+.05,2.75,Q(900),Math.PI/2);       // above the mirror
+// ---- this week's posters, pasted on the brick wall across from the bar, above the mirror.
+// To change them: replace the images in public/posters/ and edit public/posters/posters.json (order = back of the bar to the door).
+const POSTER_SLOTS=[{z:-.9,w:1.0},{z:1.8,w:1.0},{z:4.5,w:1.2},{z:7.2,w:1.0},{z:9.9,w:1.0}],POSTERS=[];
+{const tapeM=std({color:'#e8dcc0',roughness:.9,transparent:true,opacity:.85}),L=new T.TextureLoader();
+ fetch('/posters/posters.json').then(r=>r.json()).then(list=>list.slice(0,POSTER_SLOTS.length).forEach((p,i)=>{const S=POSTER_SLOTS[i],h=S.w*1.25,tex=L.load('/posters/'+p.f+'-sm.jpg');tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
+  const m=new T.Mesh(new T.PlaneGeometry(S.w,h),std({map:tex,roughness:.85,emissive:new T.Color('#ffffff'),emissiveMap:tex,emissiveIntensity:.3}));m.position.set(XL+.025,2.95,S.z);m.rotation.y=Math.PI/2;m.rotateZ((i%2?1:-1)*.012);scene.add(m);
+  for(const sz of[-1,1]){const t=new T.Mesh(new T.PlaneGeometry(.13,.04),tapeM);t.position.set(XL+.03,2.95+h/2-.015,S.z+sz*(S.w/2-.05));t.rotation.y=Math.PI/2;t.rotateZ(-sz*.6);scene.add(t)}
+  POSTERS.push({z:S.z,f:p.f,t:p.t||''})})).catch(()=>{})}
 logo(.7,DX0-.38,2.1,ZF+1.6,Math.PI/2);        // inside the entrance vestibule
 logo(.5,(DX0+DX1)/2,2.95,ZF+.07,0);           // over the doorway, seen when arriving
 const norTex=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#14100d';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.6)';for(let x=w/3;x<w;x+=w/3)g.fillRect(x-2,16,4,h)});
@@ -1386,6 +1402,7 @@ function actions(){const A=[],r=myRole,L=ORD.list;
  const atDoor=Math.hypot(me.x-DRC,me.z-ZB)<1.6;
  if(atDoor&&!inRm(me)&&!roomOK())A.push(['Phòng họp riêng',()=>toast('Phòng họp riêng của chủ quán. Chỉ khách được chủ quán mời mới vào được.'),1]);
  if(myRole==='owner'&&(inRm(me)||atDoor)&&!mySeat)A.push(['Mời khách vào phòng',()=>{$('#own').classList.add('open');renderPeople();$('#pPeople').scrollIntoView({block:'center'})},1]);
+ const pi=POSTERS.findIndex(p=>me.x<XL+2.4&&Math.abs(me.z-p.z)<1.35&&zoneOf(me.x,me.z)==='b');if(pi>=0&&!mySeat)A.push(['Xem poster',()=>openPoster(pi),1]);
  if(mySeat){if(!atPoker())A.push(['Đứng dậy',stand,1])}else{const s=nearestSpot();if(s)A.push(['Ngồi · '+s.place,()=>sit(s)])}
  return A.slice(0,2)}
 function fnbTick(now){
@@ -1462,6 +1479,13 @@ for(const b of document.querySelectorAll('#pk .pkPre button[data-f]'))b.onclick=
 $('#pkGo').onclick=()=>{sock.emit('pk:act',{a:'raise',to:+$('#pkAmt').value});$('#pkRaiseBox').hidden=true};
 $('#pkLeave').onclick=()=>{stand();renderPk()};
 
+// ---- poster viewer
+let pstI=0;
+function openPoster(i){if(!POSTERS.length)return;pstI=(i+POSTERS.length)%POSTERS.length;const p=POSTERS[pstI];$('#pstImg').src='/posters/'+p.f+'.jpg';$('#pstImg').alt=p.t;$('#pstCap').textContent=p.t;$('#pst').hidden=false}
+$('#pstX').onclick=()=>{$('#pst').hidden=true};$('#pst').onclick=e=>{if(e.target.id==='pst')$('#pst').hidden=true};
+$('#pstP').onclick=()=>openPoster(pstI-1);$('#pstNx').onclick=()=>openPoster(pstI+1);
+addEventListener('keydown',e=>{if($('#pst').hidden)return;if(e.key==='Escape')$('#pst').hidden=true;if(e.key==='ArrowLeft')openPoster(pstI-1);if(e.key==='ArrowRight')openPoster(pstI+1)});
+{let sx=null;$('#pst').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('#pst').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)openPoster(pstI+(dx<0?1:-1));sx=null})}
 // ---- menu window
 function openMenu(tab){$('#menu').hidden=false;renderMenu(tab||'drinks');$('#menuClose').focus()}
 $('#menuBtn').onclick=()=>openMenu(menuTab==='orig'?'drinks':menuTab);

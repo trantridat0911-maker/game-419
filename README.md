@@ -106,3 +106,8 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 
 - Ở cổng vào (và trong quán: Chat → Đổi nhân vật) bấm "Chọn nhân vật": xem trước 3D xoay được, chọn Phong cách (Quý ông, Quý cô, Chàng trai, Cô gái, Dân chơi), Dáng người (Mảnh, Vừa, Vạm vỡ, Mũm mĩm, Nấm lùn), Tóc (6 kiểu) và màu tóc, Mũ (Fedora, Mũ chóp, Beret, Lưỡi trai, Mũ len), Phụ kiện (Kính, Kính râm, Ria mép, Nơ, Vòng cổ, Tai nghe), màu da, màu trang phục (12 màu). Có nút Ngẫu nhiên.
 - Máy nhớ nhân vật cho lần sau. Nhân viên vẫn mặc đồng phục đen có huy hiệu khi vào ca, giữ nguyên dáng, tóc, mũ, phụ kiện.
+
+## Poster sự kiện
+
+- 5 poster dán trên tường gạch đối diện quầy bar, phía trên gương (từ cuối quán ra cửa: Thứ Tư, Thứ Năm, Lịch tuần ở giữa, Thứ Sáu, Thứ Bảy). Đứng gần bấm "Xem poster" để xem to, vuốt hoặc bấm mũi tên để chuyển.
+- Đổi poster tuần mới: thay ảnh trong public/posters/ (mỗi poster 2 bản: tên.jpg bản to 1024×1280 và tên-sm.jpg bản 512×640 để dán lên tường) và sửa public/posters/posters.json (thứ tự từ cuối quán ra cửa, tối đa 5).
