@@ -101,3 +101,8 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Bàn Texas Hold'em No-Limit 9 ghế: đến gần ghế bấm "Ngồi · Bàn poker" là vào bàn, từ 2 người là tự chia bài. Blind 50/100, mỗi người 10.000 chip ảo khi ngồi lần đầu, hết chip tự nạp lại. Chip ảo để chơi vui, không quy đổi thành tiền.
 - Máy chủ chia bài (xáo bằng crypto), giữ bài riêng của từng người, tính side pot và so bài. Mỗi lượt 30 giây, hết giờ tự xem bài hoặc bỏ bài. Rời bàn giữa ván là bỏ bài.
 - Chip mất khi máy chủ khởi động lại (như các dữ liệu khác trong bộ nhớ).
+
+## Nhân vật
+
+- Ở cổng vào (và trong quán: Chat → Đổi nhân vật) bấm "Chọn nhân vật": xem trước 3D xoay được, chọn Phong cách (Quý ông, Quý cô, Chàng trai, Cô gái, Dân chơi), Dáng người (Mảnh, Vừa, Vạm vỡ, Mũm mĩm, Nấm lùn), Tóc (6 kiểu) và màu tóc, Mũ (Fedora, Mũ chóp, Beret, Lưỡi trai, Mũ len), Phụ kiện (Kính, Kính râm, Ria mép, Nơ, Vòng cổ, Tai nghe), màu da, màu trang phục (12 màu). Có nút Ngẫu nhiên.
+- Máy nhớ nhân vật cho lần sau. Nhân viên vẫn mặc đồng phục đen có huy hiệu khi vào ca, giữ nguyên dáng, tóc, mũ, phụ kiện.

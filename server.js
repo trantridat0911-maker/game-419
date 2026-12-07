@@ -46,6 +46,9 @@ const mayEnter = p => p.role === 'owner' || roomPass.has(p.id);
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0));
 const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').trim().slice(0, max);
+// Nhân vật: phong cách, dáng, tóc, màu tóc, mũ, phụ kiện, màu da (chỉ số nhỏ, kiểm tra từng ô).
+const LOOK_MAX = { s: 5, b: 5, h: 6, hc: 6, t: 6, a: 7, k: 5 };
+const look = l => { const o = {}; for (const [k, m] of Object.entries(LOOK_MAX)) { const v = l && l[k]; o[k] = Number.isInteger(v) && v >= 0 && v < m ? v : (k === 's' ? 2 : k === 'b' || k === 'h' || k === 'k' ? 1 : 0); } return o; };
 const color = c => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? c : '#e8e0d0';
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const sign = data => crypto.createHmac('sha256', OWNER_KEY).update(data).digest('base64url').slice(0, 16);
@@ -61,7 +64,7 @@ function readCode(code) {
   try { const d = JSON.parse(Buffer.from(body, 'base64url').toString()); return ROLES.includes(d.r) && d.r !== 'guest' ? { n: clean(d.n, 18), role: d.r, sig } : null; }
   catch { return null; }
 }
-const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null, rm: inRoom(p), rp: p.role === 'owner' || roomPass.has(p.id) });
+const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null, lk: p.lk, rm: inRoom(p), rp: p.role === 'owner' || roomPass.has(p.id) });
 const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
 const poker = require('./poker')(io, { players, clean, inPoker });
@@ -125,7 +128,7 @@ io.on('connection', socket => {
     else if (d?.staffCode) { const s = readCode(d.staffCode); if (s) { role = s.role; n = s.n; sig = s.sig; } else socket.emit('badcode'); }
     if (role === 'guest' && !state.open) return socket.emit('closed');
     if (role === 'guest' && players.size >= MAX_PLAYERS) return socket.emit('full');
-    const p = { id: socket.id, n, c: color(d?.c), role, sig,
+    const p = { id: socket.id, n, c: color(d?.c), lk: look(d?.lk), role, sig,
       x: 0, z: 0, r: clamp(d?.r, -7, 7) };
     const pos = place(p, d?.x, d?.z); p.x = pos.x; p.z = pos.z;
     players.set(socket.id, p);
@@ -148,7 +151,7 @@ io.on('connection', socket => {
   socket.on('look', d => {
     const p = players.get(socket.id); if (!p) return;
     if (p.role === 'guest' || p.role === 'owner') p.n = clean(d?.n, 18) || p.n;   // tên nhân viên cố định theo mã
-    p.c = color(d?.c);
+    p.c = color(d?.c); if (d?.lk) p.lk = look(d.lk);
     io.emit('player', pub(p));
   });
 

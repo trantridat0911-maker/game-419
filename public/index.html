@@ -200,7 +200,7 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
   <small class="pkNote">Chip ảo để chơi vui, không quy đổi thành tiền.</small>
 </div>
 <div class="hud" id="quick">
-  <div class="row"><button class="em" id="shareBtn">Mời bạn vào quán</button></div>
+  <div class="row"><button class="em" id="lookBtn2">Đổi nhân vật</button><button class="em" id="shareBtn">Mời bạn vào quán</button></div>
   <div class="emg" id="emg" aria-label="Biểu cảm"></div>
   <div class="row"><button class="q">Chào mọi người</button><button class="q">Ra quầy làm ly không?</button><button class="q">Bài này hay quá</button><button class="q">Cho mình xem menu</button></div>
   <form id="say"><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
@@ -418,6 +418,30 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 .card label{display:block;text-align:left;font-size:13px;opacity:.75;margin-bottom:6px}
 #nm{width:100%;height:50px;border-radius:12px;border:1px solid rgba(243,230,211,.25);background:rgba(0,0,0,.45);padding:0 14px;font-size:16px;margin-bottom:14px}
 #nm:focus,#code:focus{outline:2px solid var(--amber);outline-offset:1px}
+#lookRow{display:flex;align-items:center;gap:14px;margin:4px 0 18px;text-align:left}
+#pvSlot{width:110px;height:140px;flex:0 0 auto;border-radius:14px;background:radial-gradient(70% 60% at 50% 70%,rgba(233,165,74,.18),transparent 70%),rgba(255,255,255,.03);border:1px solid rgba(243,230,211,.12);overflow:hidden}
+#pvSlot canvas,#lkPv canvas{width:100%!important;height:100%!important;display:block}
+#lookRow .lr{display:flex;flex-direction:column;gap:4px;min-width:0}
+#lookRow b{font-size:16px}#lookRow small{font-size:12.5px;opacity:.65}
+.lkBtn{margin-top:6px;align-self:flex-start;min-height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--amber);background:rgba(233,165,74,.14);color:#f3e6d3;font-size:15px;font-weight:600;cursor:pointer}
+#lookEd{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:#0a0706}
+#lookEd[hidden]{display:none}
+#lkPv{height:min(36vh,320px);flex:0 0 auto;background:radial-gradient(60% 70% at 50% 75%,rgba(233,165,74,.2),transparent 70%)}
+#lkHead{display:flex;align-items:baseline;justify-content:space-between;padding:12px 16px 4px;gap:10px}
+#lkHead h2{font-family:"Playfair Display",serif;font-size:26px;margin:0}
+#lkHead small{opacity:.6;font-size:12.5px}
+#lkBody{flex:1;overflow-y:auto;padding:4px 16px 16px;-webkit-overflow-scrolling:touch}
+.lkG{margin:12px 0 0}.lkG>span{display:block;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;opacity:.6;margin-bottom:7px}
+.lkO{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.lkO::-webkit-scrollbar{display:none}
+.lkO button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(243,230,211,.2);background:rgba(255,255,255,.04);color:#f3e6d3;font-size:14px;cursor:pointer;white-space:nowrap}
+.lkO button[aria-pressed=true]{border-color:var(--amber);background:rgba(233,165,74,.22);font-weight:600}
+.lkO button.sw{width:40px;min-height:40px;padding:0;border-radius:50%;border:2px solid transparent}
+.lkO button.sw[aria-pressed=true]{border-color:#f3e6d3;box-shadow:0 0 0 3px rgba(243,230,211,.2)}
+#lkFoot{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(243,230,211,.1)}
+#lkFoot button{flex:1;min-height:50px;border-radius:99px;font-size:16px;font-weight:600;cursor:pointer}
+#lkRand{border:1px solid rgba(243,230,211,.25);background:transparent;color:#f3e6d3}
+#lkDone{border:0;background:var(--amber);color:#1a120e}
+@media(min-width:760px){#lookEd{left:auto;width:420px;border-left:1px solid rgba(217,178,90,.35)}}
 #sw{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
 #sw button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer}
 #sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px rgba(243,230,211,.2)}
@@ -433,6 +457,12 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 .how b{display:block;font-size:13px;color:var(--amber);margin-bottom:2px}
 .small{font-size:12px;opacity:.5;margin-top:14px}
 </style>
+<div id="lookEd" hidden role="dialog" aria-labelledby="lkTitle">
+  <div id="lkPv"></div>
+  <div id="lkHead"><h2 id="lkTitle">Nhân vật của bạn</h2><small>Kéo để xoay</small></div>
+  <div id="lkBody"></div>
+  <div id="lkFoot"><button id="lkRand" type="button">🎲 Ngẫu nhiên</button><button id="lkDone" type="button">Xong</button></div>
+</div>
 <div id="gate"><div class="card">
   <img class="mark" src="/logo.png" alt="419 Saigon">
   <h1>Một đêm ở 419</h1>
@@ -440,7 +470,7 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
   <p class="lede">Quán cocktail ẩn mình ở Sài Gòn, mở cửa trên mạng. Gặp bạn bè, nghe DJ, gọi một ly từ menu thật của quán.</p>
   <label for="nm">Tên của bạn trong quán</label>
   <input id="nm" maxlength="18" placeholder="Ví dụ: Dino" autocomplete="off">
-  <div id="sw" role="group" aria-label="Màu nhân vật"></div>
+  <div id="lookRow"><div id="pvSlot"></div><div class="lr"><b id="lookSum"></b><small>Phong cách, dáng người, tóc, mũ, phụ kiện</small><button type="button" class="lkBtn" id="lookBtn">Chọn nhân vật</button></div></div>
   <details><summary>Nhân viên hoặc chủ quán 419?</summary><input id="code" placeholder="Dán mã nhân viên hoặc khóa chủ quán" autocomplete="off"></details>
   <p id="gateMsg"></p>
   <button id="go">Đẩy cửa bước vào</button>
@@ -453,12 +483,10 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 <script>
 {
 const $=s=>document.querySelector(s);
-const COLORS=['#e9a54a','#e2333b','#4fb3a9','#8e7cf0','#e8e0d0','#6fa8ff'];
+const COLORS=['#e9a54a','#e2333b','#4fb3a9','#8e7cf0','#e8e0d0','#6fa8ff','#1c2a44','#6a1622','#2f4a2a','#151515','#c9a27a','#e58fb0'];
 let myName='', myColor=COLORS[Math.floor(Math.random()*COLORS.length)];
-try{myName=localStorage.getItem('419n')||'';myColor=localStorage.getItem('419c')||myColor}catch(e){}
+let myLook=null;try{myName=localStorage.getItem('419n')||'';myColor=localStorage.getItem('419c')||myColor;myLook=JSON.parse(localStorage.getItem('419look')||'null')}catch(e){}
 $('#nm').value=myName;
-$('#sw').innerHTML=COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Màu ${c}" aria-pressed="${c===myColor}"></button>`).join('');
-$('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;myColor=b.dataset.c;$('#sw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(window.__me)__me.setColor(myColor)};
 
 if(!window.THREE){$('#net').textContent='Không tải được 3D';}
 const T=THREE;
@@ -820,29 +848,80 @@ const D=Math.max(-ZB,VF);
 const ROLE={owner:{t:'Chủ quán',c:'#d9b25a'},bartender:{t:'Bartender',c:'#e9a54a'},server:{t:'Phục vụ',c:'#4fb3a9'},barback:{t:'Bar back',c:'#b49cff'},dj:{t:'DJ',c:'#ff5aa0'},dealer:{t:'Dealer',c:'#3ecf6e'},guest:{t:'Khách',c:'#e8e0d0'}};
 const isStaffRole=r=>r&&r!=='guest';
 
-// ---- avatars
-const bodyG=new T.CylinderGeometry(.2,.27,.95,16);bodyG.translate(0,.75,0);
-const headG=new T.SphereGeometry(.17,18,14);headG.translate(0,1.4,0);
-const visorG=new T.BoxGeometry(.2,.06,.06);visorG.translate(0,1.42,.15);
-const badgeG=new T.BoxGeometry(.12,.08,.03);badgeG.translate(.08,1.02,.22);
-const collarG=new T.TorusGeometry(.17,.025,6,20);collarG.rotateX(Math.PI/2);collarG.translate(0,1.22,0);
+// ---- avatars: built from a look (style, build, hair, hat, accessory, skin, outfit colour), all in the bar's palette
+const LOOK_STYLE=['Quý ông','Quý cô','Chàng trai','Cô gái','Dân chơi'],LOOK_BUILD=['Mảnh','Vừa','Vạm vỡ','Mũm mĩm','Nấm lùn'],
+ LOOK_HAIR=['Trọc','Ngắn','Dài','Búi','Xoăn','Đuôi ngựa'],LOOK_HAT=['Không','Fedora','Mũ chóp','Beret','Lưỡi trai','Mũ len'],
+ LOOK_ACC=['Không','Kính','Kính râm','Ria mép','Nơ','Vòng cổ','Tai nghe'],
+ SKIN=['#f3d9c2','#e6bb94','#c68e60','#96613d','#5c3922'],HAIRC=['#15100c','#4a2c1a','#9a6634','#d8b46a','#8a2a1e','#cfcac2'],HAIRN=['Đen','Nâu','Hạt dẻ','Vàng','Đỏ','Bạch kim'];
+const BUILD=[{w:.82,d:.85,h:1.06,hs:1},{w:1,d:1,h:1,hs:1},{w:1.28,d:1.12,h:1.06,hs:1},{w:1.36,d:1.3,h:.97,hs:1.05,belly:1},{w:1.12,d:1.08,h:.72,hs:1.32}];
+const normLook=l=>{const n=(v,m,d)=>Number.isInteger(v)&&v>=0&&v<m?v:d;l=l||{};return{s:n(l.s,5,2),b:n(l.b,5,1),h:n(l.h,6,1),hc:n(l.hc,6,0),t:n(l.t,6,0),a:n(l.a,7,0),k:n(l.k,5,1)}};
+function randomLook(){const r=n=>Math.random()*n|0,s=r(5),fem=s===1||s===3;return{s,b:Math.random()<.55?1:r(5),h:fem?[2,3,5,4][r(4)]:[1,1,4,0,2][r(5)],hc:Math.random()<.6?r(3):r(6),t:Math.random()<.6?0:1+r(5),a:Math.random()<.55?0:1+r(6),k:r(5)}}
+const GC=new Map(),G=(k,f)=>{let g=GC.get(k);if(!g){g=f();GC.set(k,g)}return g};
+const mShoe=std({color:'#120d0a',roughness:.4}),mTrou=std({color:'#1b1715',roughness:.7}),mJean=std({color:'#2b3a55',roughness:.8}),mLeatherJ=std({color:'#1c1714',roughness:.3,metalness:.1}),
+ mEye=new T.MeshBasicMaterial({color:'#1a120e'}),mShirt=std({color:'#f1ece2',roughness:.6}),mTie=std({color:'#5a1420',roughness:.5}),mGold=std({color:'#d9b25a',roughness:.3,metalness:.8}),
+ mHatD=std({color:'#17120f',roughness:.55}),mBeret=std({color:'#3a1218',roughness:.8}),mShade=std({color:'#0a0a0a',roughness:.1,metalness:.6});
+function buildFigure(root,lk,outfit,uniform){
+ for(const c of [...root.children])root.remove(c);
+ const L=normLook(lk),B=BUILD[L.b],oc=uniform||outfit,out=std({color:oc,roughness:.55}),skin=std({color:SKIN[L.k],roughness:.6}),hair=std({color:HAIRC[L.hc],roughness:.75});
+ const add=(par,geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const k=new T.Mesh(geo,m);k.position.set(x,y,z);k.rotation.set(rx,ry,rz);par.add(k);return k};
+ const cylG=(rt,rb,h,seg=14)=>G('c'+rt+'_'+rb+'_'+h+'_'+seg,()=>new T.CylinderGeometry(rt,rb,h,seg));
+ const sphG=(r,ws=14,hs=10,ts=Math.PI)=>G('s'+r+'_'+ws+'_'+hs+'_'+ts,()=>new T.SphereGeometry(r,ws,hs,0,Math.PI*2,0,ts));
+ const boxG=(x,y,z)=>G('b'+x+'_'+y+'_'+z,()=>new T.BoxGeometry(x,y,z));
+ const fig=new T.Group();fig.scale.set(B.w,B.h,B.d);root.add(fig);
+ const s=L.s,dress=s===1,girl=s===3,bare=dress||girl,legTop=dress?.42:girl?.56:.6,legM=bare?skin:s===2?mJean:mTrou,legR=bare?.048:.068;
+ for(const sx of[-1,1]){add(fig,cylG(legR,legR*.9,legTop),legM,sx*.085,legTop/2,0);add(fig,boxG(.09,.05,.17),mShoe,sx*.085,.025,.035)}
+ let torso=out;
+ if(dress){add(fig,cylG(.15,.17,.3),out,0,1.07,0);add(fig,cylG(.17,.34,.62,18),out,0,.66,0)}
+ else if(girl){add(fig,cylG(.17,.17,.38),out,0,1.03,0);add(fig,cylG(.18,.27,.34,18),std({color:new T.Color(oc).multiplyScalar(.45),roughness:.6}),0,.7,0)}
+ else{torso=s===4&&!uniform?mLeatherJ:out;const h=1.25-legTop;add(fig,cylG(.2,.19,h),torso,0,legTop+h/2,0);
+  if(s===0){add(fig,boxG(.09,.24,.012),mShirt,0,1.08,.198);if(L.a!==4)add(fig,boxG(.035,.2,.014),mTie,0,1.05,.206)}
+  if(s===4&&!uniform)add(fig,boxG(.11,.34,.012),out,0,1.02,.197);
+  if(s===2)add(fig,G('hem',()=>new T.TorusGeometry(.195,.012,6,20)),out,0,legTop+.02,0,Math.PI/2)}
+ if(B.belly)add(fig,sphG(.22,16,12),bare?out:torso,0,.84,.07);
+ const sleeve=bare?skin:torso;
+ for(const sx of[-1,1]){add(fig,cylG(.055,.05,.5),sleeve,sx*.245,.95,0,0,0,sx*.08);add(fig,sphG(.05,10,8),skin,sx*.265,.68,.01)}
+ add(fig,cylG(.06,.065,.08),skin,0,1.26,0);
+ const badgeM=new T.MeshBasicMaterial({color:'#fff'}),badge=add(fig,boxG(.12,.08,.03),badgeM,.08,1.02,.205),collar=add(fig,G('collar',()=>new T.TorusGeometry(.17,.025,6,20)),badgeM,0,1.22,0,Math.PI/2);
+ if(L.a===4){for(const sx of[-1,1])add(fig,G('bow',()=>new T.ConeGeometry(.04,.07,8)),s===0?mHatD:mTie,sx*.04,1.21,.2,0,0,sx*Math.PI/2);add(fig,sphG(.018,8,6),s===0?mHatD:mTie,0,1.21,.205)}
+ if(L.a===5)add(fig,G('neck',()=>new T.TorusGeometry(.12,.008,6,24)),mGold,0,1.19,.03,Math.PI/2-.35);
+ // head: face, hair, hat, face accessories
+ const hd=new T.Group(),hy=1.3*B.h+.17*B.hs;hd.position.y=hy;hd.scale.setScalar(B.hs);root.add(hd);
+ add(hd,sphG(.17,18,14),skin,0,0,0);
+ for(const sx of[-1,1])add(hd,sphG(.021,8,6),mEye,sx*.06,.02,.152);
+ add(hd,G('smile',()=>new T.TorusGeometry(.032,.006,4,10,Math.PI)),mEye,0,-.045,.156,0,0,Math.PI);
+ const cap=()=>add(hd,sphG(.181,16,10,Math.PI*.44),hair,0,.012,-.012,-.32);
+ if(L.h>0)cap();
+ if(L.h===2){add(hd,boxG(.33,.36,.1),hair,0,-.13,-.11);for(const sx of[-1,1])add(hd,boxG(.05,.26,.16),hair,sx*.155,-.08,-.03)}
+ if(L.h===3)add(hd,sphG(.075,12,8),hair,0,.15,-.1);
+ if(L.h===4){for(let i=0;i<9;i++){const a=i/9*Math.PI*2;add(hd,sphG(.058,8,6),hair,Math.cos(a)*.13,.1,Math.sin(a)*.13-.025)}add(hd,sphG(.07,8,6),hair,0,.16,-.02)}
+ if(L.h===5){add(hd,G('pony',()=>new T.ConeGeometry(.055,.3,10)),hair,0,-.06,-.21,Math.PI-.45);add(hd,sphG(.03,8,6),mTie,0,.04,-.17)}
+ let hatH=0;
+ if(L.t===1){add(hd,cylG(.27,.27,.015,24),mHatD,0,.1,0);add(hd,cylG(.13,.15,.14,18),mHatD,0,.17,0);add(hd,cylG(.152,.152,.03,18),out,0,.12,0);hatH=.13}
+ if(L.t===2){add(hd,cylG(.25,.25,.015,24),mHatD,0,.11,0);add(hd,cylG(.14,.14,.32,18),mHatD,0,.27,0);add(hd,cylG(.142,.142,.04,18),mTie,0,.15,0);hatH=.34}
+ if(L.t===3){const b=add(hd,sphG(.2,16,10),mBeret,.02,.15,-.01,0,0,.22);b.scale.set(1,.32,1);hatH=.05}
+ if(L.t===4){add(hd,sphG(.186,16,10,Math.PI/2),out,0,.015,0);add(hd,boxG(.2,.012,.15),out,0,.03,.2,-.12);hatH=.05}
+ if(L.t===5){const b=add(hd,sphG(.188,16,10,Math.PI/2),out,0,.0,0);b.scale.y=1.18;add(hd,G('fold',()=>new T.TorusGeometry(.18,.025,6,20)),out,0,.03,0,Math.PI/2);hatH=.1}
+ if(L.a===1){for(const sx of[-1,1])add(hd,G('lens',()=>new T.TorusGeometry(.038,.007,6,16)),mGold,sx*.065,.025,.16);add(hd,boxG(.04,.008,.008),mGold,0,.03,.165)}
+ if(L.a===2)add(hd,boxG(.21,.055,.02),mShade,0,.028,.162);
+ if(L.a===3)for(const sx of[-1,1])add(hd,boxG(.06,.022,.02),hair,sx*.028,-.028,.163,0,0,-sx*.25);
+ if(L.a===6){add(hd,G('band',()=>new T.TorusGeometry(.19,.016,6,20,Math.PI)),mHatD,0,0,0);for(const sx of[-1,1])add(hd,cylG(.055,.055,.05),mHatD,sx*.18,0,0,0,0,Math.PI/2)}
+ return{ly:hy+(.17+hatH)*B.hs+.22,badge,collar,badgeM}}
 class Avatar{
- constructor(name,color,me){this.g=new T.Group();this.g.rotation.order='YXZ';this.head=std({color,roughness:.5});this.body=std({color,roughness:.5});this.badgeM=new T.MeshBasicMaterial({color:'#fff'});
-  this.badge=new T.Mesh(badgeG,this.badgeM);this.collar=new T.Mesh(collarG,this.badgeM);this.badge.visible=this.collar.visible=false;
-  this.g.add(new T.Mesh(bodyG,this.body),new T.Mesh(headG,this.head),new T.Mesh(visorG,new T.MeshBasicMaterial({color:'#1a120e'})),this.badge,this.collar);scene.add(this.g);
+ constructor(name,color,me,lk){this.g=new T.Group();this.g.rotation.order='YXZ';this.body=new T.Group();this.g.add(this.body);scene.add(this.g);
   this.el=document.createElement('div');this.el.className='tag';this.say=document.createElement('span');this.say.className='say';this.nm=document.createElement('b');this.rl=document.createElement('i');this.el.append(this.say,this.nm,this.rl);$('#labels').append(this.el);
-  this.name=name;this.color=color;this.role='guest';this.setName(name);this.x=0;this.z=0;this.r=0;this.tx=0;this.tz=0;this.tr=0;this.sayUntil=0;this.me=me;this.bob=Math.random()*9}
+  this.name=name;this.color=color;this.role='guest';this.lk=normLook(lk);this.setName(name);this.x=0;this.z=0;this.r=0;this.tx=0;this.tz=0;this.tr=0;this.sayUntil=0;this.me=me;this.bob=Math.random()*9;this.rebuild()}
+ rebuild(){const staff=isStaffRole(this.role),f=buildFigure(this.body,this.lk,this.color,staff?(this.role==='owner'?'#1d1712':'#111010'):null);this.ly=f.ly;f.badge.visible=f.collar.visible=staff;f.badgeM.color.set(ROLE[this.role].c)}
  setName(n){this.name=n;this.nm.textContent=n+(this.me?' (bạn)':'')}
- setColor(c){this.color=c;this.head.color.set(c);if(!isStaffRole(this.role))this.body.color.set(c)}
- setRole(r){this.role=ROLE[r]?r:'guest';const R=ROLE[this.role],staff=isStaffRole(this.role);
-  this.body.color.set(staff?(this.role==='owner'?'#1d1712':'#111010'):this.color);this.badge.visible=this.collar.visible=staff;this.badgeM.color.set(R.c);
-  this.rl.textContent=staff?R.t:'';this.rl.style.background=R.c;this.nm.style.borderColor=staff?R.c:''}
+ setLook(lk){const n=normLook(lk);if(JSON.stringify(n)===JSON.stringify(this.lk))return;this.lk=n;this.rebuild()}
+ setColor(c){if(c===this.color)return;this.color=c;this.rebuild()}
+ setRole(r){const nr=ROLE[r]?r:'guest',ch=nr!==this.role;this.role=nr;const R=ROLE[nr],staff=isStaffRole(nr);
+  this.rl.textContent=staff?R.t:'';this.rl.style.background=R.c;this.nm.style.borderColor=staff?R.c:'';if(ch)this.rebuild()}
  speak(t){this.say.textContent=t;this.sayUntil=performance.now()+6500}
  remove(){scene.remove(this.g);this.el.remove()}
 }
-const me=new Avatar('Khách',myColor,true);
+const me=new Avatar('Khách',myColor,true,myLook);
 // the house dealer stands at the back of the table
-const dealer=new Avatar('Dealer 419','#141210',false);{const p={x:PTX,z:PTZ-PB-.55};dealer.x=dealer.tx=p.x;dealer.z=dealer.tz=p.z;dealer.r=dealer.tr=0;dealer.g.position.set(p.x,0,p.z);dealer.setRole('dealer')}
+const dealer=new Avatar('Dealer 419','#141210',false,{s:0,b:0,h:1,hc:1,t:0,a:4,k:2});{const p={x:PTX,z:PTZ-PB-.55};dealer.x=dealer.tx=p.x;dealer.z=dealer.tz=p.z;dealer.r=dealer.tr=0;dealer.g.position.set(p.x,0,p.z);dealer.setRole('dealer')}
 
 function spawn(){me.x=me.tx=(DX0+DX1)/2+(Math.random()-.5)*.8;me.z=me.tz=VF-1.4+Math.random()*.6;me.r=Math.PI;yaw=Math.PI}
 
@@ -887,10 +966,10 @@ const others=new Map();let myId=null,started=false,lastSent=0,sentKey='';
 const okColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#e8e0d0';
 const sock=window.io?io({transports:['websocket','polling']}):null;
 function logLine(n,c,text,sys,role){const d=document.createElement('div');if(sys){d.className='sys';d.textContent=text}else{const b=document.createElement('b');b.textContent=n;b.style.color=isStaffRole(role)?ROLE[role].c:okColor(c);d.append(b);if(isStaffRole(role)){const t=document.createElement('small');t.textContent=ROLE[role].t;d.append(t)}d.append(document.createTextNode(text))}const L=$('#log');L.append(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight}
-function upsert(p){if(!p)return;if(p.id===myId){myPass=!!p.rp;me.setRole(p.role);me.setHold(p.hold);if(!p.seat&&mySeat&&!upsert.pending)mySeat=null;return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.seat=p.seat||null;a.rm=!!p.rm;a.rp=!!p.rp;a.setHold(p.hold||null);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
+function upsert(p){if(!p)return;if(p.id===myId){myPass=!!p.rp;me.setRole(p.role);me.setHold(p.hold);if(!p.seat&&mySeat&&!upsert.pending)mySeat=null;return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false,p.lk);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setLook(p.lk);a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.seat=p.seat||null;a.rm=!!p.rm;a.rp=!!p.rp;a.setHold(p.hold||null);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
 function drop(id){const a=others.get(id);if(a){a.remove();others.delete(id);renderPeople()}}
 const setNet=(txt,on)=>{$('#net').textContent=txt;$('#net').classList.toggle('on',!!on)};
-function join(){sock.emit('join',{from:FROM,n:myName,c:myColor,x:me.x,z:me.z,r:me.r,ownerKey:ownerKey||undefined,staffCode:staffCode||undefined})}
+function join(){sock.emit('join',{from:FROM,n:myName,c:myColor,lk:myLook,x:me.x,z:me.z,r:me.r,ownerKey:ownerKey||undefined,staffCode:staffCode||undefined})}
 function showGate(msg){started=false;$('#gate').classList.remove('hide');$('#gateMsg').textContent=msg||''}
 function announce(t){const a=$('#ann');a.textContent=t;a.classList.add('on');clearTimeout(announce.t);announce.t=setTimeout(()=>a.classList.remove('on'),9000)}
 if(!sock)setNet('Không kết nối được máy chủ');else{
@@ -1203,7 +1282,7 @@ function renderPass(){while(passG.children.length)passG.remove(passG.children[0]
 // marker over the guest a runner is carrying an order to
 const ring=new T.Mesh(new T.TorusGeometry(.42,.035,8,32),new T.MeshBasicMaterial({color:'#e9a54a'}));ring.rotation.x=Math.PI/2;ring.visible=false;scene.add(ring);
 // the house bartender, shown whenever no bartender is on shift
-const npc=new Avatar('Bartender 419','#e9a54a',false);npc.setRole('bartender');npc.g.visible=false;npc.el.style.display='none';
+const npc=new Avatar('Bartender 419','#e9a54a',false,{s:0,b:1,h:1,hc:0,t:0,a:4,k:1});npc.setRole('bartender');npc.g.visible=false;npc.el.style.display='none';
 const NPC_PTS=[[3.4,1],[3.3,5],[3.6,8.4],[3.2,-1.3]];let npcI=0,npcT=0;
 npc.x=npc.tx=3.4;npc.z=npc.tz=1;
 
@@ -1473,8 +1552,36 @@ $('#shareBtn').onclick=async()=>{const data={title:'419 Saigon · Một đêm �
  try{await navigator.clipboard.writeText(SHARE_URL);toast('Đã chép link. Dán vào Zalo hoặc Messenger để mời bạn.')}catch(e){toast(SHARE_URL)}
  $('#quick').classList.remove('open')};
 const FROM=(new URLSearchParams(location.search).get('from')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20)||(document.referrer?'web':'truc-tiep');
+// ---- character editor: a small 3D preview of the figure, options grouped like a tailor's card
+if(!myLook)myLook=randomLook();myLook=normLook(myLook);me.setLook(myLook);
+const PV={r:null,scene:null,cam:null,root:null,spin:0,drag:null,raf:0,host:null};
+function pvInit(){if(PV.r)return;PV.r=new T.WebGLRenderer({antialias:true,alpha:true});PV.r.setPixelRatio(Math.min(2,devicePixelRatio||1));PV.r.outputEncoding=T.sRGBEncoding;
+ PV.scene=new T.Scene();PV.scene.add(new T.AmbientLight('#ffe2c4',.75));const k=new T.DirectionalLight('#ffd2a0',1.1);k.position.set(1.5,3,2.5);PV.scene.add(k);const f=new T.DirectionalLight('#9ab0ff',.35);f.position.set(-2,1.5,-2);PV.scene.add(f);
+ const disc=new T.Mesh(new T.CylinderGeometry(.55,.55,.02,40),std({color:'#2a1a10',roughness:.6}));disc.position.y=-.01;PV.scene.add(disc);
+ PV.cam=new T.PerspectiveCamera(30,1,.1,20);PV.root=new T.Group();PV.scene.add(PV.root);pvBuild();
+ const c=PV.r.domElement;c.style.touchAction='none';c.addEventListener('pointerdown',e=>{PV.drag={x:e.clientX,s:PV.spin};c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(PV.drag)PV.spin=PV.drag.s+(e.clientX-PV.drag.x)*.012});c.addEventListener('pointerup',()=>PV.drag=null)}
+function pvBuild(){if(!PV.root)return;const f=buildFigure(PV.root,myLook,myColor,null);f.badge.visible=f.collar.visible=false;const top=f.ly-.1;PV.cam.position.set(0,top*.55+.1,top*1.9+.9);PV.cam.lookAt(0,top*.5,0)}
+function pvMount(host){pvInit();PV.host=host;host.append(PV.r.domElement);pvSize();if(!PV.raf)PV.raf=requestAnimationFrame(pvLoop)}
+function pvSize(){if(!PV.host)return;const w=PV.host.clientWidth||110,h=PV.host.clientHeight||140;PV.r.setSize(w,h,false);PV.cam.aspect=w/h;PV.cam.updateProjectionMatrix()}
+function pvLoop(){PV.raf=0;const vis=PV.host&&PV.host.offsetParent!==null&&!($('#gate').classList.contains('hide')&&$('#lookEd').hidden);if(!vis)return;
+ if(!PV.drag)PV.spin+=.012;PV.root.rotation.y=PV.spin;PV.r.render(PV.scene,PV.cam);PV.raf=requestAnimationFrame(pvLoop)}
+const lookSum=()=>LOOK_STYLE[myLook.s]+' · '+LOOK_BUILD[myLook.b];
+function lookChanged(){pvBuild();$('#lookSum').textContent=lookSum();renderLookEd();me.setLook(myLook);me.setColor(myColor)}
+const LK_GROUPS=[['Phong cách','s',LOOK_STYLE],['Dáng người','b',LOOK_BUILD],['Tóc','h',LOOK_HAIR],['Màu tóc','hc',HAIRN,HAIRC],['Mũ','t',LOOK_HAT],['Phụ kiện','a',LOOK_ACC],['Màu da','k',SKIN.map((_,i)=>'Tông '+(i+1)),SKIN],['Màu trang phục','c',COLORS.map(c=>c),COLORS]];
+function renderLookEd(){const body=$('#lkBody');if($('#lookEd').hidden)return;if(!body.childElementCount){
+  for(const [t,key,names,cols] of LK_GROUPS){const g=document.createElement('div');g.className='lkG';const l=document.createElement('span');l.textContent=t;const o=document.createElement('div');o.className='lkO';o.dataset.k=key;
+   names.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;if(cols){b.className='sw';b.style.background=cols[i];b.setAttribute('aria-label',t+' '+(key==='c'?i+1:n))}else b.textContent=n;
+    b.onclick=()=>{if(key==='c')myColor=COLORS[i];else myLook[key]=i;lookChanged()};o.append(b)});g.append(l,o);body.append(g)}}
+ for(const o of body.querySelectorAll('.lkO')){const k=o.dataset.k,cur=k==='c'?COLORS.indexOf(myColor):myLook[k];o.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===cur))}}
+function openLookEd(){$('#lookEd').hidden=false;$('#quick').classList.remove('open');renderLookEd();pvMount($('#lkPv'))}
+function closeLookEd(){$('#lookEd').hidden=true;store.set('419look',JSON.stringify(myLook));store.set('419c',myColor);
+ if(started&&sock&&sock.connected)sock.emit('look',{n:myName,c:myColor,lk:myLook});if(!$('#gate').classList.contains('hide'))pvMount($('#pvSlot'))}
+$('#lookBtn').onclick=openLookEd;$('#lookBtn2').onclick=openLookEd;$('#lkDone').onclick=closeLookEd;
+$('#lkRand').onclick=()=>{myLook=randomLook();myColor=COLORS[Math.random()*COLORS.length|0];lookChanged()};
+addEventListener('resize',()=>PV.r&&pvSize());
+$('#lookSum').textContent=lookSum();requestAnimationFrame(()=>pvMount($('#pvSlot')));
 // ---- gate
-$('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
+$('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);store.set('419look',JSON.stringify(myLook));
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
  if(sock&&sock.connected)join()};
 
@@ -1500,7 +1607,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  voiceTick(now);djTick(now);
  renderer.render(scene,cam);
  const hw=innerWidth/2,hh=innerHeight/2;
- me.mic=micOn;const myZ=zoneOf(me.x,me.z);for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[]),dealer]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&(a===me?!atPoker():(a===npc?myZ==='b':a===dealer?myZ==='p':zoneOf(a.x,a.z)===myZ));a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
+ me.mic=micOn;const myZ=zoneOf(me.x,me.z);for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[]),dealer]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,(a.ly||1.75)+(a.g.position.y||0),a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&(a===me?!atPoker():(a===npc?myZ==='b':a===dealer?myZ==='p':zoneOf(a.x,a.z)===myZ));a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }
