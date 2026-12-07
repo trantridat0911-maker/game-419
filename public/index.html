@@ -148,6 +148,7 @@ button,input{font:inherit;color:inherit}
 #own .row{display:flex;gap:8px;flex-wrap:wrap}
 #own input,#own select{height:44px;border-radius:10px;border:1px solid rgba(243,230,211,.22);background:rgba(0,0,0,.4);padding:0 12px;font-size:16px;color:inherit;flex:1 1 140px}
 #own select option{background:#1a120e}
+#own input[type=range]{height:28px;border:0;background:none;padding:0}
 #own .btn{flex:0 0 auto}
 .person{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(243,230,211,.08)}
 .person span{grid-column:1/-1;font-weight:600}
@@ -303,7 +304,10 @@ button,input{font:inherit;color:inherit}
   <p id="pStatus"></p>
   <h3>Cả quán</h3>
   <div class="row"><button class="btn" id="pOpen">Đóng cửa đón khách mới</button><button class="btn" id="pParty">Chuyển sang Tiệc</button></div>
-  <form id="pAnn" class="row" style="margin-top:8px"><input id="pAnnIn" maxlength="140" placeholder="Thông báo cho cả quán…" autocomplete="off"><button class="btn">Gửi</button></form>
+  <label for="pAmb" style="display:flex;justify-content:space-between;font-size:13px;margin:14px 0 6px"><span>Âm lượng nhạc nền Chill 419</span><b id="pAmbV">60%</b></label>
+  <input id="pAmb" type="range" min="0" max="100" step="5" value="60" style="width:100%;accent-color:#d9b25a;height:28px;flex:none">
+  <p class="muted" style="margin:4px 0 0">Áp dụng cho cả quán. Đặt 0% để tắt nhạc nền.</p>
+  <form id="pAnn" class="row" style="margin-top:12px"><input id="pAnnIn" maxlength="140" placeholder="Thông báo cho cả quán…" autocomplete="off"><button class="btn">Gửi</button></form>
   <h3>F&amp;B trong game</h3>
   <div id="pStats" class="muted">Bấm để xem khách đã gọi gì.</div>
   <button class="btn" id="pStatsBtn" style="margin-top:8px">Xem thống kê</button>
@@ -623,8 +627,8 @@ const end=e=>{if(e.pointerId===joyId){joyId=null;mv.x=mv.y=0;knob.style.display=
 addEventListener('pointerup',end);addEventListener('pointercancel',end);
 
 // ---- shared state (set by the owner)
-let party=false,open=true;
-function applyState(s){party=!!s.party;open=s.open!==false;scene.fog.color.set(party?'#07061a':'#0b0807');scene.background.set(party?'#07061a':'#0b0807');
+let party=false,open=true,ambVol=60;
+function applyState(s){party=!!s.party;open=s.open!==false;if(typeof s.ambVol==='number'){ambVol=s.ambVol;if(document.activeElement!==$('#pAmb'))$('#pAmb').value=ambVol;$('#pAmbV').textContent=ambVol+'%'}scene.fog.color.set(party?'#07061a':'#0b0807');scene.background.set(party?'#07061a':'#0b0807');
  $('#pParty').textContent=party?'Chuyển sang Chill':'Chuyển sang Tiệc';$('#pOpen').textContent=open?'Đóng cửa đón khách mới':'Mở cửa quán';$('#pStatus').textContent=(open?'Đang mở cửa':'Đang đóng cửa')+' · '+(party?'Tiệc':'Chill')}
 
 // ---- identity kept on this device
@@ -684,6 +688,7 @@ addEventListener('keydown',e=>{if(e.key==='Enter'&&started&&!/INPUT|SELECT|BUTTO
 $('#ownBtn').onclick=()=>{$('#own').classList.toggle('open');renderPeople();if($('#own').classList.contains('open'))loadStats()};
 $('#pClose').onclick=()=>$('#own').classList.remove('open');
 $('#pParty').onclick=()=>sock.emit('own:state',{party:!party});
+$('#pAmb').oninput=e=>{$('#pAmbV').textContent=e.target.value+'%';clearTimeout(applyState.t);applyState.t=setTimeout(()=>sock.emit('own:state',{ambVol:+e.target.value}),150)};
 $('#pOpen').onclick=()=>sock.emit('own:state',{open:!open});
 $('#pAnn').onsubmit=e=>{e.preventDefault();const t=$('#pAnnIn').value.trim();if(t){sock.emit('own:announce',t);$('#pAnnIn').value=''}};
 $('#pGen').onsubmit=e=>{e.preventDefault();const n=$('#pGenName').value.trim(),role=$('#pGenRole').value;if(!n){$('#pMsg').textContent='Nhập tên nhân viên trước.';return}
@@ -1052,9 +1057,9 @@ function ambSchedule(){const beat=60/72/2;   // 72 bpm, eighth notes
   if(pos===0||pos===5)ambHit(t,'kick');if(pos===4)ambHit(t,'snare');if(pos%2===1)ambHit(t+beat*.08,'hat');
   if(Math.random()<.16)ambNote(hz(SCALE[Math.random()*SCALE.length|0]),t,beat*3,.03,'sine');
   AMB.t+=beat;AMB.step++}}
-function ambTick(){const want=started&&!musicOff&&!music.cur&&!!actx&&actx.state==='running';
+function ambTick(){const want=started&&!musicOff&&!music.cur&&ambVol>0&&!!actx&&actx.state==='running';
  if(want&&!AMB.on)ambStart();else if(!want&&AMB.on)ambStop();
- if(AMB.on){const d=Math.hypot(me.x-DJX,me.z-DJZ),k=Math.max(.15,Math.min(1,1-(d-2.5)/13));AMB.master.gain.setTargetAtTime(.9*k,actx.currentTime,.4)}
+ if(AMB.on){const d=Math.hypot(me.x-DJX,me.z-DJZ),k=Math.max(.15,Math.min(1,1-(d-2.5)/13));AMB.master.gain.setTargetAtTime(1.5*(ambVol/100)*k,actx.currentTime,.4)}
  renderNP()}
 
 // ---- gate

@@ -30,7 +30,7 @@ const io = new Server(server, { maxHttpBufferSize: 20000, pingInterval: 20000 })
 const players = new Map();   // socket.id -> {id,n,c,x,z,r,role}
 const history = [];
 const dirty = new Set();
-const state = { open: true, party: false };
+const state = { open: true, party: false, ambVol: 60 };
 const muted = new Set();
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0));
@@ -147,6 +147,7 @@ io.on('connection', socket => {
     if (!isOwner(socket) || !d) return;
     if (typeof d.open === 'boolean') { state.open = d.open; sys(d.open ? 'Quán đã mở cửa.' : 'Quán tạm đóng cửa đón khách mới.'); }
     if (typeof d.party === 'boolean') state.party = d.party;
+    if (d.ambVol !== undefined) state.ambVol = Math.round(clamp(d.ambVol, 0, 100));
     io.emit('state', state);
   });
   socket.on('own:announce', t => { if (isOwner(socket)) { const text = clean(t, 140); if (text) io.emit('announce', text); } });
