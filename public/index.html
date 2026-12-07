@@ -34,68 +34,95 @@ button,input{font:inherit;color:inherit}
 <div id="labels"></div>
 
 <style>
+[hidden]{display:none!important}
 .hud{position:fixed;z-index:5}
 #top{top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
-#brand{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:700;letter-spacing:.02em}
-#brand i{font-weight:500;color:var(--amber);font-size:16px;margin-left:6px}
+#brand{display:flex;align-items:center;gap:10px;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:700;letter-spacing:.02em}
+#brand img{width:30px;height:30px;opacity:.95}
+#brand i{font-weight:500;font-style:italic;color:var(--amber);font-size:16px}
 #net{font-size:13px;padding:5px 11px;border-radius:99px;background:var(--glass);border:1px solid rgba(243,230,211,.15)}
 #net::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#777;margin-right:7px;vertical-align:1px}
 #net.on::before{background:#5fd07a}
-#joy{left:0;bottom:0;width:50%;height:46%;}
+@media(max-width:600px){#brand i{display:none}#brand{font-size:18px}#brand img{width:26px;height:26px}}
+#joy{left:0;bottom:0;width:50%;height:46%}
 #knob{position:fixed;width:120px;height:120px;border-radius:50%;border:1.5px solid rgba(243,230,211,.3);background:rgba(243,230,211,.06);display:none;z-index:6;pointer-events:none}
 #knob span{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(233,165,74,.55)}
-#chatbar{right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .btn{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(243,230,211,.22);background:var(--glass);cursor:pointer}
-.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.btn.live{background:#5c1612;border-color:#ff6a5a}
-.btn.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6a5a;margin-right:8px;vertical-align:1px;animation:pulse 1.2s infinite}
+.btn:focus-visible,.ic:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 @keyframes pulse{50%{opacity:.3}}
-#quick{display:none;flex-direction:column;align-items:flex-end;gap:6px}
+/* dock: icon buttons with a short label, bottom right */
+#dock{right:10px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:6px;max-width:min(420px,58vw)}
+.ic{position:relative;width:58px;height:58px;border-radius:16px;border:1px solid rgba(243,230,211,.16);background:rgba(16,11,9,.78);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0;color:var(--ink)}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ic span{font-size:10px;line-height:1;opacity:.85;white-space:nowrap}
+.ic[hidden]{display:none}
+.ic.live{background:#5c1612;border-color:#ff6a5a}
+.ic.live::after{content:"";position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:#ff6a5a;animation:pulse 1.2s infinite}
+.ic.hot{border-color:var(--amber);color:var(--amber)}
+.ic b.badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;line-height:20px;font-weight:600}
+.ic b.badge:empty{display:none}
+/* context action: one large pill above the dock */
+#act{left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 74px);display:flex;gap:8px;z-index:6}
+#act button{min-height:48px;padding:0 20px;border-radius:99px;border:1px solid var(--amber);background:rgba(28,18,11,.92);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap}
+#act button.sec{border-color:rgba(243,230,211,.25);font-weight:400}
+@media(max-width:600px){#act{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 140px)}}
+/* chat: log on the left, composer above the dock */
+#quick{right:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 136px);display:none;flex-direction:column;align-items:flex-end;gap:6px;z-index:7}
 #quick.open{display:flex}
+#quick .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(400px,92vw)}
+#quick .q,#quick .em{min-height:40px;padding:0 13px;border-radius:99px;border:1px solid rgba(243,230,211,.2);background:rgba(16,11,9,.9);cursor:pointer;font-size:14px}
+#quick .em{border-color:rgba(233,165,74,.5)}
 #quick form{display:flex;gap:6px}
-#quick input{width:190px;height:44px;border-radius:99px;border:1px solid rgba(243,230,211,.25);background:rgba(10,7,6,.85);padding:0 14px;font-size:16px}
-@media(max-width:600px){#brand i{display:none}#brand{font-size:19px}}
-#log{left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 48px);width:min(330px,62vw);max-height:34vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.4;mask-image:linear-gradient(to bottom,transparent,#000 22%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);pointer-events:auto;scrollbar-width:none}
+#quick input{width:min(240px,60vw);height:44px;border-radius:99px;border:1px solid rgba(243,230,211,.25);background:rgba(10,7,6,.92);padding:0 14px;font-size:16px}
+#log{left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 48px);width:min(330px,62vw);max-height:30vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.4;mask-image:linear-gradient(to bottom,transparent,#000 22%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);pointer-events:auto;scrollbar-width:none}
 #log::-webkit-scrollbar{display:none}
 #log div{background:rgba(10,7,6,.55);padding:4px 10px;border-radius:10px;width:fit-content;max-width:100%;overflow-wrap:anywhere}
 #log b{font-weight:600;margin-right:6px}
-#log .sys{opacity:.6;font-style:italic}
+#log .sys{opacity:.62;font-style:italic}
+#log .fnb{opacity:1;font-style:normal;border-left:2px solid var(--amber);color:#f6d7a8}
 #log small{font-size:11px;opacity:.75;margin-right:6px}
-#log.hidden{display:none}
-.hud[hidden]{display:none}
 #ann{left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);max-width:min(560px,90vw);padding:12px 18px;border-radius:14px;background:rgba(20,13,9,.9);border:1px solid #d9b25a;font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:7}
 #ann.on{opacity:1;transform:translate(-50%,0)}
+/* toast for order updates */
+#toast{left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 50px);transform:translate(-50%,-10px);padding:10px 16px;border-radius:12px;background:#f6ecd9;color:#3a1410;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:8;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 #np{right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);width:224px;padding:12px;border-radius:14px;background:rgba(14,10,8,.88);border:1px solid rgba(255,90,160,.35);display:flex;flex-direction:column;gap:8px}
 #np #ytBox,#np iframe{width:200px;height:113px;border-radius:8px;display:block}
 .npText b{display:block;font-size:13px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .npText small{font-size:12px;opacity:.65}
 .npBtns{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:600px){#np{width:auto;max-width:224px}}
-#hint{left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));font-size:13px;opacity:.7;pointer-events:none;text-align:center;width:60%}
-@media(max-width:600px){#hint{display:none}}
+#hint{left:16px;bottom:max(16px,env(safe-area-inset-bottom));font-size:12px;opacity:.6;pointer-events:none;max-width:40vw}
+@media(max-width:700px){#hint{display:none}}
 </style>
-<div class="hud" id="top"><div id="brand">419 Saigon<i>For One Night</i></div><div id="net">Đang kết nối…</div></div>
+<div class="hud" id="top"><div id="brand"><img src="/logo.png" alt="">419 Saigon<i>For One Night</i></div><div id="net">Đang kết nối…</div></div>
 <div class="hud" id="log" aria-live="polite"></div>
 <div class="hud" id="joy"></div>
 <div id="knob"><span></span></div>
-<div class="hud" id="hint">Kéo bên trái để đi · kéo bên phải để xoay · máy tính: WASD, giữ Shift để đi nhanh, Enter để chat</div>
+<div class="hud" id="hint">WASD để đi · kéo chuột để xoay · Shift đi nhanh · Enter để chat</div>
 <div class="hud" id="ann" role="status"></div>
+<div class="hud" id="toast" role="status"></div>
 <div class="hud" id="np" hidden>
   <div id="ytBox"></div>
   <div class="npText"><b id="npTitle"></b><small id="npSub"></small></div>
   <div class="npBtns"><button class="mini" id="npTap" hidden>Chạm để nghe nhạc</button><button class="mini" id="npMute">Tắt nhạc</button></div>
 </div>
-<div class="hud" id="chatbar">
-  <div id="quick">
-    <button class="btn q">Cheers!</button>
-    <button class="btn q">Chào mọi người</button>
-    <button class="btn q">Ra quầy làm ly không?</button>
-    <button class="btn q">Bài này hay quá</button>
-    <button class="btn q">Cho mình xem menu</button>
-    <form id="say"><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" id="djBtn" hidden>Mở bàn DJ</button><button class="btn" id="paBtn" hidden>Nói cả quán</button><button class="btn" id="micBtn" aria-pressed="false">Bật micro</button><button class="btn" id="ownBtn" hidden>Quản lý quán</button><button class="btn" id="menuBtn">Menu</button><button class="btn" id="chatBtn">Trò chuyện</button></div>
+<div class="hud" id="act" hidden></div>
+<div class="hud" id="quick">
+  <div class="row"><button class="em" data-e="cheers">Cụng ly</button><button class="em" data-e="wave">Vẫy tay</button><button class="em" data-e="dance">Nhảy</button></div>
+  <div class="row"><button class="q">Chào mọi người</button><button class="q">Ra quầy làm ly không?</button><button class="q">Bài này hay quá</button><button class="q">Cho mình xem menu</button></div>
+  <form id="say"><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
 </div>
+<nav class="hud" id="dock" aria-label="Điều khiển">
+  <button class="ic" id="ownBtn" hidden><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Quản lý</span></button>
+  <button class="ic" id="djBtn" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg><span>Bàn DJ</span></button>
+  <button class="ic" id="paBtn" hidden><svg viewBox="0 0 24 24"><path d="M3 10v4h4l7 4V6l-7 4zM17.5 9a4 4 0 0 1 0 6"/></svg><span>Nói cả quán</span></button>
+  <button class="ic" id="boardBtn" hidden><svg viewBox="0 0 24 24"><path d="M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4"/></svg><span>Phiếu order</span><b class="badge" id="boardBadge"></b></button>
+  <button class="ic" id="cheersBtn" hidden><svg viewBox="0 0 24 24"><path d="M4 3h6l-1 7a2 2 0 0 1-4 0zM7 12v7M5 19h4M14 3h6l-1 7a2 2 0 0 1-4 0zM17 12v7M15 19h4"/></svg><span>Cụng ly</span></button>
+  <button class="ic" id="micBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Micro</span></button>
+  <button class="ic" id="chatBtn"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Chat</span></button>
+  <button class="ic hot" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M5 4h14l-7 8zM12 12v7M8 20h8"/></svg><span>Menu</span><b class="badge" id="menuBadge"></b></button>
+</nav>
 
 <style>
 #own,#djp{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);z-index:9;background:rgba(14,10,8,.96);border-left:1px solid rgba(217,178,90,.35);padding:max(16px,env(safe-area-inset-top)) 16px 24px;overflow-y:auto;transform:translateX(105%);transition:transform .3s;touch-action:pan-y;user-select:text;-webkit-user-select:text}
@@ -129,8 +156,9 @@ button,input{font:inherit;color:inherit}
 <div id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu 419">
  <div class="mcard">
   <div class="mhead"><div><h2>Menu 419</h2><p>For One Night</p></div><button class="btn" id="menuClose">Đóng</button></div>
-  <div id="menuTabs" role="tablist"><button role="tab" data-t="drinks">Đồ uống</button><button role="tab" data-t="food">Đồ ăn</button><button role="tab" data-t="orig">Menu gốc</button></div>
+  <div id="menuTabs" role="tablist"><button role="tab" data-t="drinks">Đồ uống</button><button role="tab" data-t="food">Đồ ăn</button><button role="tab" data-t="orig">Menu gốc</button><button role="tab" data-t="mine">Phiếu của tôi</button></div>
   <div id="menuBody"></div>
+  <div id="cart" hidden><div><b id="cartN"></b><small id="cartP"></small></div><button id="cartGo">Gửi phiếu</button></div>
   <div class="mfoot">
    <p>Giá tính bằng nghìn đồng (VND '000), chưa gồm VAT. Have fun. Drink responsibly.</p>
    <p>Gọi món tại quán thật: <b>158/6 Nguyễn Công Trứ, phường Bến Thành, TP.HCM</b></p>
@@ -146,7 +174,10 @@ button,input{font:inherit;color:inherit}
 .mhead h2{font-family:"Be Vietnam Pro",sans-serif;font-weight:700;font-size:34px;line-height:1.05;margin:0;color:#8a1c1c;letter-spacing:-.01em}
 .mhead p{margin:2px 0 0;font-size:14px;color:#8a1c1c}
 .mhead .btn{color:#3a1410;background:transparent;border-color:rgba(58,20,16,.3)}
-#menuTabs{display:flex;gap:6px;margin:16px 0 6px;flex-wrap:wrap}
+#menuTabs{display:flex;gap:6px;margin:16px -20px 6px;padding:0 20px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#menuTabs::-webkit-scrollbar{display:none}
+#menuTabs button{flex:none}
+@media(max-width:420px){#menuTabs button{padding:0 11px;font-size:13px}}
 #menuTabs button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(138,28,28,.35);background:transparent;color:#8a1c1c;font-weight:600;cursor:pointer}
 #menuTabs button[aria-selected=true]{background:#8a1c1c;color:#f6ecd9}
 #menuBody h3{margin:20px 0 6px;padding:5px 10px;background:#8a1c1c;color:#f6ecd9;font-size:13px;font-weight:600;letter-spacing:.02em;border-radius:4px}
@@ -161,6 +192,90 @@ button,input{font:inherit;color:inherit}
 .mfoot p{margin:0 0 8px}
 .mfoot .btn{display:inline-flex;align-items:center;color:#f6ecd9;background:#8a1c1c;border-color:#8a1c1c;text-decoration:none;margin-top:4px}
 </style>
+<aside id="board" aria-label="Phiếu order">
+  <button class="btn" id="bdClose" style="position:absolute;top:max(12px,env(safe-area-inset-top));right:12px">Đóng</button>
+  <h2>Phiếu order</h2>
+  <p class="muted" id="bdRole"></p>
+  <div id="bdAuto" class="muted"></div>
+  <h3>Kho sau quầy</h3>
+  <div id="bdStock"></div>
+  <p class="muted" id="bdStockHint"></p>
+  <h3 id="bdH1">Đồ uống chờ pha</h3>
+  <div id="bdNew"></div>
+  <h3>Sẵn sàng ở quầy</h3>
+  <div id="bdReady"></div>
+  <h3>Đang mang ra</h3>
+  <div id="bdCarry"></div>
+  <h3>Món ăn từ bếp Lamie</h3>
+  <div id="bdFood"></div>
+</aside>
+<div id="mix" hidden role="dialog" aria-modal="true" aria-label="Pha chế">
+ <div class="mxcard">
+  <p class="mxk" id="mxPlace"></p>
+  <h2 id="mxName"></h2>
+  <p class="mxd" id="mxHint">Chạm nguyên liệu theo đúng thứ tự trong công thức.</p>
+  <ol id="mxDone"></ol>
+  <div id="mxChips"></div>
+  <button id="mxShake" hidden>Giữ để lắc</button>
+  <div id="mxBar"><i></i></div>
+  <div class="mxfoot"><span id="mxStep"></span><button class="btn" id="mxCancel">Để sau</button></div>
+ </div>
+</div>
+<style>
+#board{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:9;background:rgba(14,10,8,.97);border-left:1px solid rgba(233,165,74,.4);padding:max(16px,env(safe-area-inset-top)) 16px 28px;overflow-y:auto;transform:translateX(105%);transition:transform .3s;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#board.open{transform:none}
+#board h2{font-family:"Cormorant Garamond",serif;font-size:30px;line-height:1.05;margin:0 0 4px}
+#board h3{font-size:13px;font-weight:600;color:var(--amber);margin:20px 0 8px}
+#board .muted{font-size:13px;opacity:.65;margin:0 0 4px}
+.tk{border:1px solid rgba(243,230,211,.12);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(243,230,211,.03)}
+.tk header{display:flex;justify-content:space-between;gap:8px;font-size:13px;opacity:.75}
+.tk ul{margin:6px 0 8px;padding:0;list-style:none;font-size:15px}
+.tk li{display:flex;gap:8px;align-items:center}
+.tk li i{width:10px;height:10px;border-radius:50%;flex:none}
+.tk .who{font-size:12px;opacity:.65}
+.tk .row{display:flex;gap:6px;flex-wrap:wrap}
+.tk.mine{border-color:var(--amber)}
+.tk .empty{opacity:.5}
+.stk{display:grid;grid-template-columns:72px 1fr 40px auto;gap:8px;align-items:center;margin-bottom:6px;font-size:13px}
+.stk .bar{height:8px;border-radius:99px;background:rgba(243,230,211,.1);overflow:hidden}
+.stk .bar i{display:block;height:100%;background:#5fd07a;border-radius:99px}
+.stk .bar i.low{background:#e9a54a}.stk .bar i.out{background:#e2333b}
+.stk span:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+#mix{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:14px;background:rgba(6,4,3,.7)}
+#mix[hidden]{display:none}
+.mxcard{width:min(440px,100%);border-radius:18px;padding:20px;background:#16100c;border:1px solid rgba(233,165,74,.45);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mxk{margin:0;font-size:13px;color:var(--amber)}
+.mxcard h2{font-family:"Cormorant Garamond",serif;font-size:34px;line-height:1.05;margin:4px 0 6px}
+.mxd{margin:0 0 12px;font-size:13px;opacity:.7}
+#mxDone{margin:0 0 12px;padding-left:20px;font-size:14px;min-height:20px;color:#9fe0b0}
+#mxChips{display:flex;flex-wrap:wrap;gap:8px}
+#mxChips button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(243,230,211,.22);background:rgba(243,230,211,.05);cursor:pointer;font-size:14px}
+#mxChips button.ok{opacity:.25;pointer-events:none}
+#mxChips button.no{animation:shake .35s;border-color:#e2333b}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#mxShake{width:100%;min-height:56px;margin-top:12px;border-radius:14px;border:1px solid var(--amber);background:rgba(233,165,74,.12);font-size:16px;font-weight:600;cursor:pointer;touch-action:none}
+#mxBar{height:6px;border-radius:99px;background:rgba(243,230,211,.08);margin-top:12px;overflow:hidden}
+#mxBar i{display:block;height:100%;width:0;background:var(--amber);transition:width .1s}
+.mxfoot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px;opacity:.85}
+/* ordering inside the menu */
+.mitem .qty{display:flex;align-items:center;gap:6px;margin-left:10px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(138,28,28,.45);background:transparent;color:#8a1c1c;font-size:18px;line-height:1;cursor:pointer}
+.qty b{min-width:14px;text-align:center;font-size:15px}
+.qty b:empty{display:none}
+.mitem .rt{display:flex;align-items:center}
+#cart{position:sticky;bottom:-24px;margin:14px -20px -24px;padding:12px 20px 16px;background:#8a1c1c;color:#f6ecd9;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:0 0 16px 16px}
+#cart[hidden]{display:none}
+#cart small{display:block;font-size:12px;opacity:.85}
+#cart button{min-height:46px;padding:0 18px;border-radius:99px;border:0;background:#f6ecd9;color:#8a1c1c;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.mine-tk{border:1px solid rgba(138,28,28,.2);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.mine-tk header{display:flex;justify-content:space-between;font-weight:600;color:#8a1c1c}
+.mine-tk ul{margin:6px 0 0;padding-left:18px}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#efe0c4;color:#6a3a30}
+.st.ready{background:#d8f0dc;color:#1f5a2c}.st.served{background:#e8e8e8;color:#555}
+.bill{margin-top:16px;padding-top:10px;border-top:2px solid #8a1c1c;display:flex;justify-content:space-between;font-weight:700;font-size:16px;color:#3a1410}
+.fun{margin:12px 0 0;font-size:12px;color:#6a3a30;font-style:italic}
+</style>
+
 <aside id="djp" class="sheet" aria-label="Bàn DJ">
   <button class="btn" id="djClose" style="position:absolute;top:max(12px,env(safe-area-inset-top));right:12px">Đóng</button>
   <h2>Bàn DJ</h2>
@@ -194,35 +309,44 @@ button,input{font:inherit;color:inherit}
 </aside>
 
 <style>
-#gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 80% at 50% 110%,rgba(226,51,59,.28),transparent 60%),rgba(8,6,5,.86);backdrop-filter:blur(3px)}
+#gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;overflow-y:auto;background:radial-gradient(90% 60% at 50% 105%,rgba(226,51,59,.32),transparent 62%),radial-gradient(60% 40% at 50% 0%,rgba(233,165,74,.12),transparent 70%),rgba(8,6,5,.88);backdrop-filter:blur(4px);touch-action:pan-y}
 #gate.hide{display:none}
-.card{width:min(380px,100%);text-align:center}
-.card h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:52px;line-height:1.05;margin:0}
-.card h1 span{color:var(--red);text-shadow:0 0 18px rgba(226,51,59,.7)}
-.card p{margin:8px 0 22px;opacity:.8;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px}
+.card{width:min(400px,100%);text-align:center}
+.card .mark{width:112px;height:112px;margin:0 auto 6px;display:block;filter:drop-shadow(0 0 18px rgba(255,220,170,.25))}
+.card h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:44px;line-height:1.05;margin:4px 0 0;text-wrap:balance}
+.card .tag2{margin:8px 0 6px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px;color:var(--amber)}
+.card .lede{margin:0 auto 22px;max-width:330px;font-size:14px;line-height:1.55;opacity:.72}
 .card label{display:block;text-align:left;font-size:13px;opacity:.75;margin-bottom:6px}
-#nm{width:100%;height:48px;border-radius:12px;border:1px solid rgba(243,230,211,.25);background:rgba(0,0,0,.4);padding:0 14px;font-size:16px;margin-bottom:16px}
-#sw{display:flex;gap:10px;justify-content:center;margin-bottom:22px}
-#sw button{width:44px;height:44px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+#nm{width:100%;height:50px;border-radius:12px;border:1px solid rgba(243,230,211,.25);background:rgba(0,0,0,.45);padding:0 14px;font-size:16px;margin-bottom:14px}
+#nm:focus,#code:focus{outline:2px solid var(--amber);outline-offset:1px}
+#sw{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+#sw button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer}
 #sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px rgba(243,230,211,.2)}
-.card details{text-align:left;margin:-6px 0 18px;font-size:14px}
+.card details{text-align:left;margin:-4px 0 16px;font-size:14px}
 .card summary{cursor:pointer;opacity:.75;min-height:32px}
 #code{width:100%;height:44px;border-radius:12px;border:1px solid rgba(243,230,211,.25);background:rgba(0,0,0,.4);padding:0 14px;font-size:16px;margin-top:6px}
-#gateMsg{color:#ff9a8f;font-size:14px;min-height:0;margin:0 0 12px}
+#gateMsg{color:#ff9a8f;font-size:14px;margin:0 0 12px}
 #gateMsg:empty{display:none}
-#go{width:100%;height:50px;border:0;border-radius:12px;background:var(--amber);color:#1a120e;font-weight:600;font-size:16px;cursor:pointer}
-.small{font-size:12px;opacity:.55;margin-top:14px}
+#go{width:100%;height:54px;border:0;border-radius:14px;background:linear-gradient(180deg,#f0b45c,#d98f35);color:#1a120e;font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 10px 30px rgba(217,143,53,.25)}
+#go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0;text-align:left}
+.how div{padding:10px;border-radius:12px;background:rgba(243,230,211,.05);border:1px solid rgba(243,230,211,.08);font-size:12px;line-height:1.4;opacity:.85}
+.how b{display:block;font-size:13px;color:var(--amber);margin-bottom:2px}
+.small{font-size:12px;opacity:.5;margin-top:14px}
 </style>
 <div id="gate"><div class="card">
-  <h1><span>419</span> Saigon</h1>
-  <p>Between the moments</p>
+  <img class="mark" src="/logo.png" alt="419 Saigon">
+  <h1>Một đêm ở 419</h1>
+  <p class="tag2">For One Night</p>
+  <p class="lede">Quán cocktail ẩn mình ở Sài Gòn, mở cửa trên mạng. Gặp bạn bè, nghe DJ, gọi một ly từ menu thật của quán.</p>
   <label for="nm">Tên của bạn trong quán</label>
   <input id="nm" maxlength="18" placeholder="Ví dụ: Dino" autocomplete="off">
-  <div id="sw"></div>
+  <div id="sw" role="group" aria-label="Màu nhân vật"></div>
   <details><summary>Nhân viên hoặc chủ quán 419?</summary><input id="code" placeholder="Dán mã nhân viên hoặc khóa chủ quán" autocomplete="off"></details>
   <p id="gateMsg"></p>
   <button id="go">Đẩy cửa bước vào</button>
-  <div class="small" id="gateNote">Mọi người trong quán đều thấy tên và tin nhắn của bạn</div>
+  <div class="how"><div><b>Ngồi</b>Đến gần ghế có số, bấm Ngồi.</div><div><b>Gọi món</b>Mở Menu, chọn ly, gửi phiếu.</div><div><b>Cụng ly</b>Có ly trong tay thì cụng với bạn.</div></div>
+  <div class="small" id="gateNote">158/6 Nguyễn Công Trứ · Bến Thành · Mọi người trong quán đều thấy tên và tin nhắn của bạn</div>
 </div></div>
 
 <script src="/vendor/three.min.js"></script>
@@ -316,6 +440,7 @@ function numTex(t){return canvasTex(128,64,(g,w,h)=>{g.fillStyle='#120c08';g.fil
 function numTag(t,x,y,z){const g=new T.Group();g.position.set(x,y,z);const m=std({map:numTex(t),emissive:new T.Color('#ffffff'),emissiveMap:null,emissiveIntensity:0,roughness:.6});m.emissiveMap=m.map;m.emissiveIntensity=.35;
  for(const r of[0,Math.PI]){const p=new T.Mesh(new T.PlaneGeometry(.26,.13),m);p.rotation.y=r;p.position.z=r?-.004:.004;g.add(p)}scene.add(g);return g}
 const SEATS=[];   // {id,x,z,kind}
+const SPOTS=[];   // chairs you can sit on: {id,x,z,ry,y,place}
 
 // ---- the L-shaped bar: long leg toward the entrance, short arm toward the DJ
 const BX=P(742),BW=1.0,BZ0=Q(605),ARMZ=Q(647),GATE0=XR-.95;
@@ -357,7 +482,7 @@ for(let z=BZ0+1;z<ZF;z+=2.4)banker(BX-.3,z);for(let x=BX+.9;x<GATE0;x+=2)banker(
 for(let z=BZ0+2.2;z<ZF;z+=4.5)mushroom(BX-.32,1.1,z);
 // leather bar chairs, numbered 01–13 exactly as on the plan
 const mLeather=std({color:'#2a1712',roughness:.5});
-function barChair(id,x,z,ry){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const add=(geo,m,px,py,pz)=>{const k=new T.Mesh(geo,m);k.position.set(px,py,pz);g.add(k);return k};
+function barChair(id,x,z,ry){SPOTS.push({id,x,z,ry,y:.78,place:'Ghế '+id});const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const add=(geo,m,px,py,pz)=>{const k=new T.Mesh(geo,m);k.position.set(px,py,pz);g.add(k);return k};
  add(new T.BoxGeometry(.5,.12,.48),mLeather,0,.78,0);add(new T.BoxGeometry(.5,.5,.08),mLeather,0,1.08,-.22);
  for(const [dx,dz] of[[-.2,-.18],[.2,-.18],[-.2,.18],[.2,.18]])add(new T.BoxGeometry(.035,.74,.035),mBlack,dx,.37,dz);
  add(new T.BoxGeometry(.44,.03,.03),mBrass,0,.28,.18);
@@ -369,7 +494,7 @@ for(let z=BZ0+.6;z<ZF;z+=1.5){cyl(.035,.03,.08,mCeramic,BX-.42,1.14,z+.12,12);if
 
 // ---- tables 14–18 along the left wall
 const mTable=std({color:'#4a2214',roughness:.32,metalness:.05});
-function table(id,cx,cz,w,d,chairs){box(w,.07,d,mTable,cx,.76,cz);box(.1,.73,.1,mBlack,cx,.37,cz,true);colliders.push({x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2});
+function table(id,cx,cz,w,d,chairs){chairs.forEach(([x,z,ry],i)=>SPOTS.push({id:id+'-'+(i+1),x,z,ry:ry+Math.PI,y:.47,place:'Bàn '+id}));box(w,.07,d,mTable,cx,.76,cz);box(.1,.73,.1,mBlack,cx,.37,cz,true);colliders.push({x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2});
  candle(cx-.1,.795,cz);numTag(id,cx+.2,.9,cz).rotation.y=Math.PI/2;
  for(const [x,z,ry] of chairs){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const k=(geo,m,px,py,pz)=>{const q=new T.Mesh(geo,m);q.position.set(px,py,pz);g.add(q)};
   k(new T.BoxGeometry(.5,.1,.48),mLeather,0,.47,0);k(new T.BoxGeometry(.5,.5,.08),mLeather,0,.75,.22);for(const [dx,dz] of[[-.2,-.18],[.2,-.18],[-.2,.18],[.2,.18]])k(new T.BoxGeometry(.035,.44,.035),mBlack,dx,.22,dz)}
@@ -474,7 +599,7 @@ function collide(a,staff){a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.m
  for(const c of colliders){if(c.staff&&staff)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
-if(location.search.includes('dbg'))window.__dbg={music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false}};
+if(location.search.includes('dbg'))window.__dbg={fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // joystick (left) + look (anywhere else)
@@ -504,7 +629,7 @@ const others=new Map();let myId=null,started=false,lastSent=0,sentKey='';
 const okColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#e8e0d0';
 const sock=window.io?io({transports:['websocket','polling']}):null;
 function logLine(n,c,text,sys,role){const d=document.createElement('div');if(sys){d.className='sys';d.textContent=text}else{const b=document.createElement('b');b.textContent=n;b.style.color=isStaffRole(role)?ROLE[role].c:okColor(c);d.append(b);if(isStaffRole(role)){const t=document.createElement('small');t.textContent=ROLE[role].t;d.append(t)}d.append(document.createTextNode(text))}const L=$('#log');L.append(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight}
-function upsert(p){if(!p)return;if(p.id===myId){me.setRole(p.role);return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
+function upsert(p){if(!p)return;if(p.id===myId){me.setRole(p.role);me.setHold(p.hold);if(!p.seat&&mySeat&&!upsert.pending)mySeat=null;return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.seat=p.seat||null;a.setHold(p.hold||null);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
 function drop(id){const a=others.get(id);if(a){a.remove();others.delete(id);renderPeople()}}
 const setNet=(txt,on)=>{$('#net').textContent=txt;$('#net').classList.toggle('on',!!on)};
 function join(){sock.emit('join',{n:myName,c:myColor,x:me.x,z:me.z,r:me.r,ownerKey:ownerKey||undefined,staffCode:staffCode||undefined})}
@@ -514,10 +639,14 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('connect',()=>{setNet('Đã kết nối',1);if(started)join()});
  sock.on('disconnect',()=>{setNet('Đang kết nối lại…',0);for(const id of [...vpeers.keys()])closePeer(id,false)});
  sock.on('rtc',m=>onRtc(m));
+ sock.on('orders',d=>onOrders(d));
+ sock.on('emote',({id,k})=>{if(id===myId)return;const a=others.get(id);if(a)emoteAnim(a,k)});
+ sock.on('ready',d=>{const o=myTk.get(d.id);toast((d.type==='food'?'Bếp Lamie đã làm xong món':'Ly của bạn đã pha xong')+'. Đang chờ mang ra.')});
+ sock.on('served',d=>{blip('ready');const names=d.items.map(i=>i.n+(i.q>1?' ×'+i.q:'')).join(', ');toast('Đã lên: '+names);fnbLog(d.runner+' vừa mang ra: '+names+(d.type==='drink'?'. Bấm Cụng ly để cụng với mọi người.':''));const o=myTk.get(d.id);if(o){o.status='served';o.runner=d.runner}if(!$('#menu').hidden&&menuTab==='mine')renderMine()});
  sock.on('music',m=>setMusic(m));
  sock.on('vmuted',on=>{vmuted=!!on;if(on){setMic(false);logLine('','','Chủ quán đã tắt micro của bạn.',1)}else logLine('','','Chủ quán đã mở lại micro cho bạn.',1);renderMic()});
  sock.on('init',d=>{if(Array.isArray(d.ice))ICE=d.ice;if(d.music)setMusic(d.music);for(const id of [...others.keys()])drop(id);(d.players||[]).forEach(upsert);$('#log').textContent='';(d.history||[]).forEach(m=>logLine(m.n,m.c,m.t,0,m.role));if(d.state)applyState(d.state);setNet((d.players||[]).length+' người trong quán',1)});
- sock.on('joined',d=>{if(ownerKey&&d.role!=='owner'){ownerKey=null;store.set('419owner',null);logLine('','','Khóa chủ quán không đúng. Bạn vào quán với tư cách khách.',1)}myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}$('#ownBtn').hidden=d.role!=='owner';renderPeople();renderMic();renderDJ()});
+ sock.on('joined',d=>{if(ownerKey&&d.role!=='owner'){ownerKey=null;store.set('419owner',null);logLine('','','Khóa chủ quán không đúng. Bạn vào quán với tư cách khách.',1)}myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}$('#ownBtn').hidden=d.role!=='owner';mySeat=null;renderPeople();renderMic();renderDJ();renderBoard()});
  sock.on('badcode',()=>{staffCode=null;store.set('419staff',null);$('#code').value='';logLine('','','Mã nhân viên không hợp lệ hoặc đã bị thu hồi. Bạn vào quán với tư cách khách.',1)});
  sock.on('staffcode',c=>{staffCode=c;store.set('419staff',c);if(c)logLine('','','Chủ quán vừa giao vai trò cho bạn. Thiết bị này sẽ nhớ vai trò cho lần sau.',1);else logLine('','','Vai trò nhân viên của bạn đã được thu lại.',1)});
  sock.on('full',()=>showGate('Quán đã đầy, bạn thử lại sau nhé.'));
@@ -608,8 +737,8 @@ async function setMic(on){
  micOn=!!on&&!!micStream;if(micStream)micStream.getAudioTracks().forEach(t=>t.enabled=micOn);
  if(micOn&&!voiceNoted){voiceNoted=true;logLine('','','Micro đã bật. Người đứng gần sẽ nghe bạn. Giọng nói đi thẳng giữa các máy, không ghi âm, không lưu lại.',1)}
  sock&&sock.emit('voice',{mic:micOn});renderMic()}
-function renderMic(){const b=$('#micBtn');b.classList.toggle('live',micOn);b.textContent=vmuted?'Micro bị tắt':micOn?'Micro đang bật':'Bật micro';b.setAttribute('aria-pressed',micOn);
- const p=$('#paBtn');p.hidden=myRole!=='owner';p.classList.toggle('live',paOn);p.textContent=paOn?'Đang nói cả quán':'Nói cả quán'}
+function renderMic(){const b=$('#micBtn');b.classList.toggle('live',micOn);b.querySelector('span').textContent=vmuted?'Mic bị tắt':micOn?'Đang bật':'Micro';b.setAttribute('aria-pressed',micOn);
+ const p=$('#paBtn');p.hidden=myRole!=='owner';p.classList.toggle('live',paOn);p.querySelector('span').textContent=paOn?'Đang nói':'Nói cả quán'}
 $('#micBtn').onclick=()=>{ensureCtx();setMic(!micOn)};
 $('#paBtn').onclick=async()=>{ensureCtx();paOn=!paOn;if(paOn&&!micOn)await setMic(true);sock.emit('own:pa',paOn);renderMic()};
 let vTick=0;
@@ -669,38 +798,190 @@ function djTick(now){if(now-djT<500)return;djT=now;
  if(yt&&ytReady&&music.cur&&!musicOff){const d=Math.hypot(me.x-DJX,me.z-DJZ);const k=clamp(1-(d-3)/22,.3,1);yt.setVolume(Math.round(music.vol*k));syncMusic(false)}}
 
 function setMusic(m){if(!m)return;clockSkew=m.now-Date.now();music=m;if(m.cur&&!musicOff&&started)loadYT();syncMusic(true)}
-// ---- 419's real menu (MENU_419_a5.pdf), copied as printed. Prices in VND '000, VAT not included.
-const MENU={
- drinks:[
-  {sec:'Signature',items:[
-   ['Xôi Xoài','250','Vietnam Sticky Rice Wine, Mango, Pandan, Coconut, Lime'],
-   ['Sweet Revenge','250','Tequila, Tamarind, Pineapple Syrup, Lime, Kaffir Lime, Shrimp Salt Rim'],
-   ['Soft Spot','250','Tequila, Soursop, Coconut, Top With Shisho Bianco'],
-   ['Pink Promise','250','Vodka, Geimaicha, Sakura, Soda'],
-   ['Rooting For You','250','Tequila, Mezcal, Sweet Potato, Beetroot, Cinnamon, Soda'],
-   ['Midnight Crush','250','Rum, Blacktea, Grape, Yuzu, Cacao']]},
-  {sec:'Beer',items:[['East West Summer','119'],['East West Good Times','119'],['Asahi','119']]},
-  {sec:'Bottle',items:[['1800 Blanco','1900'],['Sunstory Kakubin','2250'],['Johnnie Walker Black Label','2300'],['Hendrick’s Gin','2500']]},
-  {sec:'Special Drink',items:[['Ginseng Tonic','149']]}],
- food:[
-  {sec:'SC. 01 - The House Slice',items:[['Detroit Pizza Slice','90','Pizza Detroit / Theo Lát · Pepperoni · Four Cheese · BBQ Chicken']]},
-  {sec:'SC. 02 - Fries',items:[['Regular Fries','90','Khoai Tây Chiên'],['BBQ Chicken','110','Khoai Tây Gà BBQ'],['Cheese Pepperoni','110','Khoai Tây Phô Mai Pepperoni']]},
-  {sec:'SC. 03 - After Hours',items:[['Chicken Popcorn','120','Gà Viên Giòn'],['Fries Rolls','120','Cuốn Chiên Giòn'],['Chicken Pesto','130','Mì Ý Gà Sốt Pesto']]},
-  {sec:'Dip Sauce',items:[['Cheezy · Aioli · Ranch','29']]}]};
-function renderMenu(tab){
+// ---- F&B: the real 419 menu, seats, orders, the bar crew loop, glasses in hand
+let MENUD=null;const ITEM=new Map();
+fetch('/menu.json').then(r=>r.json()).then(m=>{MENUD=m;for(const [type,secs] of[['drink',m.drinks],['food',m.food]])for(const s of secs)for(const it of s.items)ITEM.set(it.k,{...it,type,sec:s.sec});for(const a of [me,...others.values()])if(a.holdK){const k=a.holdK;a.holdK=null;a.setHold(k)}if(!$('#menu').hidden)renderMenu(menuTab)}).catch(()=>{});
+const ROLE_OF={bar:r=>r==='bartender'||r==='owner',run:r=>r==='server'||r==='owner',back:r=>r==='barback'||r==='owner'};
+const isCrew=r=>['bartender','server','barback','owner'].includes(r);
+const STOCK_NAME={ice:'Đá',glass:'Ly',spirit:'Rượu nền',fresh:'Nguyên liệu tươi'};
+const inStaffArea=()=>me.x>2.3&&me.z>-2.4,nearBar=()=>me.x>-0.6&&me.z>-4.8,STORE_P={x:3.6,z:10.4};
+const nearStore=()=>Math.hypot(me.x-STORE_P.x,me.z-STORE_P.z)<1.8;
+let ORD={list:[],stock:{},max:20,npc:{bar:true,run:true,back:true}},seen=new Set(),myTk=new Map(),cart=new Map(),menuTab='drinks',mySeat=null;
+
+// tiny sounds for tickets
+function blip(kind){ensureCtx();if(!actx)return;const t=actx.currentTime,notes=kind==='ready'?[784,1047]:kind==='new'?[660,660]:[523];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.14);g.gain.linearRampToValueAtTime(.12,t+i*.14+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.14+.22);o.connect(g);g.connect(actx.destination);o.start(t+i*.14);o.stop(t+i*.14+.25)})}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3800)}
+const fnbLog=t=>{logLine('','',t,1);const L=$('#log');L.lastChild&&L.lastChild.classList.add('fnb')};
+
+// ---- seats: every numbered chair from the floor plan can be sat on
+function spotFree(s){for(const a of others.values())if(a.seat===s.id)return false;return true}
+function nearestSpot(){let best=null,bd=1.25;for(const s of SPOTS){const d=Math.hypot(me.x-s.x,me.z-s.z);if(d<bd&&spotFree(s)){bd=d;best=s}}return best}
+const spotById=id=>SPOTS.find(s=>s.id===id);
+function sit(s){sock.emit('seat:take',s.id,r=>{if(r&&r.ok){mySeat=s;me.x=s.x;me.z=s.z;yaw=s.ry;toast('Đã ngồi · '+s.place)}else toast(r&&r.error||'Không ngồi được')})}
+function stand(){if(!mySeat)return;const s=mySeat;mySeat=null;me.x=s.x+Math.sin(s.ry)*.75;me.z=s.z+Math.cos(s.ry)*.75;collide(me,isStaffRole(myRole));sock.emit('seat:leave')}
+function myPlace(){if(mySeat)return mySeat.place;let best=null,bd=2.6;for(const s of SPOTS){const d=Math.hypot(me.x-s.x,me.z-s.z);if(d<bd){bd=d;best=s}}return best?best.place:(nearBar()?'Gần quầy':'Đang đứng')}
+
+// ---- glasses: one mesh per drink style, liquid in the drink's colour
+const glassM=new T.MeshStandardMaterial({color:'#e8f0f0',roughness:.05,metalness:.1,transparent:true,opacity:.32});
+function makeGlass(k,scale=1){const it=ITEM.get(k)||{glass:'rocks',color:'#e9a54a'},g=new T.Group(),liq=std({color:it.color||'#e9a54a',roughness:.2,emissive:new T.Color(it.color||'#e9a54a'),emissiveIntensity:.25,transparent:true,opacity:.9});
+ const add=(geo,m,y)=>{const x=new T.Mesh(geo,m);x.position.y=y;g.add(x);return x};
+ if(it.glass==='coupe'){add(new T.CylinderGeometry(.008,.008,.09,6),glassM,.045);add(new T.CylinderGeometry(.03,.03,.006,10),glassM,.003);add(new T.CylinderGeometry(.07,.02,.05,14,1,true),glassM,.115);add(new T.CylinderGeometry(.062,.02,.035,14),liq,.112)}
+ else if(it.glass==='highball'){add(new T.CylinderGeometry(.036,.034,.15,14,1,true),glassM,.075);add(new T.CylinderGeometry(.032,.031,.12,14),liq,.062)}
+ else if(it.glass==='beer'){add(new T.CylinderGeometry(.028,.03,.13,12),std({color:'#5a3a12',roughness:.2,transparent:true,opacity:.85}),.065);add(new T.CylinderGeometry(.011,.022,.06,10),std({color:'#5a3a12',roughness:.2}),.16);add(new T.CylinderGeometry(.03,.03,.04,12),std({color:'#f3e6d3',roughness:.6}),.07)}
+ else if(it.glass==='bottle'){add(new T.CylinderGeometry(.045,.05,.2,14),std({color:it.color,roughness:.1,transparent:true,opacity:.75}),.1);add(new T.CylinderGeometry(.014,.03,.08,10),std({color:it.color,roughness:.1,transparent:true,opacity:.75}),.24);add(new T.CylinderGeometry(.016,.016,.03,8),mBlack,.29)}
+ else{add(new T.CylinderGeometry(.042,.04,.08,14,1,true),glassM,.04);add(new T.CylinderGeometry(.038,.037,.055,14),liq,.03);add(new T.BoxGeometry(.04,.04,.04),std({color:'#e8f4f8',transparent:true,opacity:.6,roughness:.05}),.045)}
+ g.scale.setScalar(scale);return g}
+Avatar.prototype.setHold=function(k){if(this.holdK===k)return;this.holdK=k;if(this.holdM){this.g.remove(this.holdM);this.holdM=null}if(k&&ITEM.size){this.holdM=makeGlass(k,1.5);this.holdM.position.set(.27,.98,.14);this.g.add(this.holdM)}};
+Avatar.prototype.setTray=function(on){if(!!this.trayM===on)return;if(on){this.trayM=cyl(.16,.16,.015,mBrass,0,0,0,18);scene.remove(this.trayM);this.trayM.position.set(.3,1.02,.2);this.g.add(this.trayM)}else{this.g.remove(this.trayM);this.trayM=null}};
+function emoteAnim(a,k){a.emote={k,t0:performance.now()};if(k==='cheers')a.speak('Cheers!');else if(k==='wave')a.speak('Xin chào!')}
+// pose: seated, emotes, glass raise. Runs after the movement step every frame.
+function pose(a,now){const s=a===me?mySeat:(a.seat?spotById(a.seat):null);
+ if(s){a.x=a.tx=s.x;a.z=a.tz=s.z;a.g.position.set(s.x,s.y-.33,s.z);a.g.rotation.y=s.ry}
+ const e=a.emote;if(e){const t=(now-e.t0)/1000;if(t>(e.k==='dance'?4:1.4))a.emote=null;else{
+  if(e.k==='dance'){a.g.position.y+=Math.abs(Math.sin(t*7))*.12;a.g.rotation.y+=Math.sin(t*5)*.4}
+  if(e.k==='wave')a.g.rotation.z=Math.sin(t*14)*.08*(1-t/1.4);
+  if(e.k==='cheers'&&a.holdM)a.holdM.position.y=.98+Math.sin(Math.min(1,t/1.2)*Math.PI)*.42}}
+ if(!a.emote){a.g.rotation.z=0;if(a.holdM)a.holdM.position.y=.98}}
+
+// ---- the stock corner behind the bar, near the entrance (bar back refills here)
+{const crate=std({color:'#5a3a22',roughness:.8});for(const [x,y,z] of[[3.25,.2,10.55],[3.25,.6,10.55],[3.95,.2,10.55]])box(.6,.4,.42,crate,x,y,z);
+ box(.7,.55,.45,std({color:'#c9d6dc',roughness:.4,metalness:.3}),3.6,.275,9.9);box(.72,.04,.47,std({color:'#e8f0f4',roughness:.2}),3.6,.57,9.9);
+ const t=numTex('KHO');const m=new T.Mesh(new T.PlaneGeometry(.5,.25),std({map:t,emissive:new T.Color('#fff'),emissiveMap:t,emissiveIntensity:.35}));m.position.set(3.6,1.2,10.95);m.rotation.y=Math.PI;scene.add(m)}
+// ready drinks wait at the pass, on the guest edge of the bar near the entrance
+const passG=new T.Group();scene.add(passG);
+function renderPass(){while(passG.children.length)passG.remove(passG.children[0]);let i=0;for(const o of ORD.list){if(o.type!=='drink'||o.status!=='ready')continue;for(const li of o.items){if(i>=12)break;const g=makeGlass(li.k,1.3);g.position.set(BX-.32+(i%2)*.14,1.105,8.4+Math.floor(i/2)*.28);passG.add(g);i++}}}
+// marker over the guest a runner is carrying an order to
+const ring=new T.Mesh(new T.TorusGeometry(.42,.035,8,32),new T.MeshBasicMaterial({color:'#e9a54a'}));ring.rotation.x=Math.PI/2;ring.visible=false;scene.add(ring);
+// the house bartender, shown whenever no bartender is on shift
+const npc=new Avatar('Bartender 419','#e9a54a',false);npc.setRole('bartender');npc.g.visible=false;npc.el.style.display='none';
+const NPC_PTS=[[3.4,1],[3.3,5],[3.6,8.4],[3.2,-1.3]];let npcI=0,npcT=0;
+npc.x=npc.tx=3.4;npc.z=npc.tz=1;
+
+// ---- menu with ordering
+function cartTotal(){let n=0,s=0;for(const [k,q] of cart){const it=ITEM.get(k);if(it){n+=q;s+=it.p*q}}return{n,s}}
+function renderCart(){const c=$('#cart');const {n,s}=cartTotal();c.hidden=!n||menuTab==='orig'||menuTab==='mine';if(!n)return;$('#cartN').textContent=n+' món · '+s.toLocaleString('vi-VN');$('#cartP').textContent='Giao tới: '+myPlace();$('#menuBadge').textContent=''}
+function qty(k,d){const q=Math.max(0,Math.min(5,(cart.get(k)||0)+d));q?cart.set(k,q):cart.delete(k);const b=document.querySelector(`.qty[data-k="${k}"] b`);if(b)b.textContent=q||'';renderCart()}
+function renderMenu(tab){menuTab=tab;
  for(const b of document.querySelectorAll('#menuTabs button'))b.setAttribute('aria-selected',b.dataset.t===tab);
  const body=$('#menuBody');body.textContent='';
- if(tab==='orig'){for(const [src,alt] of[['/menu/419-menu-drinks.jpg','Menu đồ uống 419'],['/menu/419-menu-food.jpg','Menu đồ ăn 419 x Lamie Saigon']]){const im=document.createElement('img');im.src=src;im.alt=alt;im.loading='lazy';body.append(im)}return}
- if(tab==='food'){const p=document.createElement('p');p.className='mnote';p.textContent='419.saigon x Lamie Saigon';body.append(p)}
- for(const s of MENU[tab]){const h=document.createElement('h3');h.textContent=s.sec;body.append(h);
-  for(const [n,price,desc] of s.items){const r=document.createElement('div');r.className='mitem';const t=document.createElement('div');const b=document.createElement('b');b.textContent=n;t.append(b);
-   if(desc){const d=document.createElement('small');d.textContent=desc;t.append(d)}const pr=document.createElement('span');pr.textContent=price;r.append(t,pr);body.append(r)}}}
+ if(tab==='orig'){for(const [src,alt] of[['/menu/419-menu-drinks.jpg','Menu đồ uống 419'],['/menu/419-menu-food.jpg','Menu đồ ăn 419 x Lamie Saigon']]){const im=document.createElement('img');im.src=src;im.alt=alt;im.loading='lazy';body.append(im)}renderCart();return}
+ if(tab==='mine'){renderMine();renderCart();return}
+ if(!MENUD){const p=document.createElement('p');p.className='mnote';p.textContent='Đang tải menu…';body.append(p);return}
+ if(tab==='food'){const p=document.createElement('p');p.className='mnote';p.textContent='419.saigon x Lamie Saigon · món ăn do bếp Lamie lên';body.append(p)}
+ for(const s of MENUD[tab]){const h=document.createElement('h3');h.textContent=s.sec;body.append(h);
+  for(const it of s.items){const r=document.createElement('div');r.className='mitem';const t=document.createElement('div');const b=document.createElement('b');b.textContent=it.n;t.append(b);
+   if(it.d){const d=document.createElement('small');d.textContent=it.d;t.append(d)}
+   const rt=document.createElement('div');rt.className='rt';const pr=document.createElement('span');pr.textContent=it.p;rt.append(pr);
+   if(started){const q=document.createElement('div');q.className='qty';q.dataset.k=it.k;const mi=document.createElement('button');mi.textContent='−';mi.setAttribute('aria-label','Bớt '+it.n);mi.onclick=()=>qty(it.k,-1);const n=document.createElement('b');n.textContent=cart.get(it.k)||'';const pl=document.createElement('button');pl.textContent='+';pl.setAttribute('aria-label','Thêm '+it.n);pl.onclick=()=>qty(it.k,1);q.append(mi,n,pl);rt.append(q)}
+   r.append(t,rt);body.append(r)}}
+ const f=document.createElement('p');f.className='fun';f.textContent='Gọi món trong game là để chơi cùng nhau, không phải đơn đặt thật. Muốn thưởng thức thật, ghé 419 nhé.';body.append(f);
+ renderCart()}
+const ST_TXT={new:'Đã nhận phiếu',making:'Đang pha',ready:'Sẵn sàng ở quầy',carrying:'Đang mang ra',served:'Đã lên'};
+function renderMine(){const body=$('#menuBody');body.textContent='';const list=[...myTk.values()].sort((a,b)=>b.id-a.id);
+ if(!list.length){const p=document.createElement('p');p.className='mnote';p.textContent='Bạn chưa gọi món nào. Chọn món ở tab Đồ uống hoặc Đồ ăn.';body.append(p);return}
+ let total=0;for(const o of list){const d=document.createElement('div');d.className='mine-tk';const h=document.createElement('header');const a=document.createElement('span');a.textContent='Phiếu #'+o.id+' · '+o.place;const st=document.createElement('span');st.className='st '+o.status;st.textContent=o.type==='food'&&o.status==='new'?'Bếp Lamie đang làm':ST_TXT[o.status]||o.status;h.append(a,st);d.append(h);
+  const ul=document.createElement('ul');for(const li of o.items){const x=document.createElement('li');x.textContent=li.n+' ×'+li.q+' · '+(li.p*li.q);ul.append(x);if(o.status==='served')total+=li.p*li.q}d.append(ul);
+  if(o.maker||o.runner){const w=document.createElement('small');w.textContent=[o.maker&&'Pha: '+o.maker,o.runner&&'Mang: '+o.runner].filter(Boolean).join(' · ');d.append(w)}body.append(d)}
+ const b=document.createElement('div');b.className='bill';const l=document.createElement('span');l.textContent='Đã dùng (tham khảo)';const v=document.createElement('span');v.textContent=total.toLocaleString('vi-VN')+' nghìn đồng';b.append(l,v);body.append(b);
+ const n=document.createElement('p');n.className='fun';n.textContent='Giá theo menu thật, chưa gồm VAT. Hóa đơn này chỉ để tham khảo trong game.';body.append(n)}
+function sendOrder(){const items=[...cart].map(([k,q])=>({k,q}));if(!items.length)return;$('#cartGo').disabled=true;
+ sock.emit('order:place',{items,place:myPlace()},r=>{$('#cartGo').disabled=false;if(!r||r.error){toast(r?r.error:'Chưa gửi được phiếu');return}
+  cart.clear();blip('sent');toast('Đã gửi phiếu · '+myPlace());fnbLog('Bạn đã gọi món. Theo dõi ở tab Phiếu của tôi.');renderMenu('mine')})}
+
+// ---- orders from the server
+function onOrders(d){const prev=ORD;ORD=d;const r=myRole;
+ for(const o of d.list){
+  if(o.by===myId){const old=myTk.get(o.id);myTk.set(o.id,o);if(old&&old.status!==o.status){
+    if(o.status==='making')toast((o.items[0]?o.items[0].n:'Ly')+' đang được '+o.maker+' pha');
+    if(o.status==='carrying')toast(o.runner+' đang mang món ra cho bạn')}}
+  if(!seen.has(o.id)){seen.add(o.id);if(o.status==='new'&&started&&o.by!==myId){
+    if(o.type==='drink'&&ROLE_OF.bar(r)&&!(r==='owner')){blip('new');toast('Phiếu mới #'+o.id+' · '+o.place)}
+    else if(r==='owner'){blip('new')}}}}
+ const want=d.list.filter(o=>(o.type==='drink'&&o.status==='new'&&ROLE_OF.bar(r))||(o.status==='ready'&&ROLE_OF.run(r))).length;
+ $('#boardBadge').textContent=isCrew(r)&&want?want:'';
+ renderPass();renderBoard();if(!$('#menu').hidden&&menuTab==='mine')renderMine();
+ npc.g.visible=!!d.npc.bar;npc.el.style.display=d.npc.bar?'':'none'}
+function renderBoard(){if(!$('#board').classList.contains('open'))return;const r=myRole,L=ORD.list;
+ const sig=JSON.stringify([L,ORD.stock,ORD.npc,r,inStaffArea(),nearBar(),nearStore()]);if(sig===renderBoard.sig)return;renderBoard.sig=sig;
+ $('#bdRole').textContent='Vai trò của bạn: '+(ROLE[r]?ROLE[r].t:'Khách')+'.';
+ const auto=[];if(ORD.npc.bar)auto.push('Bartender 419 tự pha khi chưa có bartender');if(ORD.npc.run)auto.push('Phục vụ 419 tự mang món khi chưa có phục vụ');if(ORD.npc.back)auto.push('kho tự bổ sung khi chưa có bar back');
+ $('#bdAuto').textContent=auto.length?'Đang tự động: '+auto.join('; ')+'.':'';
+ const sb=$('#bdStock');sb.textContent='';for(const k of['ice','glass','spirit','fresh']){const v=ORD.stock[k]??0,row=document.createElement('div');row.className='stk';const n=document.createElement('span');n.textContent=STOCK_NAME[k];const bar=document.createElement('div');bar.className='bar';const i=document.createElement('i');i.style.width=(v/ORD.max*100)+'%';if(v<=0)i.className='out';else if(v<6)i.className='low';bar.append(i);const val=document.createElement('span');val.textContent=v+'/'+ORD.max;row.append(n,bar,val);
+  if(ROLE_OF.back(r)){const b=document.createElement('button');b.className='mini';b.textContent='+4';b.disabled=!nearStore();b.onclick=()=>refill(k);row.append(b)}else row.append(document.createElement('span'));sb.append(row)}
+ $('#bdStockHint').textContent=ROLE_OF.back(r)?(nearStore()?'Bạn đang ở góc kho. Bấm +4 để bổ sung.':'Đi tới góc KHO sau quầy, gần cửa ra vào, để bổ sung.'):'';
+ const tk=(o,btns)=>{const d=document.createElement('div');d.className='tk'+(o.makerId===myId||o.runnerId===myId?' mine':'');const h=document.createElement('header');const a=document.createElement('span');a.textContent='#'+o.id+' · '+o.place;const w=document.createElement('span');w.textContent=o.byName;h.append(a,w);d.append(h);
+  const ul=document.createElement('ul');for(const li of o.items){const x=document.createElement('li');const dot=document.createElement('i');dot.style.background=li.color||'#c98a4a';x.append(dot,document.createTextNode(li.n+' ×'+li.q));ul.append(x)}d.append(ul);
+  const who=[o.maker&&'Pha: '+o.maker,o.runner&&'Mang: '+o.runner,o.auto&&'(tự động)'].filter(Boolean).join(' · ');if(who){const s=document.createElement('div');s.className='who';s.textContent=who;d.append(s)}
+  if(btns.length){const row=document.createElement('div');row.className='row';row.append(...btns);d.append(row)}return d};
+ const mk=(t,fn,dis)=>{const b=document.createElement('button');b.className='mini';b.textContent=t;b.onclick=fn;if(dis)b.disabled=true;return b};
+ const fill=(el,arr,empty)=>{el.textContent='';if(!arr.length){const p=document.createElement('p');p.className='muted';p.textContent=empty;el.append(p)}else arr.forEach(x=>el.append(x))};
+ fill($('#bdNew'),L.filter(o=>o.type==='drink'&&(o.status==='new'||o.status==='making')).map(o=>tk(o,ROLE_OF.bar(r)?(o.status==='new'?[mk(inStaffArea()?'Nhận pha':'Vào sau quầy để pha',()=>claim(o),!inStaffArea())]:o.makerId===myId?[mk('Pha tiếp',()=>openMix(o))]:[]):[])),'Chưa có phiếu đồ uống mới.');
+ fill($('#bdReady'),L.filter(o=>o.status==='ready').map(o=>tk(o,ROLE_OF.run(r)?[mk(nearBar()?'Lấy món':'Lại gần quầy để lấy',()=>pickup(o),!nearBar())]:[])),'Chưa có món nào chờ mang ra.');
+ fill($('#bdCarry'),L.filter(o=>o.status==='carrying').map(o=>tk(o,o.runnerId===myId?[mk('Giao',()=>serveOrder(o))]:[])),'Không có món nào đang mang.');
+ fill($('#bdFood'),L.filter(o=>o.type==='food'&&o.status==='new').map(o=>tk(o,[])),'Bếp đang rảnh.')}
+$('#boardBtn').onclick=()=>{$('#board').classList.toggle('open');renderBoard.sig='';renderBoard()};
+$('#bdClose').onclick=()=>$('#board').classList.remove('open');
+const shortMsg=s=>'Kho thiếu '+s.map(k=>STOCK_NAME[k].toLowerCase()).join(', ')+'. Cần bar back bổ sung.';
+function claim(o){sock.emit('order:claim',o.id,r=>{if(r&&r.ok)openMix(o);else toast(r&&r.error==='short'?shortMsg(r.short):(r&&r.error)||'Không nhận được phiếu')})}
+function pickup(o){sock.emit('order:pickup',o.id,r=>{if(r&&r.ok){toast('Mang tới '+o.byName+' · '+o.place);$('#board').classList.remove('open')}else toast(r&&r.error||'Không lấy được món')})}
+function serveOrder(o){sock.emit('order:serve',o.id,r=>{if(r&&r.ok){toast('Đã giao cho '+o.byName);blip('ready')}else toast(r&&r.error||'Chưa giao được')})}
+function refill(k){sock.emit('stock:refill',k,r=>{if(r&&r.ok){blip('sent');renderBoard()}else if(r&&r.error!=='wait')toast(r.error)})}
+
+// ---- the bartender's mini-game: the steps are the ingredients printed on the menu
+let MX=null;
+function stepsFor(it){if(it.sec==='Signature')return it.d.split(',').map(s=>s.trim().replace(/^Top With /,''));if(it.sec==='Beer')return['Lấy chai lạnh','Mở nắp'];if(it.sec==='Bottle')return['Lấy chai','Xô đá','Ly'];return['Ly','Đá',it.n]}
+function openMix(o){const items=o.items.map(li=>ITEM.get(li.k)).filter(Boolean);if(!items.length)return;
+ MX={o,idx:0,step:0,items};$('#mix').hidden=false;$('#board').classList.remove('open');drawMix()}
+function drawMix(){const {o,items,idx,step}=MX,it=items[idx],steps=stepsFor(it),li=o.items[idx];
+ $('#mxPlace').textContent='Phiếu #'+o.id+' · '+o.place+' · '+o.byName;$('#mxName').textContent=it.n+(li.q>1?' ×'+li.q:'');
+ $('#mxStep').textContent='Ly '+(idx+1)+'/'+items.length;$('#mxHint').textContent=it.sec==='Signature'?'Chạm nguyên liệu theo đúng thứ tự trong công thức, rồi giữ nút để lắc.':'Chạm từng bước theo thứ tự.';
+ const done=$('#mxDone');done.textContent='';steps.slice(0,step).forEach(s=>{const x=document.createElement('li');x.textContent=s;done.append(x)});
+ const pool=[...steps];if(it.sec==='Signature'){const decoy=[...ITEM.values()].filter(x=>x.sec==='Signature'&&x.k!==it.k).flatMap(x=>stepsFor(x)).filter(s=>!steps.includes(s));for(let i=0;i<2&&decoy.length;i++)pool.push(decoy.splice(Math.random()*decoy.length|0,1)[0])}
+ if(!MX.order||MX.orderFor!==idx){MX.order=pool.sort(()=>Math.random()-.5);MX.orderFor=idx}
+ const ch=$('#mxChips');ch.textContent='';for(const s of MX.order){const b=document.createElement('button');b.textContent=s;if(steps.indexOf(s)>-1&&steps.indexOf(s)<step)b.className='ok';b.onclick=()=>{if(s===steps[MX.step]){MX.step++;blip('sent');drawMix()}else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};ch.append(b)}
+ const allDone=step>=steps.length;$('#mxChips').hidden=allDone;
+ if(allDone&&it.sec==='Signature'){$('#mxShake').hidden=false;$('#mxShake').textContent='Giữ để lắc'}else{$('#mxShake').hidden=true;if(allDone)nextGlass()}
+ $('#mxBar i').style.width=((idx+step/steps.length)/items.length*100)+'%'}
+function nextGlass(){MX.idx++;MX.step=0;if(MX.idx>=MX.items.length){const o=MX.o;$('#mxBar i').style.width='100%';sock.emit('order:made',o.id,r=>{if(r&&r.ok){toast('Xong phiếu #'+o.id+'. Đặt ở quầy chờ phục vụ.');blip('ready')}else toast(r&&r.error==='short'?shortMsg(r.short):(r&&r.error)||'Chưa hoàn tất');closeMix()});return}drawMix()}
+function closeMix(){$('#mix').hidden=true;MX=null}
+$('#mxCancel').onclick=()=>{if(MX)sock.emit('order:drop',MX.o.id);closeMix()};
+{let t0=0,raf=0;const sh=$('#mxShake');const stop=()=>{cancelAnimationFrame(raf);t0=0};
+ sh.addEventListener('pointerdown',e=>{e.preventDefault();t0=performance.now();const tick=()=>{const p=Math.min(1,(performance.now()-t0)/1300);sh.textContent=p<1?'Đang lắc… '+Math.round(p*100)+'%':'Xong';if(p>=1){stop();sh.hidden=true;nextGlass()}else raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)});
+ sh.addEventListener('pointerup',()=>{if(!t0)return;const ok=performance.now()-t0>=1300;stop();if(ok){sh.hidden=true;nextGlass()}else sh.textContent='Giữ lâu hơn để lắc'});sh.addEventListener('pointerleave',()=>{if(t0){stop();sh.textContent='Giữ lâu hơn để lắc'}})}
+
+// ---- context actions: the one or two things worth doing right here
+let actT=0,actKey='';
+function actions(){const A=[],r=myRole,L=ORD.list;
+ const carry=L.find(o=>o.status==='carrying'&&o.runnerId===myId);
+ if(carry){const g=others.get(carry.by);if(g&&Math.hypot(g.x-me.x,g.z-me.z)<2.4)A.push(['Giao cho '+carry.byName,()=>serveOrder(carry)])}
+ if(ROLE_OF.back(r)&&nearStore()){const low=Object.entries(ORD.stock).sort((a,b)=>a[1]-b[1])[0];if(low&&low[1]<ORD.max)A.push(['Bổ sung '+STOCK_NAME[low[0]].toLowerCase(),()=>refill(low[0])])}
+ if(ROLE_OF.bar(r)&&inStaffArea()){const mine=L.find(o=>o.status==='making'&&o.makerId===myId);const nw=L.find(o=>o.type==='drink'&&o.status==='new');if(mine&&!MX)A.push(['Pha tiếp #'+mine.id,()=>openMix(mine)]);else if(nw&&!MX)A.push(['Nhận pha #'+nw.id,()=>claim(nw)])}
+ if(ROLE_OF.run(r)&&!carry&&nearBar()){const rd=L.find(o=>o.status==='ready');if(rd)A.push(['Lấy món #'+rd.id,()=>pickup(rd)])}
+ if(mySeat)A.push(['Đứng dậy',stand,1]);else{const s=nearestSpot();if(s)A.push(['Ngồi · '+s.place,()=>sit(s)])}
+ return A.slice(0,2)}
+function fnbTick(now){
+ if(started&&mySeat&&(Math.abs(mv.x)>.3||Math.abs(mv.y)>.3||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.ArrowUp||keys.ArrowDown))stand();
+ for(const a of [me,...others.values()])pose(a,now);
+ // the house bartender strolls between stations
+ if(npc.g.visible){if(now-npcT>4500){npcT=now;npcI=(npcI+1)%NPC_PTS.length;[npc.tx,npc.tz]=NPC_PTS[npcI]}const k=Math.min(1,.016*2);npc.x+=(npc.tx-npc.x)*k;npc.z+=(npc.tz-npc.z)*k;npc.g.position.set(npc.x,0,npc.z);npc.g.rotation.y=Math.atan2(npc.tx-npc.x,npc.tz-npc.z)||-Math.PI/2}
+ const carry=ORD.list.find(o=>o.status==='carrying'&&o.runnerId===myId);const g=carry&&others.get(carry.by);ring.visible=!!g;if(g){ring.position.set(g.x,.05,g.z);ring.scale.setScalar(1+Math.sin(now*.006)*.12)}
+ me.setTray(!!carry);
+ if(now-actT<300)return;actT=now;
+ $('#cheersBtn').hidden=!me.holdK;$('#boardBtn').hidden=!isCrew(myRole);
+ if(!started){$('#act').hidden=true;return}
+ const A=actions(),key=A.map(a=>a[0]).join('|');if(key!==actKey){actKey=key;const box=$('#act');box.textContent='';for(const [t,fn,sec] of A){const b=document.createElement('button');b.textContent=t;if(sec)b.className='sec';b.onclick=()=>{fn();actKey=''};box.append(b)}box.hidden=!A.length}
+ if(!$('#menu').hidden)renderCart();if($('#board').classList.contains('open')&&now-(fnbTick.b||0)>1500){fnbTick.b=now;renderBoard()}}
+$('#cheersBtn').onclick=()=>{sock.emit('emote','cheers');emoteAnim(me,'cheers')};
+for(const b of document.querySelectorAll('#quick .em'))b.onclick=()=>{sock.emit('emote',b.dataset.e);emoteAnim(me,b.dataset.e);$('#quick').classList.remove('open')};
+$('#cartGo').onclick=sendOrder;
+
+// ---- menu window
 function openMenu(tab){$('#menu').hidden=false;renderMenu(tab||'drinks');$('#menuClose').focus()}
-$('#menuBtn').onclick=()=>openMenu('drinks');
+$('#menuBtn').onclick=()=>openMenu(menuTab==='orig'?'drinks':menuTab);
 $('#menuClose').onclick=()=>{$('#menu').hidden=true};
 $('#menu').onclick=e=>{if(e.target.id==='menu')$('#menu').hidden=true};
 for(const b of document.querySelectorAll('#menuTabs button'))b.onclick=()=>renderMenu(b.dataset.t);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#menu').hidden)$('#menu').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#menu').hidden=true;$('#board').classList.remove('open')}});
 const asksMenu=t=>{t=String(t).toLowerCase();return['menu','thực đơn','thuc don','bao nhiêu tiền','uống gì','đồ uống','đồ ăn','có món gì'].some(k=>t.includes(k))};
 
 // ---- gate
@@ -719,15 +1000,16 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  me.g.position.set(me.x,me.walk?Math.abs(Math.sin(now*.012))*.04:0,me.z);me.g.rotation.y=me.r;
  if(sock&&started&&myId&&now-lastSent>90){const k=me.x.toFixed(2)+','+me.z.toFixed(2)+','+me.r.toFixed(2);if(k!==sentKey){sock.emit('move',{x:+me.x.toFixed(2),z:+me.z.toFixed(2),r:+me.r.toFixed(2)});sentKey=k}lastSent=now}
  for(const a of others.values()){const k=Math.min(1,dt*8),moving=Math.hypot(a.tx-a.x,a.tz-a.z)>.02;a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;let dr=a.tr-a.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));a.r+=dr*k;a.g.position.set(a.x,moving?Math.abs(Math.sin(now*.012+a.bob))*.04:0,a.z);a.g.rotation.y=a.r}
- const dist=innerWidth<innerHeight?4.2:3.6;let cx=me.x-Math.sin(yaw)*dist*Math.cos(pitch),cz=me.z-Math.cos(yaw)*dist*Math.cos(pitch),cy=1.55+Math.sin(pitch)*dist;
+ fnbTick(now);
+ const seated=!!mySeat,dist=seated?2.4:(innerWidth<innerHeight?4.2:3.6),pt=pitch,cyw=seated?yaw+.6:yaw;let cx=me.x-Math.sin(cyw)*dist*Math.cos(pt),cz=me.z-Math.cos(cyw)*dist*Math.cos(pt),cy=seated?2.0:1.55+Math.sin(pt)*dist;
  cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy);
- if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));cam.lookAt(me.x,1.3,me.z);
+ if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));(mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(me.x,1.3,me.z));
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
  voiceTick(now);djTick(now);
  renderer.render(scene,cam);
  const hw=innerWidth/2,hh=innerHeight/2;
- me.mic=micOn;for(const a of [me,...others.values()]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2;a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
+ me.mic=micOn;for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[])]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2;a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }

@@ -57,6 +57,17 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Một số mạng 4G không kết nối thẳng được. Khi cần, thêm máy chuyển tiếp TURN bằng biến
   `TURN_URL` (nhiều địa chỉ cách nhau dấu phẩy), `TURN_USER`, `TURN_PASS` trên Render.
 
+## F&B: gọi món và vận hành quán
+
+- Menu lấy từ `public/menu.json`, chép đúng từ menu in của quán (MENU_419_a5.pdf). Đổi menu ở quán thì sửa file này.
+- Khách đến gần ghế có số (01–13 ở quầy, bàn 14–18) và bấm **Ngồi**. Mở **Menu**, bấm + để chọn món, **Gửi phiếu**. Phiếu tự ghi số bàn/ghế.
+- **Bartender** vào sau quầy, nhận phiếu, pha bằng mini-game theo đúng nguyên liệu in trên menu.
+- **Phục vụ** lấy món ở quầy, đi theo vòng sáng tới khách, bấm **Giao**.
+- **Bar back** đi tới góc KHO sau quầy (gần cửa) để bổ sung đá, ly, rượu nền, nguyên liệu tươi.
+- Món ăn do **bếp Lamie** tự làm. Khi vắng bartender, phục vụ hoặc bar back, quán tự vận hành (Bartender 419, Phục vụ 419, kho tự bổ sung).
+- Khách nhận ly trong tay, bấm **Cụng ly**. Tab **Phiếu của tôi** có hóa đơn tham khảo theo giá thật.
+- Gọi món trong game chỉ để chơi, không phải đơn đặt thật.
+
 ## Bàn DJ
 
 - Chủ quán giao vai trò **DJ** (trong Quản lý quán, hoặc tạo mã DJ). DJ và chủ quán đứng ở góc DJ sẽ thấy nút **Mở bàn DJ**.

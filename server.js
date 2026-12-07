@@ -50,9 +50,10 @@ function readCode(code) {
   try { const d = JSON.parse(Buffer.from(body, 'base64url').toString()); return ROLES.includes(d.r) && d.r !== 'guest' ? { n: clean(d.n, 18), role: d.r, sig } : null; }
   catch { return null; }
 }
-const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa });
+const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null });
 const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
+const fnb = require('./fnb')(io, { players, pub, clean, clamp });
 
 // ---------- DJ booth: one YouTube track playing in sync for the whole bar ----------
 const music = { cur: null, queue: [], vol: 70 };   // cur: {vid,title,by,start,paused,pos,dur}
@@ -75,6 +76,7 @@ if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL.split(','), user
 
 io.on('connection', socket => {
   let lastChat = 0;
+  fnb.connection(socket);
   socket.emit('init', { players: [...players.values()].map(pub), history, state, ice: ICE, music: musicOut() });
 
   socket.on('join', d => {
@@ -90,6 +92,7 @@ io.on('connection', socket => {
     socket.emit('joined', { id: socket.id, role, n });
     socket.broadcast.emit('player', pub(p));
     io.emit('count', players.size);
+    fnb.push();
   });
 
   socket.on('move', d => {
@@ -125,7 +128,7 @@ io.on('connection', socket => {
     if (role === 'guest') target?.emit('staffcode', null);
     else { const code = makeCode(p.n, role); p.sig = code.split('.')[1]; target?.emit('staffcode', code); }
     target?.emit('joined', { id, role, n: p.n });
-    io.emit('player', pub(p));
+    io.emit('player', pub(p)); fnb.push();
     socket.emit('own:ok', role === 'guest' ? `Đã thu vai trò của ${p.n}` : `Đã giao ${p.n} làm ${role}`);
   });
   socket.on('own:code', ({ n, role } = {}, ack) => {
@@ -211,7 +214,8 @@ io.on('connection', socket => {
 
   socket.on('disconnect', () => {
     muted.delete(socket.id); dirty.delete(socket.id);
-    if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); }
+    fnb.leave(socket.id, players.get(socket.id));
+    if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); fnb.push(); }
   });
 });
 
