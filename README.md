@@ -36,6 +36,18 @@ Lưu ý: gói miễn phí của Render sẽ "ngủ" khi không có ai vào. Ngư
 phải chờ khoảng một phút để server thức dậy. Muốn chạy liên tục thì chuyển sang
 gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạy Node.js đều dùng được.
 
+## Chủ quán và nhân viên
+
+- Đặt biến môi trường `OWNER_KEY` trên Render (Settings → Environment). Link chủ quán:
+  `https://game-419.onrender.com/#chu-quan=<OWNER_KEY>`. Mở link này một lần, thiết bị sẽ nhớ.
+- Trong game, chủ quán bấm **Quản lý quán** để: giao hoặc thu vai trò (Bartender, Phục vụ, Bar back)
+  cho người đang trong quán; tạo mã cho nhân viên; mở/đóng cửa; đổi Chill/Tiệc cho cả quán;
+  gửi thông báo; tắt chat hoặc mời người gây rối ra ngoài.
+- Mã nhân viên được ký bằng `OWNER_KEY`. Đổi `OWNER_KEY` thì mọi mã cũ mất hiệu lực.
+- Thu hồi một mã vĩnh viễn: thêm phần sau dấu chấm của mã vào biến `STAFF_REVOKED`
+  (nhiều mã cách nhau dấu phẩy). Thu hồi trong game có hiệu lực tới khi server khởi động lại.
+- Chỉ nhân viên đi được vào lối sau quầy bar.
+
 ## Thông số có thể chỉnh
 
 - `MAX_PLAYERS` (biến môi trường): số người tối đa cùng lúc, mặc định 150.
