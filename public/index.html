@@ -9,8 +9,8 @@
 <meta property="og:site_name" content="419 Saigon">
 <meta property="og:title" content="Một đêm ở 419 · For One Night">
 <meta property="og:description" content="Quán cocktail ẩn mình ở Sài Gòn, nay mở cửa trên mạng. Gặp bạn, nghe DJ, gọi một ly từ menu thật của quán.">
-<meta property="og:url" content="https://419onlinebar.onrender.com/">
-<meta property="og:image" content="https://419onlinebar.onrender.com/og.jpg">
+<meta property="og:url" content="https://four19onlinebar.onrender.com/">
+<meta property="og:image" content="https://four19onlinebar.onrender.com/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="vi_VN">
@@ -1083,7 +1083,7 @@ function ambTick(){const want=started&&!musicOff&&!music.cur&&ambVol>0&&!!actx&&
  renderNP()}
 
 // ---- invite friends: the phone's share sheet, or copy the link
-const SHARE_URL='https://419onlinebar.onrender.com/?from=moi';
+const SHARE_URL='https://four19onlinebar.onrender.com/?from=moi';
 $('#shareBtn').onclick=async()=>{const data={title:'419 Saigon · Một đêm ở 419',text:'Vào 419 bản 3D với mình nhé: gặp bạn, nghe DJ, gọi một ly.',url:SHARE_URL};
  try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(SHARE_URL);toast('Đã chép link. Dán vào Zalo hoặc Messenger để mời bạn.')}catch(e){toast(SHARE_URL)}
