@@ -905,6 +905,12 @@ function bistro(n,cx,cz,ids){cyl(.36,.36,.03,std({color:'#e8e0d0',roughness:.4})
 bistro(1,3.6,ZF+1.5,['G5','G6']);bistro(2,7.6,ZF+1.7,['G7','G8','G9']);bistro(3,7.7,GZ1-2.4,['G10','G11']);bistro(4,1.6,GZ1-2.6,['G12','G13','G14']);
 // a long bench against the far fence
 box(2.6,.08,.5,std({color:'#6b4a2c',roughness:.7}),FPX,.45,GZ1-.45,true);for(const dx of[-1.1,0,1.1])box(.08,.42,.42,mIron,FPX+dx,.21,GZ1-.45);
+// East West Brewing: a lit sign over the bench in the garden, and one on the front wall inside, seen down the whole bar
+{const ew=new T.TextureLoader().load('/eastwest.png');ew.encoding=T.sRGBEncoding;ew.anisotropy=4;
+ const mk=(w,x,y,z,ry,glow)=>{const m=new T.Mesh(new T.PlaneGeometry(w,w*577/1024),std({map:ew,transparent:true,alphaTest:.4,roughness:.6,emissive:new T.Color('#ffffff'),emissiveMap:ew,emissiveIntensity:glow}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m};
+ mk(2.3,FPX,1.72,GZ1-.05,Math.PI,.6);
+ for(const dx of[-.6,.6]){cyl(.012,.012,.32,mIron,FPX+dx,2.5,GZ1-.18,6).rotation.x=.9;const s=new T.Mesh(new T.ConeGeometry(.07,.1,12,1,true),mIron);s.position.set(FPX+dx,2.62,GZ1-.32);s.rotation.x=Math.PI+.5;scene.add(s);cyl(.03,.03,.02,bulbGlow,FPX+dx,2.58,GZ1-.35,8)}
+ mk(1.6,.95,2.75,ZF-.03,Math.PI,.75)}
 // smoking area sign
 const smkTex=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#1b140c';g.fillRect(0,0,w,h);g.strokeStyle='#c49a52';g.lineWidth=5;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#e8c98a';g.textAlign='center';g.font='600 46px "Playfair Display",serif';g.fillText('Khu vực hút thuốc',w/2,110);g.font='28px "Be Vietnam Pro",sans-serif';g.fillStyle='#d8c8a8';g.fillText('Smoking area · Garden 419',w/2,170)});
 {cyl(.035,.035,1.4,trunkM,GX0+.55,.7,GD1+.9,6);const m=new T.Mesh(new T.PlaneGeometry(.8,.4),std({map:smkTex,roughness:.8,emissive:new T.Color('#ffffff'),emissiveMap:smkTex,emissiveIntensity:.25}));m.position.set(GX0+.58,1.45,GD1+.9);m.rotation.y=Math.PI/2;scene.add(m)}
