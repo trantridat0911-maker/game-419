@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: 419onlinebar
+    name: bar419
     runtime: node
     plan: free
     buildCommand: npm install
