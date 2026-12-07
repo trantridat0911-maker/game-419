@@ -4,6 +4,7 @@ const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
 const express = require('express');
+const compression = require('compression');
 const { Server } = require('socket.io');
 
 const PORT = process.env.PORT || 3000;
@@ -24,10 +25,13 @@ const PK = { x0: -0.7, x1: 6.4, z0: -15.8, z1: -8.224, nz: -7.456, nx: -0.864, n
 const GARDEN = { x0: 0.05, x1: 9.5, z0: 11.104, z1: 20 };
 // Hồ bơi phía đông khu vườn, qua lối mở ở hàng rào phía đông của vườn.
 const POOL = { x0: 9.5, x1: 24, z0: 9, z1: 22 };
+// Cánh tây (phòng game + Studio 419), qua cửa ở tường gạch bên trái giữa bàn 17 và 18.
+const WEST = { x0: -15, x1: -5.8, z0: -10.6, z1: 0 };
 const ROLES = ['guest', 'bartender', 'server', 'barback', 'dj'];   // 'owner' chỉ đến từ OWNER_KEY
 
 const app = express();
 app.disable('x-powered-by');
+app.use(compression());   // gzip: the page and three.js arrive ~70% smaller on 4G
 // The bar lives at bar419.onrender.com: older addresses send everyone there.
 const OLD_HOSTS = ['game-419.onrender.com', 'four19onlinebar.onrender.com'], HOME = 'https://bar419.onrender.com';
 app.use((req, res, next) => OLD_HOSTS.includes(req.headers.host) && req.path !== '/health' ? res.redirect(301, HOME + req.originalUrl) : next());
@@ -46,6 +50,7 @@ const muted = new Set();
 const roomPass = new Set();  // khách được chủ quán mời vào phòng họp
 const inRoom = p => !!p && p.z < ROOM.z1 && p.x < ROOM.x1 + .1;
 const inPool = p => !!p && p.x > POOL.x0 && p.z > POOL.z0;
+const inWest = p => !!p && p.x < WEST.x1 && p.z > WEST.z0 && p.z < WEST.z1;
 const inGarden = p => !!p && p.x > GARDEN.x0 && p.x <= GARDEN.x1 && p.z > GARDEN.z0;
 const inPoker = p => !!p && p.x > PK.nx && (p.z < PK.z1 || (p.z < PK.nz && p.x < PK.nx2));
 const mayEnter = p => p.role === 'owner' || roomPass.has(p.id);
@@ -74,7 +79,7 @@ const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.ro
 const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
 const poker = require('./poker')(io, { players, clean, inPoker });
-const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, onSeat: () => poker.sync() });
+const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, onSeat: () => poker.sync() });
 
 // Vị trí hợp lệ: trong quán, hoặc trong phòng họp nếu được phép. Người không được mời bị đưa ra trước cửa.
 function place(p, x, z) {
@@ -82,6 +87,7 @@ function place(p, x, z) {
   if (x > POOL.x0 && z > POOL.z0) return { x: Math.min(x, POOL.x1), z };
   if (x > GARDEN.x0 && z > GARDEN.z0) return { x: Math.min(x, GARDEN.x1), z: Math.min(z, GARDEN.z1) };
   z = Math.min(z, BOUNDS.z1);
+  if (x < WEST.x1 && z > WEST.z0 && z < WEST.z1) return { x: Math.max(x, WEST.x0), z };
   if (x > PK.nx && (z < PK.z1 || (z < PK.nz && x < PK.nx2))) return { x: clamp(x, PK.x0, PK.x1), z: Math.max(z, PK.z0) };
   if (z < ROOM.z1) {
     if (!mayEnter(p)) return { x: clamp(x, ROOM.d0 + .35, ROOM.d1 - .35), z: ROOM.z1 + .45, out: true };
@@ -98,6 +104,9 @@ function zoneCheck(p, wasIn) {
   }
   io.emit('player', pub(p));
 }
+const darts = { day: '', best: new Map() };
+const dartsDay = () => { const d = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); if (d !== darts.day) { darts.day = d; darts.best.clear(); } };
+const dartsTop = () => [...darts.best].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([n, s]) => ({ n, s }));
 const vrSubs = new Map(), vrOn = new Set();   // listener -> speakers it hears through the server; speakers currently streaming
 function vrNeed() {
   const need = new Set(); for (const set of vrSubs.values()) for (const id of set) need.add(id);
@@ -129,6 +138,7 @@ io.on('connection', socket => {
   let lastChat = 0;
   fnb.connection(socket); poker.connection(socket);
   socket.emit('init', { players: [...players.values()].map(pub), history, state, ice: ICE, music: musicOut() });
+  dartsDay(); socket.emit('darts:top', dartsTop());
 
   socket.on('join', d => {
     if (players.has(socket.id)) return;
@@ -257,6 +267,14 @@ io.on('connection', socket => {
       if (!q || inRoom(q) !== inRoom(p) || (!p.pa && Math.hypot(q.x - p.x, q.z - p.z) > 9)) continue;
       io.to(lid).volatile.emit('vr:a', { from: socket.id, b });
     }
+  });
+  // Phi tiêu: mỗi lượt 3 phi tiêu, tối đa 180 điểm. Bảng vàng giữ điểm cao nhất của mỗi tên trong ngày.
+  let lastDarts = 0;
+  socket.on('darts:score', s => {
+    const p = players.get(socket.id), now = Date.now(); if (!p || !inWest(p) || now - lastDarts < 5000) return; lastDarts = now;
+    const score = Math.round(clamp(s, 0, 180)); dartsDay();
+    const prev = darts.best.get(p.n) || 0; if (score > prev) darts.best.set(p.n, score);
+    io.emit('darts:round', { id: p.id, n: p.n, s: score }); io.emit('darts:top', dartsTop());
   });
   socket.on('smoke', on => {
     const p = players.get(socket.id); if (!p) return;

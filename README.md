@@ -125,3 +125,15 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Sân khấu: giàn khung, 2 cụm loa line array treo, 4 loa sub, bàn DJ 2 CDJ + mixer, màn LED 7 m, 6 đèn moving head, laser, đèn chớp, khói sân khấu. Tất cả theo một đồng hồ nhịp 124 BPM đồng bộ với máy chủ nên mọi người thấy cùng một màn.
 - Khi không ai phát YouTube: tự chơi nhạc deep house đúng nhịp đèn (to nhất ở sân khấu, vọng nhỏ ra vườn). Khi DJ phát YouTube: nhạc vang to ở hồ; DJ đứng trước sân khấu cũng mở được bàn DJ.
 - Chủ quán bật "Tiệc" trong Quản lý quán: laser, đèn chớp và màn LED chạy hết công suất. Không bật: đèn quét chậm, màu dịu.
+
+## Cánh tây: Phòng game và Studio 419
+
+- Cửa ở tường gạch bên trái, giữa bàn 17 và 18 (biển "Game · Studio 419").
+- Phòng game: 2 bảng phi tiêu (đứng sau vạch vàng, bấm "Chơi phi tiêu": tâm ngắm trôi, bấm Ném, 3 phi tiêu/lượt, tính điểm chuẩn, tối đa 180), bảng vàng điểm cao trong ngày trên tường (máy chủ giữ, mất khi máy chủ khởi động lại), bàn bi-a, 2 máy arcade, bàn đứng 3 ghế cao (V1–V3).
+- Studio 419: phông nhung đỏ, neon "For One Night", logo, 2 softbox, đèn vòng, vòng tròn vàng "Đứng đây". Bấm "Chụp ảnh 419": đếm 3-2-1, flash, ra ảnh 1080×1350 (khổ Instagram) có khung 419, tên, ngày, địa chỉ; Lưu ảnh hoặc Chia sẻ thẳng.
+
+## Dễ dùng và tối ưu
+
+- Nút "Đi tới" trên cùng: chuyển nhanh tới Cửa vào, Quầy bar, Khu DJ, Phòng poker, Phòng game, Studio 419, Khu vườn, Hồ bơi, Phòng họp (nếu được mời); bật/tắt sơ đồ nhỏ. Sơ đồ nhỏ mặc định tắt trên điện thoại.
+- Đèn: mọi đèn trong game là dữ liệu, mỗi lúc chỉ 8 đèn gần người chơi nhất được bật (thay vì 17+), nên máy yếu chạy nhẹ hơn và không giật khi đi giữa các phòng.
+- Máy chủ nén gzip: trang và thư viện 3D tải nhỏ hơn khoảng 70%.
