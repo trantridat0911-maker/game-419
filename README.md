@@ -94,3 +94,10 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Giọng nói đi thẳng giữa các máy (WebRTC). Nếu sau 5 giây hai máy không nối thẳng được (mạng 4G chặn, trình duyệt cũ), giọng nói tự đi qua máy chủ game ở chất lượng điện thoại, không cần dịch vụ TURN bên ngoài. Chỉ gửi khi đang nói, không ghi âm, không lưu.
 - Trình duyệt trong Zalo/Facebook/Messenger thường chặn micro: game hướng dẫn khách mở bằng Safari hoặc Chrome.
 - Lỗi xin quyền micro có hướng dẫn riêng cho từng trường hợp (bị chặn, không có micro, ứng dụng khác đang dùng).
+
+## Phòng poker (Card Room)
+
+- Cửa vòm "CARD ROOM" ở bức tường cuối quán, bên trái khu DJ. Ai cũng vào được.
+- Bàn Texas Hold'em No-Limit 9 ghế: đến gần ghế bấm "Ngồi · Bàn poker" là vào bàn, từ 2 người là tự chia bài. Blind 50/100, mỗi người 10.000 chip ảo khi ngồi lần đầu, hết chip tự nạp lại. Chip ảo để chơi vui, không quy đổi thành tiền.
+- Máy chủ chia bài (xáo bằng crypto), giữ bài riêng của từng người, tính side pot và so bài. Mỗi lượt 30 giây, hết giờ tự xem bài hoặc bỏ bài. Rời bàn giữa ván là bỏ bài.
+- Chip mất khi máy chủ khởi động lại (như các dữ liệu khác trong bộ nhớ).

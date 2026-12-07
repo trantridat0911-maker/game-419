@@ -93,6 +93,38 @@ button,input{font:inherit;color:inherit}
 #quick .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(400px,92vw)}
 #quick .q,#quick .em{min-height:40px;padding:0 13px;border-radius:99px;border:1px solid rgba(243,230,211,.2);background:rgba(16,11,9,.9);cursor:pointer;font-size:14px}
 #quick .em{border-color:rgba(233,165,74,.5)}
+#pk{left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px);width:min(440px,calc(100vw - 20px));padding:10px 12px;border-radius:16px;background:rgba(8,14,10,.93);border:1px solid rgba(62,207,110,.4);z-index:6;display:grid;gap:8px}
+#pk[hidden]{display:none}
+#pk .pkTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#pk #pkPot{font-family:"Playfair Display",serif;font-size:17px;color:#e8c98a;white-space:nowrap}
+#pk .pcs{display:flex;gap:4px}
+#pk .pc{width:32px;height:45px;border-radius:5px;background:#fbf6ec;color:#141414;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 15px/1 "Be Vietnam Pro",sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+#pk .pc i{font-style:normal;font-size:16px;line-height:1;margin-top:2px}
+#pk .pc.r{color:#c0262d}
+#pk .pc.e{background:transparent;border:1px dashed rgba(243,230,211,.22);box-shadow:none}
+#pk .pc.b{background:repeating-linear-gradient(45deg,#5a0f14 0 5px,#6e1a1f 5px 10px);border:2px solid #f3e6d3}
+#pk .pcs.big .pc{width:46px;height:64px;font-size:20px}
+#pk .pcs.big .pc i{font-size:22px}
+#pk .pkMe{display:flex;align-items:center;gap:10px}
+#pk .pkInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#pk .pkInfo b{font-size:16px;color:#f3e6d3}
+#pk .pkInfo small{font-size:12.5px;line-height:1.3;opacity:.8}
+#pk .pkInfo small.turn{color:var(--amber);opacity:1;font-weight:600}
+#pk .pkAct{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px}
+#pk .pkAct button,#pk .pkPre button{min-height:44px;border-radius:12px;border:1px solid rgba(243,230,211,.22);background:rgba(255,255,255,.06);color:#f3e6d3;font-size:15px;font-weight:600;cursor:pointer}
+#pk .pkAct button:disabled{opacity:.35;cursor:default}
+#pk #pkCall{background:rgba(62,207,110,.2);border-color:rgba(62,207,110,.6)}
+#pk #pkRaise,#pk .pkPre .go{background:rgba(233,165,74,.22);border-color:rgba(233,165,74,.7)}
+#pk .pkRaise{display:grid;gap:6px}
+#pk .pkRaise[hidden]{display:none}
+#pk .pkAmt{display:flex;align-items:center;gap:10px}
+#pk .pkAmt input{flex:1;accent-color:#e9a54a}
+#pk .pkAmt b{min-width:84px;text-align:right;color:#e8c98a}
+#pk .pkPre{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pk .pkPre button{min-height:40px;font-size:13.5px}
+#pk .pkNote{font-size:10.5px;opacity:.5;text-align:center}
+body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
+@media(max-width:600px){#pk{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 150px)}}
 #quick .emg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(400px,92vw)}
 #quick .emg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;padding:0 2px;border-radius:14px;border:1px solid rgba(233,165,74,.35);background:rgba(16,11,9,.92);cursor:pointer;font-size:11.5px;line-height:1.1;color:#f3e6d3}
 #quick .emg button b{font-size:22px;line-height:1;font-weight:400}
@@ -159,6 +191,14 @@ button,input{font:inherit;color:inherit}
   <button class="npIc" id="npIc" type="button" aria-label="Tắt nhạc"><svg viewBox="0 0 24 24"><path id="npIcP" d="M4 9v6h4l5 4V5L8 9H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
 </div>
 <div class="hud" id="act" hidden></div>
+<div class="hud" id="pk" hidden aria-label="Bàn poker">
+  <div class="pkTop"><div id="pkBoard" class="pcs"></div><b id="pkPot"></b></div>
+  <div class="pkMe"><div id="pkHole" class="pcs big"></div><div class="pkInfo"><b id="pkChips"></b><small id="pkStatus"></small></div><button class="mini" id="pkLeave">Rời bàn</button></div>
+  <div class="pkAct"><button id="pkFold">Bỏ bài</button><button id="pkCall">Xem bài</button><button id="pkRaise">Tố</button></div>
+  <div class="pkRaise" id="pkRaiseBox" hidden><div class="pkAmt"><input type="range" id="pkAmt" aria-label="Mức tố"><b id="pkAmtV"></b></div>
+    <div class="pkPre"><button data-f=".5">½ pot</button><button data-f="1">Pot</button><button data-f="all">All-in</button><button id="pkGo" class="go">Tố</button></div></div>
+  <small class="pkNote">Chip ảo để chơi vui, không quy đổi thành tiền.</small>
+</div>
 <div class="hud" id="quick">
   <div class="row"><button class="em" id="shareBtn">Mời bạn vào quán</button></div>
   <div class="emg" id="emg" aria-label="Biểu cảm"></div>
@@ -469,6 +509,9 @@ const ZB=Q(128),ZF=Q(1515),VF=ZF+3.2;           // back wall, front wall, end of
 const NX=P(565),NX2=P(877),NZ=Q(355),NZ2=Q(307); // the notch at the back (alcove for table 18 on the left, DJ corner on the right)
 // the owner's private meeting room sits behind the back wall, its door just past table 18 (must match ROOM in server.js)
 const RX0=-6.9,RX1=-.9,RZ0=-17.1,RH=3.3,DRX0=-2.35,DRX1=-1.05,DRC=(DRX0+DRX1)/2,RIN=ZB-.07;
+// the card room sits behind the DJ corner's back wall, through an arch on the left of that wall (must match PK in server.js)
+const PX0=-.7,PX1=6.4,PZ0=-15.8,PH=3.4,PDX0=-.7,PDX1=.5,PDC=(PDX0+PDX1)/2,PIN=NZ2-.07,PTX=(PX0+PX1)/2,PTZ=-12.0;
+const zoneOf=(x,z)=>(z<ZB&&x<RX1+.1)?'m':(x>NX&&(z<NZ2||(z<NZ&&x<NX2)))?'p':'b';
 const brickTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#1b1411';g.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let c=-1;c<9;c++){const x=c*64+(r%2?32:0),y=r*32;g.fillStyle=`hsl(${16+Math.random()*10},${18+Math.random()*12}%,${17+Math.random()*9}%)`;g.fillRect(x+2,y+2,60,28)}for(let i=0;i<1600;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
 brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;
 const mBrick=std({map:brickTex,roughness:.95});
@@ -477,14 +520,14 @@ floorTex.repeat.set(4,9);
 // walls: wall(x0,z0,x1,z1,material,repeatX)
 function wall(x0,z0,x1,z1,mat,h=H){const len=Math.hypot(x1-x0,z1-z0);const t=mat.map?mat.map.clone():null;if(t){t.needsUpdate=true;t.repeat.set(len/2.6,h/2.4)}const m=new T.Mesh(new T.PlaneGeometry(len,h),t?std({map:t,roughness:.92}):mat);m.material.side=T.DoubleSide;m.position.set((x0+x1)/2,h/2,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0)-Math.PI/2;scene.add(m);return m}
 wall(XL,ZB,XL,ZF,mBrick);wall(XR,NZ2,XR,ZF,mBrick);
-wall(XL,ZB,DRX0,ZB,mPlank);wall(DRX1,ZB,NX,ZB,mPlank);box(DRX1-DRX0,H-2.45,.1,mPlank,DRC,2.45+(H-2.45)/2,ZB);wall(NX,ZB,NX,NZ,mPlank);wall(NX,NZ,NX2,NZ,mPlank);wall(NX2,NZ,NX2,NZ2,mPlank);wall(NX2,NZ2,XR,NZ2,mPlank);
+wall(XL,ZB,DRX0,ZB,mPlank);wall(DRX1,ZB,NX,ZB,mPlank);box(DRX1-DRX0,H-2.45,.1,mPlank,DRC,2.45+(H-2.45)/2,ZB);wall(NX,ZB,NX,NZ,mPlank);wall(NX,NZ,PDX0,NZ,mPlank);wall(PDX1,NZ,NX2,NZ,mPlank);box(PDX1-PDX0,H-2.5,.1,mPlank,PDC,2.5+(H-2.5)/2,NZ);wall(NX2,NZ,NX2,NZ2,mPlank);wall(NX2,NZ2,XR,NZ2,mPlank);
 // front wall with the entrance doorway, then a short dark vestibule outside it
 const DX0=-2.15,DX1=-.35;
 wall(XL,ZF,DX0,ZF,mBrick);wall(DX1,ZF,XR,ZF,mBrick);box(DX1-DX0,H-2.5,.12,mBrick,(DX0+DX1)/2,2.5+(H-2.5)/2,ZF);
 wall(DX0-.4,ZF,DX0-.4,VF,mPlank);wall(DX1+.4,ZF,DX1+.4,VF,mPlank);wall(DX0-.4,VF,DX1+.4,VF,mPlank);
 {const c=new T.Mesh(new T.PlaneGeometry(DX1-DX0+.8,VF-ZF),std({color:'#0c0806'}));c.rotation.x=Math.PI/2;c.position.set((DX0+DX1)/2,H*.8,(ZF+VF)/2);scene.add(c)}
 // solid blocks outside the plan's outline (the notch) and beside the vestibule
-colliders.push({x0:NX,x1:NX2,z0:ZB-1,z1:NZ},{x0:NX2,x1:XR,z0:ZB-1,z1:NZ2},{x0:XL,x1:DX0-.4,z0:ZF,z1:VF+1},{x0:DX1+.4,x1:XR,z0:ZF,z1:VF+1},{x0:XL,x1:DX0,z0:ZF-.06,z1:ZF+.06},{x0:DX1,x1:XR,z0:ZF-.06,z1:ZF+.06});
+colliders.push({x0:NX,x1:PDX0,z0:ZB-1,z1:NZ,zn:'b'},{x0:PDX1,x1:NX2,z0:ZB-1,z1:NZ,zn:'b'},{x0:NX2,x1:XR,z0:ZB-1,z1:NZ2,zn:'b'},{x0:XL,x1:DX0-.4,z0:ZF,z1:VF+1},{x0:DX1+.4,x1:XR,z0:ZF,z1:VF+1},{x0:XL,x1:DX0,z0:ZF-.06,z1:ZF+.06},{x0:DX1,x1:XR,z0:ZF-.06,z1:ZF+.06});
 // A-frame roof with lattice panels and big rafters (as in the photos)
 const latTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#1c120c';g.fillRect(0,0,w,h);g.fillStyle='rgba(120,80,50,.25)';for(let i=0;i<900;i++)g.fillRect(Math.random()*w,Math.random()*h,2,2);g.strokeStyle='#8a5a32';g.lineWidth=7;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke()}});
 latTex.wrapS=latTex.wrapT=T.RepeatWrapping;
@@ -567,11 +610,11 @@ for(const az of[Q(300),Q(600)]){box(.06,1.5,1.2,mHoneyDark,XL+.03,2.3,az);const 
 // ---- back wall: projection (a slow warm flicker, like the fire projected in the photo) and the real logo
 const prj=document.createElement('canvas');prj.width=prj.height=256;const pg=prj.getContext('2d');const prjTex=new T.CanvasTexture(prj);
 function drawProj(t){pg.clearRect(0,0,256,256);const s=t*.00035;for(let i=0;i<9;i++){const a=s*(i%2?1:-1)+i*.8,x=128+Math.sin(a*1.7+i)*40,y=170-((t*.02+i*37)%140);const gr=pg.createRadialGradient(x,y,0,x,y,60);gr.addColorStop(0,`hsla(${18+i*3},100%,58%,.5)`);gr.addColorStop(1,'hsla(10,100%,50%,0)');pg.fillStyle=gr;pg.fillRect(0,0,256,256)}const m=pg.createRadialGradient(128,140,50,128,128,128);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');pg.globalCompositeOperation='destination-out';pg.fillStyle=m;pg.fillRect(0,0,256,256);pg.globalCompositeOperation='source-over';prjTex.needsUpdate=true}
-const proj=new T.Mesh(new T.PlaneGeometry(3.2,2.8),new T.MeshBasicMaterial({map:prjTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));proj.position.set((NX+NX2)/2,1.9,NZ+.04);scene.add(proj);
+const proj=new T.Mesh(new T.PlaneGeometry(2.7,2.8),new T.MeshBasicMaterial({map:prjTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));proj.position.set(2.4,1.9,NZ+.04);scene.add(proj);
 const logoTex=new T.TextureLoader().load('/logo.png');logoTex.encoding=T.sRGBEncoding;
 const logoMat=new T.MeshBasicMaterial({map:logoTex,transparent:true,color:'#fff4e2',depthWrite:false});
 function logo(size,x,y,z,ry){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;const bd=new T.Mesh(new T.PlaneGeometry(size*1.15,size*1.15),mBlack);bd.position.z=-.01;const l=new T.Mesh(new T.PlaneGeometry(size,size),logoMat);g.add(bd,l);scene.add(g);return g}
-logo(1.1,(NX+NX2)/2,3.35,NZ+.03,0);
+logo(1.1,2.4,3.35,NZ+.03,0);
 logo(.9,XL+.05,2.75,Q(900),Math.PI/2);       // above the mirror
 logo(.7,DX0-.38,2.1,ZF+1.6,Math.PI/2);        // inside the entrance vestibule
 logo(.5,(DX0+DX1)/2,2.95,ZF+.07,0);           // over the doorway, seen when arriving
@@ -681,6 +724,82 @@ for(const z of[-15.9,-12.2]){box(.06,.18,.1,mBrass,RX0+.05,2.15,z);const s=new T
  const rod=new T.Mesh(new T.CylinderGeometry(.01,.01,RH-2.72,6),mBrass);rod.position.y=(RH-2.72)/2;g.add(rod)}
 const roomLight=new T.PointLight('#ffc98a',3.2,9,2);roomLight.position.set(MTX,2.55,MTZ);scene.add(roomLight);
 const fireLight=new T.PointLight('#ff8a3c',2,6,2);fireLight.position.set(FX,.9,RZ0+1.0);scene.add(fireLight);
+
+// ---- the card room: bottle-green damask, a long brass-and-green lamp low over a nine-seat felt table, a dealer in a waistcoat
+colliders.push({x0:PDX0-.4,x1:PDX0,z0:NZ2-.05,z1:NZ+.05,zn:'p'},{x0:PDX1,x1:PDX1+.4,z0:NZ2-.05,z1:NZ+.05,zn:'p'});
+const damaskTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#0d1c15';g.fillRect(0,0,w,h);g.strokeStyle='rgba(196,154,82,.16)';g.lineWidth=2;
+ for(const [cx,cy] of[[64,64],[192,192],[192,64],[64,192]]){const big=(cx+cy)%256===128;g.beginPath();for(let a=0;a<6.3;a+=.05){const r=(big?34:22)*(.55+.45*Math.abs(Math.sin(a*2)));const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*1.35;a?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.stroke();g.beginPath();g.arc(cx,cy,4,0,7);g.stroke()}
+ for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.2})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+damaskTex.wrapS=damaskTex.wrapT=T.RepeatWrapping;
+function pwall(x0,z0,x1,z1,y0=0,h=PH){const len=Math.hypot(x1-x0,z1-z0),t=damaskTex.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(len/1.1,h/1.1);
+ const m=new T.Mesh(new T.PlaneGeometry(len,h),std({map:t,roughness:.8,side:T.DoubleSide}));m.position.set((x0+x1)/2,y0+h/2,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0)-Math.PI/2;scene.add(m)}
+const PCX=(PX0+PX1)/2,PCZ=(PZ0+NZ2)/2;
+{const f=new T.Mesh(new T.PlaneGeometry(PX1-PX0,NZ2-PZ0),std({map:hbTex,roughness:.5,metalness:.02}));f.rotation.x=-Math.PI/2;f.position.set(PCX,.006,PCZ);scene.add(f);
+ const c=new T.Mesh(new T.PlaneGeometry(PX1-PX0,NZ2-PZ0),std({color:'#0a0806',roughness:.9}));c.rotation.x=Math.PI/2;c.position.set(PCX,PH,PCZ);scene.add(c)}
+pwall(PX0,PIN,PDX0,PIN);pwall(PDX1,PIN,PX1,PIN);pwall(PDX0,PIN,PDX1,PIN,2.5,PH-2.5);pwall(PX0,PZ0,PX1,PZ0);pwall(PX0,PZ0,PX0,PIN);pwall(PX1,PZ0,PX1,PIN);
+// the short passage through the old wall, panelled in walnut, with a lit arch sign on the bar side
+for(const x of[PDX0,PDX1])rwall(x,NZ2,x,NZ,0,2.5);{const c=new T.Mesh(new T.PlaneGeometry(PDX1-PDX0,NZ-NZ2),std({color:'#0e0805'}));c.rotation.x=Math.PI/2;c.position.set(PDC,2.5,(NZ+NZ2)/2);scene.add(c)}
+for(const x of[PDX0-.04,PDX1+.04])box(.08,2.55,.16,mBrass,x,1.275,NZ+.02);box(PDX1-PDX0+.16,.08,.16,mBrass,PDC,2.54,NZ+.02);
+const pkSignTex=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#08130e';g.fillRect(0,0,w,h);g.strokeStyle='#c49a52';g.lineWidth=4;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#e8c98a';g.font='600 50px "Playfair Display",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('♠  CARD ROOM  ♥',w/2,h/2+2)});
+{const m=new T.Mesh(new T.PlaneGeometry(1.5,.375),std({map:pkSignTex,emissive:new T.Color('#ffffff'),emissiveMap:pkSignTex,emissiveIntensity:.45}));m.position.set(PDC,2.92,NZ+.06);scene.add(m)}
+// rug, the table, nine chairs
+const pkRugTex=canvasTex(512,320,(g,w,h)=>{g.fillStyle='#0b1a12';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.2})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.strokeStyle='#b8893f';g.lineWidth=5;g.strokeRect(16,16,w-32,h-32);g.lineWidth=2;g.strokeRect(30,30,w-60,h-60)});
+{const r=new T.Mesh(new T.PlaneGeometry(6.2,4.9),std({map:pkRugTex,roughness:1}));r.rotation.x=-Math.PI/2;r.position.set(PTX,.01,PTZ);scene.add(r)}
+const PA=1.5,PB=.95;
+{const rail=new T.Mesh(new T.CylinderGeometry(1,1,.12,48),std({color:'#1c0f09',roughness:.35}));rail.scale.set(PA+.17,1,PB+.17);rail.position.set(PTX,.73,PTZ);scene.add(rail);
+ const lip=new T.Mesh(new T.CylinderGeometry(1,1,.02,48),mBrass);lip.scale.set(PA+.03,1,PB+.03);lip.position.set(PTX,.778,PTZ);scene.add(lip);
+ const feltTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#0f5a34';g.fillRect(0,0,w,h);for(let i=0;i<4000;i++){g.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?40:90},${Math.random()*60|0},.05)`;g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}g.strokeStyle='rgba(232,201,138,.35)';g.lineWidth=2;g.beginPath();g.ellipse(w/2,h/2,w*.36,h*.36,0,0,7);g.stroke();g.fillStyle='rgba(232,201,138,.22)';g.font='600 22px "Playfair Display",serif';g.textAlign='center';g.fillText('419',w/2,h*.78)});
+ const felt=new T.Mesh(new T.CylinderGeometry(1,1,.03,48),[std({color:'#0c4a2b',roughness:.95}),std({map:feltTex,roughness:.95}),std({color:'#0c4a2b'})]);felt.scale.set(PA,1,PB);felt.position.set(PTX,.79,PTZ);scene.add(felt);
+ box(.5,.66,.4,mBlack,PTX,.36,PTZ);box(1.2,.03,.7,mBrass,PTX,.015,PTZ);
+ colliders.push({x0:PTX-PA-.15,x1:PTX+PA+.15,z0:PTZ-PB-.1,z1:PTZ+PB+.1})}
+const PK_ANG=[...Array(9)].map((_,k)=>-Math.PI/2+(k+1)*Math.PI*2/10);   // slot 0 at the back is the dealer's
+const pkSeatPos=k=>{const a=PK_ANG[k];return{x:PTX+Math.cos(a)*(PA+.78),z:PTZ+Math.sin(a)*(PB+.72)}};
+function pkChair(id,x,z,face){SPOTS.push({id,x,z,ry:face,y:.5,place:'Bàn poker'});const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);const add=(geo,m,px,py,pz,rx=0)=>{const k=new T.Mesh(geo,m);k.position.set(px,py,pz);k.rotation.x=rx;g.add(k)};
+ add(new T.BoxGeometry(.5,.1,.48),mLeather,0,.5,0);add(new T.BoxGeometry(.5,.62,.08),mLeather,0,.86,-.24,-.08);add(new T.BoxGeometry(.52,.03,.06),mBrass,0,1.18,-.26);
+ for(const [dx,dz] of[[-.2,-.19],[.2,-.19],[-.2,.19],[.2,.19]])add(new T.BoxGeometry(.035,.48,.035),mWalTop,dx,.24,dz)}
+for(let k=0;k<9;k++){const p=pkSeatPos(k);pkChair('K'+(k+1),p.x,p.z,Math.atan2(PTX-p.x,PTZ-p.z))}
+// the long lamp, a light under it; art, a sideboard with decanters, plants, the logo
+{const g=new T.Group();g.position.set(PTX,2.25,PTZ);scene.add(g);const sh=new T.Mesh(new T.BoxGeometry(2.4,.22,.55),std({color:'#0f3a24',roughness:.4,metalness:.2}));g.add(sh);
+ const glow=new T.Mesh(new T.PlaneGeometry(2.3,.5),std({color:'#000',emissive:new T.Color('#ffd9a0'),emissiveIntensity:1.6}));glow.rotation.x=Math.PI/2;glow.position.y=-.111;g.add(glow);
+ for(const dx of[-1.15,1.15]){const r=new T.Mesh(new T.BoxGeometry(.05,.24,.57),mBrass);r.position.x=dx;g.add(r)}
+ for(const dx of[-.8,.8]){const w=new T.Mesh(new T.CylinderGeometry(.006,.006,PH-2.25,4),mBrass);w.position.set(dx,(PH-2.25)/2,0);g.add(w)}}
+const pkLight=new T.PointLight('#ffd9a0',3.4,6.5,2);pkLight.position.set(PTX,1.95,PTZ);scene.add(pkLight);
+logo(.75,PTX,2.35,PZ0+.03,0);
+for(const [x,z,ry] of[[PX0+.04,-11.9,Math.PI/2],[PX1-.04,-11.9,-Math.PI/2]]){const g=new T.Group();g.position.set(x,1.85,z);g.rotation.y=ry;scene.add(g);g.add(new T.Mesh(new T.BoxGeometry(1.3,.95,.05),mBrass));const a=new T.Mesh(new T.PlaneGeometry(1.18,.83),std({map:art,roughness:.9}));a.position.z=.03;g.add(a)}
+box(1.8,.8,.45,mWalTop,PX1-1.4,.4,PZ0+.26,true);box(1.84,.03,.48,mBrass,PX1-1.4,.815,PZ0+.26);
+for(const dx of[-.5,-.15,.25]){cyl(.06,.07,.24,mGlass,PX1-1.4+dx,.95,PZ0+.26,12);cyl(.05,.06,.1,std({color:'#b8661e',roughness:.1,transparent:true,opacity:.85}),PX1-1.4+dx,.88,PZ0+.26,12)}
+for(const [x,z] of[[PX0+.45,PZ0+.45],[PX1-.45,PIN-.45]]){box(.4,.5,.4,mDark,x,.25,z,true);for(let i=0;i<5;i++){const lf=new T.Mesh(new T.ConeGeometry(.1,.85,5),std({color:'#1f3a22'}));lf.position.set(x+rnd(-.1,.1),.85,z+rnd(-.1,.1));lf.rotation.set(rnd(-.3,.3),0,rnd(-.3,.3));scene.add(lf)}}
+for(const z of[-14.2,-9.8])for(const x of[PX0+.05,PX1-.05]){const s=new T.Mesh(new T.SphereGeometry(.06,10,8),bulbM);s.position.set(x+(x<PCX?.08:-.08),2.2,z);scene.add(s)}
+
+// ---- cards and chips on the felt
+const PK_RANK={T:'10',J:'J',Q:'Q',K:'K',A:'A'},PK_SUIT={s:'♠',h:'♥',d:'♦',c:'♣'};
+const cardTexCache=new Map();
+function cardTex(code){if(cardTexCache.has(code))return cardTexCache.get(code);const t=canvasTex(128,176,(g,w,h)=>{
+ const rr=(x,y,W,H,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+W,y,x+W,y+H,r);g.arcTo(x+W,y+H,x,y+H,r);g.arcTo(x,y+H,x,y,r);g.arcTo(x,y,x+W,y,r);g.closePath()};
+ if(code==='back'){g.fillStyle='#f3e6d3';rr(0,0,w,h,12);g.fill();g.fillStyle='#5a0f14';rr(7,7,w-14,h-14,8);g.fill();g.strokeStyle='rgba(232,201,138,.5)';g.lineWidth=1.5;for(let i=-h;i<w;i+=12){g.beginPath();g.moveTo(i,7);g.lineTo(i+h,h);g.stroke()}g.fillStyle='#e8c98a';g.font='600 30px "Playfair Display",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('419',w/2,h/2);return}
+ const r=PK_RANK[code[0]]||code[0],su=PK_SUIT[code[1]],red=code[1]==='h'||code[1]==='d';g.fillStyle='#fbf6ec';rr(0,0,w,h,12);g.fill();g.fillStyle=red?'#c0262d':'#141414';
+ g.font='700 40px "Be Vietnam Pro",sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(r,10,8);g.font='34px serif';g.fillText(su,12,50);g.font='78px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(su,w/2+8,h/2+22)});
+ t.anisotropy=4;cardTexCache.set(code,t);return t}
+const cardGeo=new T.PlaneGeometry(.2,.275);
+function cardMesh(){const m=new T.Mesh(cardGeo,new T.MeshStandardMaterial({map:cardTex('back'),roughness:.6}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m}
+const setCard=(m,code)=>{const t=cardTex(code||'back');if(m.material.map!==t){m.material.map=t;m.material.needsUpdate=true}};
+const pkBoard=[...Array(5)].map((_,i)=>{const m=cardMesh();m.position.set(PTX+(i-2)*.24,.812,PTZ);return m});
+const chipM=[std({color:'#c0262d',roughness:.5}),std({color:'#1d2b6a',roughness:.5}),std({color:'#e8e0d0',roughness:.5}),std({color:'#111',roughness:.5})];
+const chipGeo=new T.CylinderGeometry(.045,.045,1,16);chipGeo.translate(0,.5,0);
+function chipStack(x,z){const g=new T.Group();g.position.set(x,.806,z);scene.add(g);const st=[0,1,2].map(k=>{const m=new T.Mesh(chipGeo,chipM[k]);m.position.set((k-1)*.1,0,(k%2)*.05);m.scale.y=.001;m.visible=false;g.add(m);return m});return{g,st,v:-1}}
+function setStack(S,v){if(S.v===v)return;S.v=v;const h=v>0?Math.min(.16,.012+Math.log10(v)*.03):0;S.st.forEach((m,k)=>{const hh=h*(1-k*.25);m.visible=hh>.002;m.scale.y=Math.max(.001,hh)})}
+const pkPot=chipStack(PTX,PTZ+.32);
+const pkSeats=[...Array(9)].map((_,k)=>{const a=PK_ANG[k],cx=PTX+Math.cos(a)*(PA*.68),cz=PTZ+Math.sin(a)*(PB*.66),yaw=Math.atan2(Math.cos(a),Math.sin(a));
+ const cards=[0,1].map(j=>{const m=cardMesh();m.rotation.set(-Math.PI/2,0,yaw+Math.PI);const tx=Math.cos(a+Math.PI/2)*(j?.07:-.07),tz=Math.sin(a+Math.PI/2)*(j?.07:-.07);m.position.set(cx+tx,.812+j*.001,cz+tz);return m});
+ const bet=chipStack(PTX+Math.cos(a)*(PA*.45),PTZ+Math.sin(a)*(PB*.42));
+ const pc=document.createElement('canvas');pc.width=256;pc.height=96;const tex=new T.CanvasTexture(pc);tex.encoding=T.sRGBEncoding;
+ const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(.6,.225,1);sp.position.set(PTX+Math.cos(a)*(PA+.05),1.2,PTZ+Math.sin(a)*(PB+.05));sp.visible=false;scene.add(sp);
+ return{cards,bet,pc,tex,sp,key:''}});
+const pkBtn=cyl(.06,.06,.02,std({color:'#f3e6d3',roughness:.4}),0,.815,0,18);pkBtn.visible=false;
+function plaque(S,x,act,turn){const key=x?[x.n,x.chips,x.folded,act||'',turn,x.allin].join('|'):'';if(S.key===key)return;S.key=key;S.sp.visible=!!x;if(!x)return;
+ const g=S.pc.getContext('2d'),w=256,h=96;g.clearRect(0,0,w,h);g.globalAlpha=x.folded?.45:1;g.fillStyle='rgba(8,6,5,.86)';g.beginPath();g.moveTo(14,4);g.arcTo(w-4,4,w-4,h-4,12);g.arcTo(w-4,h-4,4,h-4,12);g.arcTo(4,h-4,4,4,12);g.arcTo(4,4,w-4,4,12);g.fill();
+ g.strokeStyle=turn?'#e9a54a':'rgba(196,154,82,.45)';g.lineWidth=turn?5:2;g.stroke();g.textAlign='center';g.fillStyle='#f3e6d3';g.font='600 26px "Be Vietnam Pro",sans-serif';g.fillText(String(x.n).slice(0,14),w/2,36);
+ g.fillStyle=x.allin?'#ff8a6a':'#e8c98a';g.font='600 24px "Be Vietnam Pro",sans-serif';g.fillText(act||(x.allin?'All-in':x.chips.toLocaleString('vi-VN')),w/2,74);g.globalAlpha=1;S.tex.needsUpdate=true}
 // moving-head lights for party mode, over the open floor between the tables and the bar
 const heads=[];const beamM=new T.MeshBasicMaterial({color:'#5a5aff',transparent:true,opacity:.12,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
 for(const [x,z,c] of[[-.8,Q(420),'#6a4bff'],[2.2,Q(450),'#2a7bff'],[-.8,Q(900),'#b04bff'],[-.8,Q(1300),'#2a7bff']]){const g=new T.Group();g.position.set(x,ROOF-.6-(Math.abs(x-RM)/half)*(ROOF-H),z);g.add(new T.Mesh(new T.BoxGeometry(.22,.26,.22),mBlack));const bg=new T.ConeGeometry(1.1,6,20,1,true);bg.translate(0,-3,0);const m=beamM.clone();m.color.set(c);g.add(new T.Mesh(bg,m));scene.add(g);heads.push({g,p:Math.random()*6})}
@@ -698,7 +817,7 @@ function drawScreen(t){drawProj(t)}
 const D=Math.max(-ZB,VF);
 
 // ---- roles
-const ROLE={owner:{t:'Chủ quán',c:'#d9b25a'},bartender:{t:'Bartender',c:'#e9a54a'},server:{t:'Phục vụ',c:'#4fb3a9'},barback:{t:'Bar back',c:'#b49cff'},dj:{t:'DJ',c:'#ff5aa0'},guest:{t:'Khách',c:'#e8e0d0'}};
+const ROLE={owner:{t:'Chủ quán',c:'#d9b25a'},bartender:{t:'Bartender',c:'#e9a54a'},server:{t:'Phục vụ',c:'#4fb3a9'},barback:{t:'Bar back',c:'#b49cff'},dj:{t:'DJ',c:'#ff5aa0'},dealer:{t:'Dealer',c:'#3ecf6e'},guest:{t:'Khách',c:'#e8e0d0'}};
 const isStaffRole=r=>r&&r!=='guest';
 
 // ---- avatars
@@ -722,15 +841,20 @@ class Avatar{
  remove(){scene.remove(this.g);this.el.remove()}
 }
 const me=new Avatar('Khách',myColor,true);
+// the house dealer stands at the back of the table
+const dealer=new Avatar('Dealer 419','#141210',false);{const p={x:PTX,z:PTZ-PB-.55};dealer.x=dealer.tx=p.x;dealer.z=dealer.tz=p.z;dealer.r=dealer.tr=0;dealer.g.position.set(p.x,0,p.z);dealer.setRole('dealer')}
+
 function spawn(){me.x=me.tx=(DX0+DX1)/2+(Math.random()-.5)*.8;me.z=me.tz=VF-1.4+Math.random()*.6;me.r=Math.PI;yaw=Math.PI}
 
 // ---- movement + collision
 const R=.3;
-let myPass=false;const roomOK=()=>myRole==='owner'||myPass,inRm=a=>a.z<ZB;
-function collide(a,staff){const inR=a.z<ZB;
- if(inR){a.x=Math.max(RX0+R+.1,Math.min(RX1-R-.1,a.x));a.z=Math.max(RZ0+R+.1,a.z)}else{a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.min(VF-R-.1,a.z)}
- if(!(a.x>DRX0+.2&&a.x<DRX1-.2&&roomOK())){if(inR)a.z=Math.min(a.z,ZB-R-.1);else a.z=Math.max(a.z,ZB+R+.1)}   // the wall, or the door if you're allowed through
- for(const c of colliders){if(c.staff&&staff)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
+let myPass=false;const roomOK=()=>myRole==='owner'||myPass,inRm=a=>a.z<ZB&&a.x<RX1+.1,inPk=a=>zoneOf(a.x,a.z)==='p';
+function collide(a,staff){const zn=zoneOf(a.x,a.z);
+ if(zn==='p'){a.x=Math.max(PX0+R+.1,Math.min(PX1-R-.1,a.x));a.z=Math.max(PZ0+R+.1,a.z);if(!(a.x>PDX0+.2&&a.x<PDX1-.2))a.z=Math.min(a.z,NZ2-R-.1)}   // card room: its front wall, open at the arch
+ else{const inR=zn==='m';
+  if(inR){a.x=Math.max(RX0+R+.1,Math.min(RX1-R-.1,a.x));a.z=Math.max(RZ0+R+.1,a.z)}else{a.x=Math.max(XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.min(VF-R-.1,a.z)}
+  if(!(a.x>DRX0+.2&&a.x<DRX1-.2&&roomOK())){if(inR)a.z=Math.min(a.z,ZB-R-.1);else a.z=Math.max(a.z,ZB+R+.1)}}   // the meeting-room wall, or its door if you're allowed through
+ for(const c of colliders){if(c.staff&&staff)continue;if(c.zn&&c.zn!==zn)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
 if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),relay:()=>({need:relayNeed,sending:!!relayNode,sent:relaySent,sub:relaySubKey,inn:[...relayIn].map(([id,R])=>[id,+R.gain.gain.value.toFixed(2),Math.round(performance.now()-R.at)]),talking:[...others.values()].map(a=>[a.name,!!a.talking])}),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
@@ -773,6 +897,8 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('connect',()=>{setNet('Đã kết nối',1);if(started)join()});
  sock.on('disconnect',()=>{setNet('Đang kết nối lại…',0);for(const id of [...vpeers.keys()])closePeer(id,false);for(const id of [...relayIn.keys()])relayDrop(id);relaySubKey='';relayNeed=false;relayStop()});
  sock.on('rtc',m=>onRtc(m));
+ sock.on('pk:state',d=>onPk(d));
+ sock.on('pk:hole',d=>{pkHole=d;renderPk()});
  sock.on('vr:a',m=>{if(m&&m.from&&m.b)relayPlay(m.from,m.b)});
  sock.on('vr:need',on=>{relayNeed=!!on;relayUpdate()});
  sock.on('orders',d=>onOrders(d));
@@ -1011,7 +1137,7 @@ const nearStore=()=>Math.hypot(me.x-STORE_P.x,me.z-STORE_P.z)<1.8;
 let ORD={list:[],stock:{},max:20,npc:{bar:true,run:true,back:true}},seen=new Set(),myTk=new Map(),cart=new Map(),menuTab='drinks',mySeat=null;
 
 // tiny sounds for tickets
-function blip(kind){ensureCtx();if(!actx)return;const t=actx.currentTime,notes=kind==='ready'?[784,1047]:kind==='new'?[660,660]:[523];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.14);g.gain.linearRampToValueAtTime(.12,t+i*.14+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.14+.22);o.connect(g);g.connect(actx.destination);o.start(t+i*.14);o.stop(t+i*.14+.25)})}
+function blip(kind){ensureCtx();if(!actx)return;const t=actx.currentTime,notes=kind==='ready'?[784,1047]:kind==='new'?[660,660]:kind==='chip'?[1760]:[523];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.14);g.gain.linearRampToValueAtTime(.12,t+i*.14+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.14+.22);o.connect(g);g.connect(actx.destination);o.start(t+i*.14);o.stop(t+i*.14+.25)})}
 // Door bell: a soft brass shop bell, two strikes, heard by the owner and staff when someone walks in.
 function doorbell(){doorbell.n=(doorbell.n||0)+1;ensureCtx();if(!actx)return;const t0=actx.currentTime+.02,out=actx.createGain();out.gain.value=.2;out.connect(actx.destination);
  [[1319,0],[1047,.32]].forEach(([f,dt])=>[[1,1,2.2],[2.76,.35,.9],[5.4,.16,.5],[8.9,.07,.3]].forEach(([m,a,dec])=>{const o=actx.createOscillator(),g=actx.createGain(),t=t0+dt;o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+dec);o.connect(g);g.connect(out);o.start(t);o.stop(t+dec+.05)}));
@@ -1024,7 +1150,7 @@ const fnbLog=t=>{logLine('','',t,1);const L=$('#log');L.lastChild&&L.lastChild.c
 function spotFree(s){for(const a of others.values())if(a.seat===s.id)return false;return true}
 function nearestSpot(){let best=null,bd=1.25;for(const s of SPOTS){const d=Math.hypot(me.x-s.x,me.z-s.z);if(d<bd&&spotFree(s)){bd=d;best=s}}return best}
 const spotById=id=>SPOTS.find(s=>s.id===id);
-function sit(s){sock.emit('seat:take',s.id,r=>{if(r&&r.ok){mySeat=s;me.x=s.x;me.z=s.z;yaw=s.ry;toast('Đã ngồi · '+s.place)}else toast(r&&r.error||'Không ngồi được')})}
+function sit(s){sock.emit('seat:take',s.id,r=>{if(r&&r.ok){mySeat=s;me.x=s.x;me.z=s.z;yaw=s.ry;toast('Đã ngồi · '+s.place);if(s.id[0]==='K'){sock.emit('pk:mine');renderPk()}}else toast(r&&r.error||'Không ngồi được')})}
 function stand(){if(!mySeat)return;const s=mySeat;mySeat=null;me.x=s.x+Math.sin(s.ry)*.75;me.z=s.z+Math.cos(s.ry)*.75;collide(me,isStaffRole(myRole));sock.emit('seat:leave')}
 function myPlace(){if(mySeat)return mySeat.place;if(inRm(me))return 'Phòng họp';let best=null,bd=2.6;for(const s of SPOTS){const d=Math.hypot(me.x-s.x,me.z-s.z);if(d<bd){bd=d;best=s}}return best?best.place:(nearBar()?'Gần quầy':'Đang đứng')}
 
@@ -1184,10 +1310,10 @@ function actions(){const A=[],r=myRole,L=ORD.list;
  const atDoor=Math.hypot(me.x-DRC,me.z-ZB)<1.6;
  if(atDoor&&!inRm(me)&&!roomOK())A.push(['Phòng họp riêng',()=>toast('Phòng họp riêng của chủ quán. Chỉ khách được chủ quán mời mới vào được.'),1]);
  if(myRole==='owner'&&(inRm(me)||atDoor)&&!mySeat)A.push(['Mời khách vào phòng',()=>{$('#own').classList.add('open');renderPeople();$('#pPeople').scrollIntoView({block:'center'})},1]);
- if(mySeat)A.push(['Đứng dậy',stand,1]);else{const s=nearestSpot();if(s)A.push(['Ngồi · '+s.place,()=>sit(s)])}
+ if(mySeat){if(!atPoker())A.push(['Đứng dậy',stand,1])}else{const s=nearestSpot();if(s)A.push(['Ngồi · '+s.place,()=>sit(s)])}
  return A.slice(0,2)}
 function fnbTick(now){
- if(started&&mySeat&&(Math.abs(mv.x)>.3||Math.abs(mv.y)>.3||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.ArrowUp||keys.ArrowDown))stand();
+ if(started&&mySeat&&!atPoker()&&(Math.abs(mv.x)>.3||Math.abs(mv.y)>.3||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.ArrowUp||keys.ArrowDown))stand();
  for(const a of [me,...others.values()])pose(a,now);
  // the house bartender strolls between stations
  if(npc.g.visible){if(now-npcT>4500){npcT=now;npcI=(npcI+1)%NPC_PTS.length;[npc.tx,npc.tz]=NPC_PTS[npcI]}const k=Math.min(1,.016*2);npc.x+=(npc.tx-npc.x)*k;npc.z+=(npc.tz-npc.z)*k;npc.g.position.set(npc.x,0,npc.z);npc.g.rotation.y=Math.atan2(npc.tx-npc.x,npc.tz-npc.z)||-Math.PI/2}
@@ -1197,7 +1323,7 @@ function fnbTick(now){
  $('#cheersBtn').hidden=!me.holdK;$('#boardBtn').hidden=!isCrew(myRole);
  if(!started){$('#act').hidden=true;return}
  const A=actions(),key=A.map(a=>a[0]).join('|');if(key!==actKey){actKey=key;const box=$('#act');box.textContent='';for(const [t,fn,sec] of A){const b=document.createElement('button');b.textContent=t;if(sec)b.className='sec';b.onclick=()=>{fn();actKey=''};box.append(b)}box.hidden=!A.length}
- if(!$('#menu').hidden)renderCart();if($('#board').classList.contains('open')&&now-(fnbTick.b||0)>1500){fnbTick.b=now;renderBoard()}}
+ if(atPoker()||!$('#pk').hidden)renderPk();if(!$('#menu').hidden)renderCart();if($('#board').classList.contains('open')&&now-(fnbTick.b||0)>1500){fnbTick.b=now;renderBoard()}}
 $('#cheersBtn').onclick=()=>{sock.emit('emote',{k:'cheers'});emoteAnim(me,'cheers')};
 // emotes: buttons in the chat panel, number keys 1–9 / 0 / - / = on a keyboard
 const EMOTE=[['wave','👋','Vẫy tay',1.4],['dance','💃','Nhảy',4],['jump','🙌','Bật nhảy',1.3],['happy','😄','Vui',2],['laugh','😂','Cười',2],['clap','👏','Vỗ tay',2],
@@ -1211,6 +1337,54 @@ function doEmote(k){if(!started)return;let to=null;
 {const g=$('#emg');for(const [k,ch,t] of EMOTE){const b=document.createElement('button');b.type='button';b.dataset.e=k;const i=document.createElement('b');i.textContent=ch;b.append(i,document.createTextNode(t));b.onclick=()=>doEmote(k);g.append(b)}}
 addEventListener('keydown',e=>{if(!started||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234567890-='.indexOf(e.key);if(i>=0&&EMOTE[i])doEmote(EMOTE[i][0])});
 $('#cartGo').onclick=sendOrder;
+
+// ---- poker table: what the server deals, drawn on the felt; the action bar when you sit at it
+let PKS=null,pkHole=null,pkDeadAt=0,pkActSeq=0,pkTurnKey='',pkLast={};
+const pkFmt=n=>Number(n||0).toLocaleString('vi-VN');
+const atPoker=()=>!!(mySeat&&mySeat.id[0]==='K');
+const pkMine=()=>PKS&&PKS.seats.find(s=>s&&s.id===myId)||null;
+const avById=id=>id===myId?me:others.get(id);
+function onPk(d){const prev=PKS;PKS=d;pkDeadAt=performance.now()+(d.deadline||0);
+ if(!prev||prev.hand!==d.hand)pkLast={};
+ if(prev&&prev.phase!==d.phase&&d.phase!=='done')for(const k in pkLast)if(!/Bỏ bài|All-in|Rời bàn/.test(pkLast[k]))delete pkLast[k];   // new street: keep only folds and all-ins
+ if(d.act&&d.act.seq!==pkActSeq){pkActSeq=d.act.seq;if(d.act.i>=0){pkLast[d.act.i]=d.act.text;const x=d.seats[d.act.i],a=x&&avById(x.id);if(a&&prev)a.speak(d.act.text);if(inPk(me)&&prev)blip('chip')}}
+ const b=d.board||[];pkBoard.forEach((m,i)=>{m.visible=i<b.length;if(m.visible)setCard(m,b[i])});setStack(pkPot,d.pot);
+ d.seats.forEach((x,k)=>{const S=pkSeats[k],has=!!(x&&x.in&&x.cards&&!x.folded);S.cards.forEach((m,j)=>{m.visible=has;if(has)setCard(m,Array.isArray(x.cards)?x.cards[j]:'back')});setStack(S.bet,x?x.bet:0);
+  plaque(S,x,d.phase==='done'&&x&&x.best?x.best:pkLast[k],k===d.toAct)});
+ if(d.dealer>=0&&d.seats[d.dealer]){const a=PK_ANG[d.dealer];pkBtn.visible=true;pkBtn.position.set(PTX+Math.cos(a)*PA*.66+Math.cos(a+Math.PI/2)*.2,.815,PTZ+Math.sin(a)*PB*.64+Math.sin(a+Math.PI/2)*.2)}else pkBtn.visible=false;
+ if(d.phase==='done'&&d.winners&&prev&&prev.phase!=='done'&&(inPk(me)||atPoker())){for(const w of d.winners.list)logLine('','','🏆 '+w.n+' ăn '+pkFmt(w.amount)+' chip'+(w.hand?' · '+w.hand:''),1);
+  if(d.winners.list.some(w=>d.seats[w.i]&&d.seats[w.i].id===myId)){toast('Bạn thắng ván này!');emoteAnim(me,'happy')}}
+ const mine=pkMine(),turn=!!(mine&&d.toAct>=0&&d.seats[d.toAct]===mine);const tk=d.hand+d.phase+d.toAct;if(turn&&tk!==pkTurnKey){pkTurnKey=tk;blip('new');navigator.vibrate&&navigator.vibrate(30)}
+ if(!turn)$('#pkRaiseBox').hidden=true;
+ renderPk()}
+function cardsInto(el,cards,n,back){const k=(cards||[]).join(',')+'|'+n+'|'+back;if(el.dataset.k===k)return;el.dataset.k=k;el.textContent='';
+ for(let i=0;i<n;i++){const c=cards&&cards[i],d=document.createElement('div');if(back&&!c)d.className='pc b';else if(!c)d.className='pc e';else{d.className='pc'+(c[1]==='h'||c[1]==='d'?' r':'');d.textContent=PK_RANK[c[0]]||c[0];const s=document.createElement('i');s.textContent=PK_SUIT[c[1]];d.append(s)}el.append(d)}}
+function renderPk(){const on=started&&atPoker();$('#pk').hidden=!on;document.body.classList.toggle('pkOn',on);if(!on||!PKS)return;
+ const d=PKS,mine=pkMine(),idx=mine?d.seats.indexOf(mine):-1,betting=['preflop','flop','turn','river'].includes(d.phase),myTurn=!!(betting&&mine&&d.toAct===idx);
+ $('#pkPot').textContent=d.pot?'Pot '+pkFmt(d.pot):'Blind '+pkFmt(d.sb)+'/'+pkFmt(d.bb);
+ cardsInto($('#pkBoard'),d.board,5,false);
+ const hole=mine&&mine.in&&pkHole&&pkHole.hand===d.hand?pkHole.cards:null;cardsInto($('#pkHole'),hole||[],2,!!(mine&&mine.in&&!mine.folded&&!hole));
+ $('#pkChips').textContent=mine?pkFmt(mine.chips)+' chip'+(mine.bet?' · đã đặt '+pkFmt(mine.bet):''):'';
+ const secs=Math.max(0,Math.ceil((pkDeadAt-performance.now())/1000)),st=$('#pkStatus');let t='';
+ if(!mine)t='Đang vào bàn…';else if(d.phase==='idle')t='Chờ thêm người ngồi vào bàn (cần ít nhất 2 người).';
+ else if(d.phase==='done')t=(d.winners?d.winners.list.map(w=>w.n+' ăn '+pkFmt(w.amount)+(w.hand?' ('+w.hand+')':'')).join(' · ')+'. ':'')+'Ván mới sắp bắt đầu.';
+ else if(!mine.in)t='Bạn sẽ vào từ ván sau.';else if(mine.folded)t='Bạn đã bỏ bài, chờ ván sau.';else if(mine.allin)t='Bạn đã all-in.';
+ else if(myTurn)t='Đến lượt bạn · '+secs+' giây';else{const w=d.seats[d.toAct];t=w?'Chờ '+w.n+(secs?' · '+secs+' giây':''):'Đang chia bài…'}
+ st.textContent=t;st.classList.toggle('turn',myTurn);
+ const owe=mine?Math.max(0,d.curBet-mine.bet):0;
+ $('#pkFold').disabled=!myTurn;$('#pkCall').disabled=!myTurn;$('#pkRaise').disabled=!myTurn||!mine||mine.chips<=owe;
+ $('#pkCall').textContent=owe>0?(mine&&owe>=mine.chips?'All-in':'Theo '+pkFmt(owe)):'Xem bài';
+ $('#pkRaise').textContent=d.curBet>0?'Tố':'Cược'}
+$('#pkFold').onclick=()=>{sock.emit('pk:act',{a:'fold'});$('#pkRaiseBox').hidden=true};
+$('#pkCall').onclick=()=>{const d=PKS,m=pkMine();if(!d||!m)return;sock.emit('pk:act',{a:d.curBet>m.bet?'call':'check'});$('#pkRaiseBox').hidden=true};
+function pkSetAmt(v){const r=$('#pkAmt');r.value=v;$('#pkAmtV').textContent=pkFmt(+r.value);const m=pkMine();$('#pkGo').textContent=m&&+r.value>=m.bet+m.chips?'All-in':(PKS.curBet>0?'Tố lên':'Cược')}
+$('#pkRaise').onclick=()=>{const d=PKS,m=pkMine();if(!d||!m)return;const box=$('#pkRaiseBox');if(!box.hidden){box.hidden=true;return}
+ const max=m.bet+m.chips,min=Math.min(max,d.curBet>0?d.curBet+d.minRaise:d.bb),r=$('#pkAmt');r.min=min;r.max=max;r.step=d.sb||50;box.hidden=false;pkSetAmt(min)};
+$('#pkAmt').oninput=e=>pkSetAmt(+e.target.value);
+for(const b of document.querySelectorAll('#pk .pkPre button[data-f]'))b.onclick=()=>{const d=PKS,m=pkMine();if(!d||!m)return;const r=$('#pkAmt'),max=+r.max,min=+r.min,owe=Math.max(0,d.curBet-m.bet),st=d.sb||50;
+ const to=b.dataset.f==='all'?max:d.curBet+Math.round((d.pot+owe)*+b.dataset.f/st)*st;pkSetAmt(Math.max(min,Math.min(max,to)))};
+$('#pkGo').onclick=()=>{sock.emit('pk:act',{a:'raise',to:+$('#pkAmt').value});$('#pkRaiseBox').hidden=true};
+$('#pkLeave').onclick=()=>{stand();renderPk()};
 
 // ---- menu window
 function openMenu(tab){$('#menu').hidden=false;renderMenu(tab||'drinks');$('#menuClose').focus()}
@@ -1233,7 +1407,7 @@ $('#pStatsBtn').onclick=loadStats;
 const mapC=$('#map'),mx=mapC.getContext('2d');let mapOn=store.get('419map')!=='0',mapT=0;
 function setMap(on){mapOn=on;store.set('419map',on?'1':'0');mapC.hidden=!on;$('#mapBtn').setAttribute('aria-pressed',on)}
 $('#mapBtn').onclick=()=>setMap(!mapOn);
-function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(XR-RX0),Hh/(VF-RZ0)),X=x=>(x-RX0)*s,Y=z=>(z-RZ0)*s;
+function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(PX1-RX0),Hh/(VF-RZ0)),X=x=>(x-RX0)*s,Y=z=>(z-RZ0)*s;
  mx.clearRect(0,0,W,Hh);mx.fillStyle='rgba(74,20,17,.45)';mx.fillRect(X(RX0),Y(RZ0),(RX1-RX0)*s,(ZB-RZ0)*s);mx.fillStyle='#3a1d0f';mx.fillRect(X(MTX-.62),Y(MTZ-1.6),1.25*s,3.2*s);
  mx.lineWidth=2;mx.strokeStyle='rgba(196,154,82,.7)';mx.beginPath();[[DRX0,ZB],[RX0,ZB],[RX0,RZ0],[RX1,RZ0],[RX1,ZB],[DRX1,ZB]].forEach(([x,z],i)=>i?mx.lineTo(X(x),Y(z)):mx.moveTo(X(x),Y(z)));mx.stroke();
  mx.lineWidth=2;mx.strokeStyle='rgba(243,230,211,.45)';mx.beginPath();
@@ -1243,7 +1417,7 @@ function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(XR-RX0),Hh/(V
  mx.fillStyle='#3a1f14';mx.strokeStyle='rgba(243,230,211,.3)';mx.lineWidth=1;mx.font='600 '+Math.round(s*.75)+'px Be Vietnam Pro,sans-serif';mx.textAlign='center';mx.textBaseline='middle';
  for(const [id,py,w,d] of[['18',265,1.4,2.4],['17',582,1.4,2.4],['16',864,1.5,1.3],['15',1120,1.5,1.3],['14',1375,1.5,1.3]]){const cz=Q(py);mx.fillStyle='#5a2a18';mx.fillRect(X(TX-w/2),Y(cz-d/2),w*s,d*s);mx.fillStyle='#f3e6d3';mx.fillText(id,X(TX),Y(cz))}
  mx.fillStyle='#2a1a3a';mx.fillRect(X(DJX-.45),Y(DJZ-1.1),.9*s,2.2*s);mx.fillStyle='#ff8ac0';mx.fillText('DJ',X(DJX),Y(DJZ));
- mx.fillStyle='rgba(243,230,211,.6)';mx.fillText('KHO',X(3.6),Y(10.4));mx.fillText('Cửa',X((DX0+DX1)/2),Y(VF-.6));mx.fillStyle='rgba(232,201,138,.85)';mx.fillText('Phòng họp',X(RX0+1.6),Y(RZ0+.9));
+ mx.fillStyle='rgba(243,230,211,.6)';mx.fillText('KHO',X(3.6),Y(10.4));mx.fillText('Cửa',X((DX0+DX1)/2),Y(VF-.6));mx.fillStyle='rgba(232,201,138,.85)';mx.fillText('Phòng họp',X(RX0+1.6),Y(RZ0+.9));mx.fillStyle='rgba(15,90,52,.55)';mx.beginPath();mx.ellipse(X(PTX),Y(PTZ),PA*s,PB*s,0,0,7);mx.fill();mx.strokeStyle='rgba(62,207,110,.6)';mx.lineWidth=2;mx.strokeRect(X(PX0),Y(PZ0),(PX1-PX0)*s,(NZ2-PZ0)*s);mx.fillStyle='rgba(158,232,180,.9)';mx.fillText('Poker',X(PTX),Y(PZ0+.7));
  const carry=ORD.list.find(o=>o.status==='carrying'&&o.runnerId===myId);
  for(const [id,a] of others){if(inRm(a)!==inRm(me))continue;const st=isStaffRole(a.role);mx.fillStyle=st?ROLE[a.role].c:a.color;mx.beginPath();mx.arc(X(a.x),Y(a.z),st?4:3.2,0,7);mx.fill();if(carry&&carry.by===id){mx.strokeStyle='#e9a54a';mx.lineWidth=2;mx.beginPath();mx.arc(X(a.x),Y(a.z),8,0,7);mx.stroke()}}
  if(npc.g.visible){mx.fillStyle=ROLE.bartender.c;mx.beginPath();mx.arc(X(npc.x),Y(npc.z),3.5,0,7);mx.fill()}
@@ -1312,20 +1486,21 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  let fx=-mv.y,sx=mv.x;if(keys.KeyW||keys.ArrowUp)fx=1;if(keys.KeyS||keys.ArrowDown)fx=-1;if(keys.KeyA)sx=-1;if(keys.KeyD)sx=1;if(keys.ArrowLeft)yaw+=dt*2;if(keys.ArrowRight)yaw-=dt*2;
  const mag=Math.min(1,Math.hypot(fx,sx)),run=keys.ShiftLeft||keys.ShiftRight;
  if(started&&mag>.08){const sp=(run?4:2.8)*mag,fwdX=Math.sin(yaw),fwdZ=Math.cos(yaw);me.x+=(fwdX*fx-fwdZ*sx)*sp*dt;me.z+=(fwdZ*fx+fwdX*sx)*sp*dt;me.r=Math.atan2(fwdX*fx-fwdZ*sx,fwdZ*fx+fwdX*sx);collide(me,isStaffRole(myRole));me.walk=1}else me.walk=0;
- me.g.position.set(me.x,me.walk?Math.abs(Math.sin(now*.012))*.04:0,me.z);me.g.rotation.y=me.r;
+ me.g.position.set(me.x,me.walk?Math.abs(Math.sin(now*.012))*.04:0,me.z);me.g.rotation.y=me.r;me.g.visible=!atPoker();
  if(sock&&started&&myId&&now-lastSent>90){const k=me.x.toFixed(2)+','+me.z.toFixed(2)+','+me.r.toFixed(2);if(k!==sentKey){sock.emit('move',{x:+me.x.toFixed(2),z:+me.z.toFixed(2),r:+me.r.toFixed(2)});sentKey=k}lastSent=now}
  for(const a of others.values()){const k=Math.min(1,dt*8),moving=Math.hypot(a.tx-a.x,a.tz-a.z)>.02;a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;let dr=a.tr-a.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));a.r+=dr*k;a.g.position.set(a.x,moving?Math.abs(Math.sin(now*.012+a.bob))*.04:0,a.z);a.g.rotation.y=a.r}
  fnbTick(now);qualityTick(now);if(mapOn&&now-mapT>250){mapT=now;drawMap()}
  const seated=!!mySeat,dist=seated?2.4:(innerWidth<innerHeight?4.2:3.6),pt=pitch,cyw=seated?yaw+.6:yaw;let cx=me.x-Math.sin(cyw)*dist*Math.cos(pt),cz=me.z-Math.cos(cyw)*dist*Math.cos(pt),cy=seated?2.0:1.55+Math.sin(pt)*dist;
- if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else{cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy)}
+ const atPk=atPoker();if(atPk){const dx=mySeat.x-PTX,dz=mySeat.z-PTZ,L=Math.hypot(dx,dz)||1,tall=innerWidth<innerHeight;cx=mySeat.x+dx/L*(tall?1.25:.9);cz=mySeat.z+dz/L*(tall?1.25:.9);cy=tall?3.9:2.7}
+ if(inPk(me)){cx=Math.max(PX0+.25,Math.min(PX1-.25,cx));cz=Math.max(PZ0+.25,Math.min(me.z>NZ2-.3?NZ:NZ2-.3,cz));cy=Math.min(PH-.2,cy)}else if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else{cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy)}
  roomTick(now,dt);
- if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));(mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(me.x,1.3,me.z));
+ if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));(atPk?(innerWidth<innerHeight?cam.lookAt(PTX+(mySeat.x-PTX)*.25,-1.1,PTZ+(mySeat.z-PTZ)*.25):cam.lookAt(PTX+(mySeat.x-PTX)*.3,.2,PTZ+(mySeat.z-PTZ)*.3)):mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(me.x,1.3,me.z));
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
  voiceTick(now);djTick(now);
  renderer.render(scene,cam);
  const hw=innerWidth/2,hh=innerHeight/2;
- me.mic=micOn;for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[])]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&(a===me||a===npc||inRm(a)===inRm(me));a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
+ me.mic=micOn;const myZ=zoneOf(me.x,me.z);for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[]),dealer]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,1.75,a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&(a===me?!atPoker():(a===npc?myZ==='b':a===dealer?myZ==='p':zoneOf(a.x,a.z)===myZ));a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }
