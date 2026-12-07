@@ -22,7 +22,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const SEAT_RE = /^(0[1-9]|1[0-3]|1[4-6]-[12]|1[78]-[1-4])$/;
 
-  const stats = { since: Date.now(), orders: 0, served: 0, value: 0, items: {} };   // in-game F&B since the server started
+  const stats = { since: Date.now(), orders: 0, served: 0, value: 0, items: {}, sources: {}, visits: 0 };   // in-game F&B since the server started
   const orders = new Map();
   const seats = new Map();     // seat id -> socket id
   let seq = 0;
@@ -141,7 +141,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
     socket.on('own:stats', cb => {
       if (me()?.role !== 'owner' || typeof cb !== 'function') return;
       const top = Object.entries(stats.items).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, q]) => ({ n: ITEMS.get(k)?.n || k, q, type: ITEMS.get(k)?.type }));
-      cb({ since: stats.since, orders: stats.orders, served: stats.served, value: stats.value, top, stock });
+      cb({ visits: stats.visits, sources: stats.sources, since: stats.since, orders: stats.orders, served: stats.served, value: stats.value, top, stock });
     });
     socket.on('hold:drop', () => { const p = me(); if (p?.hold) { p.hold = null; io.emit('player', pub(p)); } });
   }
@@ -156,5 +156,6 @@ module.exports = function fnb(io, { players, pub, clean, clamp }) {
     }
     if (ch) push();
   }
-  return { connection, leave, push };
+  const track = src => { const k = String(src || 'truc-tiep').replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'truc-tiep'; stats.visits++; if (Object.keys(stats.sources).length < 40 || stats.sources[k]) stats.sources[k] = (stats.sources[k] || 0) + 1; };
+  return { connection, leave, push, track };
 };

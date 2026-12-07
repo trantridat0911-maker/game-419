@@ -3,13 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>419 Saigon 3D</title>
+<title>419 Saigon · Một đêm ở 419</title>
+<meta name="description" content="Quán cocktail ẩn mình ở Sài Gòn, nay mở cửa trên mạng. Gặp bạn, nghe DJ, gọi một ly từ menu thật của quán.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="419 Saigon">
+<meta property="og:title" content="Một đêm ở 419 · For One Night">
+<meta property="og:description" content="Quán cocktail ẩn mình ở Sài Gòn, nay mở cửa trên mạng. Gặp bạn, nghe DJ, gọi một ly từ menu thật của quán.">
+<meta property="og:url" content="https://game-419.onrender.com/">
+<meta property="og:image" content="https://game-419.onrender.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0807">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="419 Saigon">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: hushed, cinematic, late-night. IDEA: a film set of the bar you can walk into.
    PICTURE: the 3D room itself, full screen. COLOUR: near-black wood, amber light, one red neon.
-   TYPE: Cormorant Garamond titles, Be Vietnam Pro UI. LAYOUT: full-bleed canvas, quiet HUD at edges. */
+   TYPE: Playfair Display titles, Be Vietnam Pro UI. LAYOUT: full-bleed canvas, quiet HUD at edges. */
 :root{color-scheme:dark;--bg:#0b0807;--ink:#f3e6d3;--amber:#e9a54a;--red:#e2333b;--glass:rgba(16,11,9,.72)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -37,7 +54,7 @@ button,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .hud{position:fixed;z-index:5}
 #top{top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
-#brand{display:flex;align-items:center;gap:10px;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:700;letter-spacing:.02em}
+#brand{display:flex;align-items:center;gap:10px;font-family:"Playfair Display",serif;font-size:21px;font-weight:700;letter-spacing:.02em}
 #brand img{width:30px;height:30px;opacity:.95}
 #brand i{font-weight:500;font-style:italic;color:var(--amber);font-size:16px}
 #net{font-size:13px;padding:5px 11px;border-radius:99px;background:var(--glass);border:1px solid rgba(243,230,211,.15)}
@@ -85,7 +102,7 @@ button,input{font:inherit;color:inherit}
 #log .sys{opacity:.62;font-style:italic}
 #log .fnb{opacity:1;font-style:normal;border-left:2px solid var(--amber);color:#f6d7a8}
 #log small{font-size:11px;opacity:.75;margin-right:6px}
-#ann{left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);max-width:min(560px,90vw);padding:12px 18px;border-radius:14px;background:rgba(20,13,9,.9);border:1px solid #d9b25a;font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:7}
+#ann{left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);max-width:min(560px,90vw);padding:12px 18px;border-radius:14px;background:rgba(20,13,9,.9);border:1px solid #d9b25a;font-family:"Playfair Display",serif;font-size:20px;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:7}
 #ann.on{opacity:1;transform:translate(-50%,0)}
 /* toast for order updates */
 #toast{left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 50px);transform:translate(-50%,-10px);padding:10px 16px;border-radius:12px;background:#f6ecd9;color:#3a1410;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:8;max-width:90vw;text-align:center}
@@ -116,6 +133,7 @@ button,input{font:inherit;color:inherit}
 </div>
 <div class="hud" id="act" hidden></div>
 <div class="hud" id="quick">
+  <div class="row"><button class="em" id="shareBtn">Mời bạn vào quán</button></div>
   <div class="row"><button class="em" data-e="cheers">Cụng ly</button><button class="em" data-e="wave">Vẫy tay</button><button class="em" data-e="dance">Nhảy</button></div>
   <div class="row"><button class="q">Chào mọi người</button><button class="q">Ra quầy làm ly không?</button><button class="q">Bài này hay quá</button><button class="q">Cho mình xem menu</button></div>
   <form id="say"><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
@@ -135,14 +153,14 @@ button,input{font:inherit;color:inherit}
 #own,#djp{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);z-index:9;background:rgba(14,10,8,.96);border-left:1px solid rgba(217,178,90,.35);padding:max(16px,env(safe-area-inset-top)) 16px 24px;overflow-y:auto;transform:translateX(105%);transition:transform .3s;touch-action:pan-y;user-select:text;-webkit-user-select:text}
 #own.open,#djp.open{transform:none}
 #djp{border-left-color:rgba(255,90,160,.4)}
-#djp h2{font-family:"Cormorant Garamond",serif;font-size:30px;line-height:1.05;margin:0 0 4px}
+#djp h2{font-family:"Playfair Display",serif;font-size:30px;line-height:1.05;margin:0 0 4px}
 #djp h3{font-size:13px;font-weight:600;color:#ff8ac0;margin:22px 0 8px}
 #djp .muted{font-size:13px;opacity:.65;margin:0}
 #djp .row{display:flex;gap:8px;flex-wrap:wrap}
 #djp input:not([type=range]){height:44px;border-radius:10px;border:1px solid rgba(243,230,211,.22);background:rgba(0,0,0,.4);padding:0 12px;font-size:16px;color:inherit;flex:1 1 160px}
 .qrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(243,230,211,.08);font-size:14px}
 .qrow span{overflow-wrap:anywhere}
-#own h2{font-family:"Cormorant Garamond",serif;font-size:30px;line-height:1.05;margin:0 0 4px}
+#own h2{font-family:"Playfair Display",serif;font-size:30px;line-height:1.05;margin:0 0 4px}
 #own h3{font-size:13px;font-weight:600;color:#d9b25a;margin:22px 0 8px;letter-spacing:.02em}
 #own .muted,#pStatus{font-size:13px;opacity:.65;margin:0}
 #own .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -232,7 +250,7 @@ button,input{font:inherit;color:inherit}
 <style>
 #board{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:9;background:rgba(14,10,8,.97);border-left:1px solid rgba(233,165,74,.4);padding:max(16px,env(safe-area-inset-top)) 16px 28px;overflow-y:auto;transform:translateX(105%);transition:transform .3s;touch-action:pan-y;user-select:text;-webkit-user-select:text}
 #board.open{transform:none}
-#board h2{font-family:"Cormorant Garamond",serif;font-size:30px;line-height:1.05;margin:0 0 4px}
+#board h2{font-family:"Playfair Display",serif;font-size:30px;line-height:1.05;margin:0 0 4px}
 #board h3{font-size:13px;font-weight:600;color:var(--amber);margin:20px 0 8px}
 #board .muted{font-size:13px;opacity:.65;margin:0 0 4px}
 .tk{border:1px solid rgba(243,230,211,.12);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(243,230,211,.03)}
@@ -253,7 +271,7 @@ button,input{font:inherit;color:inherit}
 #mix[hidden]{display:none}
 .mxcard{width:min(440px,100%);border-radius:18px;padding:20px;background:#16100c;border:1px solid rgba(233,165,74,.45);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .mxk{margin:0;font-size:13px;color:var(--amber)}
-.mxcard h2{font-family:"Cormorant Garamond",serif;font-size:34px;line-height:1.05;margin:4px 0 6px}
+.mxcard h2{font-family:"Playfair Display",serif;font-size:34px;line-height:1.05;margin:4px 0 6px}
 .mxd{margin:0 0 12px;font-size:13px;opacity:.7}
 #mxDone{margin:0 0 12px;padding-left:20px;font-size:14px;min-height:20px;color:#9fe0b0}
 #mxChips{display:flex;flex-wrap:wrap;gap:8px}
@@ -327,8 +345,8 @@ button,input{font:inherit;color:inherit}
 #gate.hide{display:none}
 .card{width:min(400px,100%);text-align:center}
 .card .mark{width:112px;height:112px;margin:0 auto 6px;display:block;filter:drop-shadow(0 0 18px rgba(255,220,170,.25))}
-.card h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:44px;line-height:1.05;margin:4px 0 0;text-wrap:balance}
-.card .tag2{margin:8px 0 6px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px;color:var(--amber)}
+.card h1{font-family:"Playfair Display",serif;font-weight:700;font-size:38px;line-height:1.05;margin:4px 0 0;text-wrap:balance}
+.card .tag2{margin:8px 0 6px;font-family:"Playfair Display",serif;font-style:italic;font-size:20px;color:var(--amber)}
 .card .lede{margin:0 auto 22px;max-width:330px;font-size:14px;line-height:1.55;opacity:.72}
 .card label{display:block;text-align:left;font-size:13px;opacity:.75;margin-bottom:6px}
 #nm{width:100%;height:50px;border-radius:12px;border:1px solid rgba(243,230,211,.25);background:rgba(0,0,0,.45);padding:0 14px;font-size:16px;margin-bottom:14px}
@@ -646,7 +664,7 @@ function logLine(n,c,text,sys,role){const d=document.createElement('div');if(sys
 function upsert(p){if(!p)return;if(p.id===myId){me.setRole(p.role);me.setHold(p.hold);if(!p.seat&&mySeat&&!upsert.pending)mySeat=null;return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.seat=p.seat||null;a.setHold(p.hold||null);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
 function drop(id){const a=others.get(id);if(a){a.remove();others.delete(id);renderPeople()}}
 const setNet=(txt,on)=>{$('#net').textContent=txt;$('#net').classList.toggle('on',!!on)};
-function join(){sock.emit('join',{n:myName,c:myColor,x:me.x,z:me.z,r:me.r,ownerKey:ownerKey||undefined,staffCode:staffCode||undefined})}
+function join(){sock.emit('join',{from:FROM,n:myName,c:myColor,x:me.x,z:me.z,r:me.r,ownerKey:ownerKey||undefined,staffCode:staffCode||undefined})}
 function showGate(msg){started=false;$('#gate').classList.remove('hide');$('#gateMsg').textContent=msg||''}
 function announce(t){const a=$('#ann');a.textContent=t;a.classList.add('on');clearTimeout(announce.t);announce.t=setTimeout(()=>a.classList.remove('on'),9000)}
 if(!sock)setNet('Không kết nối được máy chủ');else{
@@ -1004,6 +1022,8 @@ const asksMenu=t=>{t=String(t).toLowerCase();return['menu','thực đơn','thuc 
 // ---- owner: in-game F&B numbers
 function loadStats(){sock.emit('own:stats',s=>{if(!s)return;const box=$('#pStats');box.textContent='';const d=new Date(s.since);
  const head=document.createElement('p');head.style.margin='0 0 6px';head.textContent='Từ '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' '+d.toLocaleDateString('vi-VN')+': '+s.orders+' phiếu, '+s.served+' lần lên món, giá trị tham khảo '+s.value.toLocaleString('vi-VN')+' nghìn đồng.';box.append(head);
+ const SRC={qr:'QR tại quán',moi:'Bạn bè mời',fb:'Facebook',ig:'Instagram',zalo:'Zalo',tiktok:'TikTok',app:'Biểu tượng trên điện thoại',web:'Từ trang khác','truc-tiep':'Mở link trực tiếp'};
+ const src=Object.entries(s.sources||{}).sort((a,b)=>b[1]-a[1]);if(src.length){const p=document.createElement('p');p.style.margin='0 0 8px';p.textContent=s.visits+' lượt vào quán · '+src.map(([k,v])=>(SRC[k]||k)+' '+v).join(' · ');box.append(p)}
  if(!s.top.length){const p=document.createElement('p');p.textContent='Chưa có ai gọi món.';box.append(p);return}
  const ol=document.createElement('ol');ol.style.cssText='margin:0;padding-left:20px;font-size:14px;opacity:1';for(const it of s.top){const li=document.createElement('li');li.textContent=it.n+' · '+it.q;ol.append(li)}box.append(ol)})}
 $('#pStatsBtn').onclick=loadStats;
@@ -1062,6 +1082,13 @@ function ambTick(){const want=started&&!musicOff&&!music.cur&&ambVol>0&&!!actx&&
  if(AMB.on){const d=Math.hypot(me.x-DJX,me.z-DJZ),k=Math.max(.15,Math.min(1,1-(d-2.5)/13));AMB.master.gain.setTargetAtTime(1.5*(ambVol/100)*k,actx.currentTime,.4)}
  renderNP()}
 
+// ---- invite friends: the phone's share sheet, or copy the link
+const SHARE_URL='https://game-419.onrender.com/?from=moi';
+$('#shareBtn').onclick=async()=>{const data={title:'419 Saigon · Một đêm ở 419',text:'Vào 419 bản 3D với mình nhé: gặp bạn, nghe DJ, gọi một ly.',url:SHARE_URL};
+ try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(SHARE_URL);toast('Đã chép link. Dán vào Zalo hoặc Messenger để mời bạn.')}catch(e){toast(SHARE_URL)}
+ $('#quick').classList.remove('open')};
+const FROM=(new URLSearchParams(location.search).get('from')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20)||(document.referrer?'web':'truc-tiep');
 // ---- gate
 $('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;

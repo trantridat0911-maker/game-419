@@ -90,6 +90,7 @@ io.on('connection', socket => {
       x: clamp(d?.x, BOUNDS.x0, BOUNDS.x1), z: clamp(d?.z, BOUNDS.z0, BOUNDS.z1), r: clamp(d?.r, -7, 7) };
     players.set(socket.id, p);
     socket.emit('joined', { id: socket.id, role, n });
+    fnb.track(d?.from);
     socket.broadcast.emit('player', pub(p));
     io.emit('count', players.size);
     fnb.push();
