@@ -421,6 +421,14 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
   <div id="djQueue"></div>
   <p class="muted" style="margin-top:18px">Cả quán nghe cùng một bài, cùng một đoạn. Đứng gần bàn DJ nghe to hơn. Khi không phát bài nào, quán tự mở nhạc nền Chill 419.</p>
 </aside>
+<button id="lk" hidden aria-label="Vòng quay may mắn"><img id="lkLogo" alt=""><span><b id="lkT">Vòng quay may mắn</b><small id="lkSub"></small></span><em id="lkCd">--:--</em></button>
+<div id="lkM" hidden role="dialog" aria-label="Vòng quay may mắn"><div class="lkCard"><button class="lkX" id="lkMX" aria-label="Đóng">×</button><div class="lkDemo" id="lkMDemo">Bản demo · chỉ chủ quán nhìn thấy · không trao giải thật</div>
+ <img id="lkMLogo" alt=""><small class="lkKick">Vòng quay may mắn</small><h2 id="lkMPrize"></h2><p class="lkBy" id="lkMBy"></p>
+ <div class="lkClock" id="lkMCd">--:--:--</div><p class="lkN" id="lkMN"></p>
+ <button class="lkJoin" id="lkJoin">Tôi đủ 18 tuổi · Tham gia</button>
+ <p class="lkRule">Người đang online lúc quay và đã bấm tham gia sẽ được chọn ngẫu nhiên. Người trúng nhận mã riêng, mang mã cùng CCCD tới 419 · 158/6 Nguyễn Công Trứ, Quận 1 để nhận giải. Chỉ dành cho người từ 18 tuổi.</p></div></div>
+<div id="lkS" hidden><div class="lkDemo" id="lkSDemo">Bản demo · chỉ chủ quán nhìn thấy</div><small class="lkKick" id="lkSBy"></small><div class="lkWheel"><canvas id="lkC" width="720" height="720"></canvas><i class="lkPtr"></i></div>
+ <div class="lkRes" id="lkRes" hidden><small>Người may mắn</small><b id="lkWin"></b><p id="lkWonP"></p><div id="lkCode" hidden></div><button class="lkJoin" id="lkSX">Đóng</button></div></div>
 <aside id="own" aria-label="Quản lý quán">
   <button class="btn" id="pClose">Đóng</button>
   <h2>Quản lý quán</h2>
@@ -434,6 +442,17 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
   <h3>F&amp;B trong game</h3>
   <div id="pStats" class="muted">Bấm để xem khách đã gọi gì.</div>
   <button class="btn" id="pStatsBtn" style="margin-top:8px">Xem thống kê</button>
+  <h3>Vòng quay may mắn</h3>
+  <div class="lkOwn">
+   <select id="lkSp"><option value="titos">Tito's Handmade Vodka</option><option value="eastwest">East West Brewing</option><option value="none">Nhà tài trợ khác</option></select>
+   <input id="lkSpN" maxlength="40" placeholder="Tên nhà tài trợ" hidden autocomplete="off">
+   <input id="lkPr" maxlength="60" value="1 chai Tito's Handmade Vodka" placeholder="Giải thưởng" autocomplete="off">
+   <label class="muted" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0">Quay sau <span><input id="lkMin" type="number" min="1" max="1440" value="120" style="width:80px;text-align:right"> phút</span></label>
+   <div class="row"><button class="btn" id="lkDemo" type="button">Chạy demo · chỉ mình tôi thấy</button></div>
+   <div class="row"><button class="btn" id="lkReal" type="button">Lên lịch cho cả quán</button><button class="btn" id="lkNow" type="button">Quay ngay</button><button class="btn" id="lkCancel" type="button">Hủy</button></div>
+   <button class="btn" id="lkLog" type="button" style="margin-top:6px">Tải biên bản quay</button>
+   <p class="muted" id="lkWarn" style="margin:6px 0 0"></p>
+  </div>
   <h3>Người trong quán</h3>
   <div id="pPeople"></div>
   <h3>Tạo mã cho nhân viên</h3>
@@ -448,6 +467,27 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 <style>
 #gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;overflow-y:auto;background:radial-gradient(90% 60% at 50% 105%,rgba(226,51,59,.32),transparent 62%),radial-gradient(60% 40% at 50% 0%,rgba(233,165,74,.12),transparent 70%),rgba(8,6,5,.88);backdrop-filter:blur(4px);touch-action:pan-y}
 #gate.hide{display:none}
+#lk{position:fixed;z-index:6;top:calc(max(12px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:99px;border:1px solid rgba(217,178,90,.55);background:linear-gradient(180deg,rgba(28,14,10,.92),rgba(12,8,6,.92));color:#f3e6d3;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 24px rgba(217,178,90,.12);max-width:calc(100vw - 24px)}
+#lk[hidden]{display:none}#lk img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#f3ead8}#lk img[src=""]{display:none}
+#lk span{display:flex;flex-direction:column;text-align:left;min-width:0}#lk b{font-family:"Playfair Display",serif;font-size:14px;color:#e9c77a;white-space:nowrap}#lk small{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+#lk em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;letter-spacing:.5px;padding-left:10px;border-left:1px solid rgba(217,178,90,.3)}
+#lkM,#lkS{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:radial-gradient(70% 55% at 50% 42%,rgba(110,18,24,.55),rgba(6,4,3,0) 72%),rgba(7,5,4,.97)}
+#lkM[hidden],#lkS[hidden]{display:none}
+.lkCard{position:relative;width:min(380px,100%);text-align:center;padding:26px 22px 20px;border-radius:20px;border:1px solid rgba(217,178,90,.35);background:linear-gradient(180deg,#1a0f0b,#0c0807)}
+.lkX{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(243,230,211,.2);background:transparent;color:#f3e6d3;font-size:22px;cursor:pointer}
+.lkCard>img{width:120px;height:140px;object-fit:contain;border-radius:10px;background:#f3ead8;padding:6px;margin:4px auto 10px;display:block}.lkCard>img[src=""]{display:none}
+.lkKick{display:block;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#d9b25a;opacity:.9}
+.lkCard h2{font-family:"Playfair Display",serif;font-size:26px;line-height:1.15;margin:6px 0 4px}.lkBy{margin:0;opacity:.7;font-size:13.5px}
+.lkClock{font-family:"Playfair Display",serif;font-size:44px;font-variant-numeric:tabular-nums;margin:14px 0 2px;color:#f3e6d3}.lkN{margin:0 0 14px;font-size:13px;opacity:.7}
+.lkJoin{width:100%;height:50px;border-radius:12px;border:0;background:linear-gradient(180deg,#e9c77a,#c9963f);color:#1a0f08;font-weight:700;font-size:16px;cursor:pointer}.lkJoin:disabled{opacity:.55;cursor:default}
+.lkRule{font-size:12px;line-height:1.5;opacity:.6;margin:12px 0 0}
+.lkDemo{display:inline-block;margin:0 0 10px;padding:5px 12px;border-radius:99px;background:rgba(226,51,59,.18);border:1px solid rgba(226,51,59,.5);font-size:12px;color:#ffb3a8}.lkDemo[hidden]{display:none}
+#lkS{grid-template-rows:auto auto 1fr;align-content:center;justify-items:center;gap:8px}
+.lkWheel{position:relative;width:min(84vw,62vh,440px);aspect-ratio:1}.lkWheel canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 20px 50px rgba(0,0,0,.6))}
+.lkPtr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #e9c77a;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.lkRes{text-align:center;width:min(380px,92vw)}.lkRes small{letter-spacing:3px;text-transform:uppercase;color:#d9b25a;font-size:12px}.lkRes b{display:block;font-family:"Playfair Display",serif;font-size:34px;margin:4px 0}.lkRes p{opacity:.8;font-size:14px;margin:0 0 10px}
+#lkCode{margin:0 0 12px;padding:12px;border-radius:12px;border:1px dashed #e9c77a;font-size:28px;letter-spacing:6px;font-weight:700;color:#e9c77a}
+.lkOwn{display:flex;flex-direction:column;gap:6px}.lkOwn select,.lkOwn input{height:40px;border-radius:10px;border:1px solid rgba(243,230,211,.2);background:rgba(0,0,0,.35);color:#f3e6d3;padding:0 10px;font-size:14px}
 .card{width:min(400px,100%);text-align:center}
 .card .mark{width:112px;height:112px;margin:0 auto 6px;display:block;filter:drop-shadow(0 0 18px rgba(255,220,170,.25))}
 .card h1{font-family:"Playfair Display",serif;font-weight:700;font-size:38px;line-height:1.05;margin:4px 0 0;text-wrap:balance}
@@ -2139,6 +2179,50 @@ $('#lookSum').textContent=lookSum();requestAnimationFrame(()=>pvMount($('#pvSlot
 $('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);store.set('419look',JSON.stringify(myLook));
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
  if(sock&&sock.connected)join()};
+
+// ---- lucky wheel: sponsor countdown pill at the top, a details card, the spinning wheel synced to the server's draw
+const LK={s:null,joined:false,img:null,shown:0};
+function lkFmt(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s2=Math.floor(ms%6e4/1e3),p=v=>String(v).padStart(2,'0');return (h?p(h)+':':'')+p(m)+':'+p(s2)}
+function lkRender(){const d=LK.s,b=$('#lk');if(!d){b.hidden=true;$('#lkM').hidden=true;return}
+ const left=d.at-Date.now();b.hidden=d.status==='done'&&Date.now()-LK.shown>120000;
+ $('#lkLogo').src=d.logo||'';$('#lkT').textContent=d.status==='done'?'Đã quay xong':'Vòng quay may mắn';
+ $('#lkSub').textContent=(d.demo?'DEMO · ':'')+d.sponsor+' tài trợ · '+d.prize;$('#lkCd').textContent=d.status==='scheduled'?lkFmt(left):d.status==='spinning'?'Đang quay':(d.winner?d.winner.n:'—');
+ $('#lkMLogo').src=d.logo||'';$('#lkMDemo').hidden=!d.demo;$('#lkMPrize').textContent=d.prize;$('#lkMBy').textContent='Do '+d.sponsor+' tài trợ · quay lúc '+new Date(d.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+ $('#lkMCd').textContent=d.status==='scheduled'?lkFmt(left):d.status==='spinning'?'Đang quay…':'Đã quay';$('#lkMN').textContent=d.demo?d.n+' người đang online sẽ vào vòng quay thử':d.n+' người đã tham gia';
+ const j=$('#lkJoin');j.hidden=d.demo;j.disabled=LK.joined||d.status!=='scheduled';j.textContent=LK.joined?'Bạn đã tham gia · giữ online lúc quay':'Tôi đủ 18 tuổi · Tham gia'}
+function lkWheel(names,rot){const c=$('#lkC'),g=c.getContext('2d'),W=c.width,R=W/2-14,n=names.length;g.clearRect(0,0,W,W);g.save();g.translate(W/2,W/2);
+ g.beginPath();g.arc(0,0,R+10,0,7);g.fillStyle='#c9963f';g.fill();g.beginPath();g.arc(0,0,R+4,0,7);g.fillStyle='#2a1810';g.fill();
+ g.rotate(rot);const a=Math.PI*2/n;
+ for(let i=0;i<n;i++){g.beginPath();g.moveTo(0,0);g.arc(0,0,R,i*a,(i+1)*a);g.closePath();g.fillStyle=i%2?'#5c1016':'#160d0a';if(n%2&&i===n-1)g.fillStyle='#3a1f12';g.fill();g.strokeStyle='rgba(217,178,90,.55)';g.lineWidth=2;g.stroke();
+  g.save();g.rotate(i*a+a/2);g.textAlign='right';g.textBaseline='middle';g.fillStyle='#f3e6d3';g.font='600 '+(n>12?24:30)+'px "Be Vietnam Pro",system-ui,sans-serif';const t=names[i].length>14?names[i].slice(0,13)+'…':names[i];g.fillText(t,R-26,0);g.restore()}
+ for(let i=0;i<n;i++){g.save();g.rotate(i*a);g.beginPath();g.arc(R-6,0,5,0,7);g.fillStyle='#e9c77a';g.fill();g.restore()}
+ g.restore();g.save();g.translate(W/2,W/2);g.beginPath();g.arc(0,0,74,0,7);g.fillStyle='#f3ead8';g.fill();g.lineWidth=6;g.strokeStyle='#c9963f';g.stroke();
+ if(LK.img&&LK.img.complete&&LK.img.naturalWidth){g.beginPath();g.arc(0,0,71,0,7);g.clip();const im=LK.img,k=Math.min(118/im.naturalWidth,128/im.naturalHeight);g.drawImage(im,-im.naturalWidth*k/2,-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k)}
+ else{g.fillStyle='#1a0f08';g.font='700 40px "Playfair Display",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('419',0,0)}g.restore()}
+// the winner's slice ends under the pointer (top); the wheel turns 7+ times, easing out like a real wheel
+function lkSpin(){const d=LK.s;if(!d||!d.names)return;const S=$('#lkS');S.hidden=false;$('#lkSDemo').hidden=!d.demo;$('#lkSBy').textContent=d.prize+' · do '+d.sponsor+' tài trợ';$('#lkRes').hidden=true;
+ const n=d.names.length,wi=d.names.indexOf(d.winner&&d.winner.n),a=Math.PI*2/n,end=-Math.PI/2-(wi+.5)*a-Math.PI*2*7+(Math.random()-.5)*a*.6;
+ const step=()=>{if(!LK.s||LK.s.id!==d.id)return;const t=Math.min(1,(Date.now()-d.spinAt)/d.spinMs),e=1-Math.pow(1-t,4);lkWheel(d.names,end*e);if(t<1)requestAnimationFrame(step);else{$('#lkWin').textContent=d.winner?d.winner.n:'—';$('#lkWonP').textContent=d.demo?'Đây là bản demo, không ai được báo trúng.':'Chúc mừng! Người trúng sẽ nhận mã riêng để nhận giải tại 419.';$('#lkRes').hidden=false}};step()}
+sock.on('lk:state',d=>{const prev=LK.s;LK.s=d;if(!d){$('#lkS').hidden=true;lkRender();return}
+ if(!prev||prev.id!==d.id){LK.joined=false;LK.img=null;if(d.logo){LK.img=new Image();LK.img.src=d.logo}}
+ if(d.status==='spinning'&&(!prev||prev.status!=='spinning'))lkSpin();if(d.status==='done'&&(!prev||prev.status!=='done'))LK.shown=Date.now();lkRender()});
+sock.on('lk:in',()=>{LK.joined=true;lkRender();toast('Đã tham gia vòng quay · nhớ online lúc quay')});
+sock.on('lk:won',w=>{$('#lkCode').hidden=false;$('#lkCode').textContent=w.code;$('#lkWonP').textContent=w.demo?'Demo: mã mẫu của '+w.who+' (không có giá trị).':'Bạn đã trúng '+w.prize+'! Mang mã này cùng CCCD tới 419 · 158/6 Nguyễn Công Trứ để nhận giải.'});
+$('#lk').onclick=()=>{if(LK.s&&LK.s.status==='spinning')return lkSpin();if(LK.s&&LK.s.status==='done'&&LK.s.names){$('#lkS').hidden=false;lkWheel(LK.s.names,0);$('#lkRes').hidden=false;return}$('#lkM').hidden=false;lkRender()};
+$('#lkMX').onclick=()=>$('#lkM').hidden=true;$('#lkSX').onclick=()=>{$('#lkS').hidden=true;$('#lkCode').hidden=true};
+$('#lkJoin').onclick=()=>sock.emit('lk:optin');
+setInterval(()=>{if(LK.s)lkRender()},1000);
+// owner controls
+{const sp=$('#lkSp'),PR={titos:"1 chai Tito's Handmade Vodka",eastwest:'1 thùng bia East West',none:''},NAME={titos:"Tito's Handmade Vodka",eastwest:'East West Brewing',none:''};let armed=0;
+ sp.onchange=()=>{$('#lkSpN').hidden=sp.value!=='none';$('#lkPr').value=PR[sp.value]};
+ const cfg=demo=>({demo,logo:sp.value,sponsor:sp.value==='none'?$('#lkSpN').value:NAME[sp.value],prize:$('#lkPr').value,mins:demo?Math.min(+$('#lkMin').value||1,1):+$('#lkMin').value});
+ $('#lkDemo').onclick=()=>{sock.emit('lk:schedule',cfg(true),()=>{toast('Demo: quay sau 1 phút, chỉ bạn thấy');$('#own').classList.remove('open')})};
+ $('#lkReal').onclick=()=>{const strong=/vodka|whisk|gin\b|rum\b|tequila|rượu|soju|sake|cognac|brandy/i.test($('#lkPr').value);
+  if(strong&&Date.now()-armed>6000){armed=Date.now();$('#lkWarn').textContent='Giải là rượu mạnh: luật cấm dùng rượu từ 15 độ để khuyến mại, và quay thưởng cần đăng ký với Sở Công Thương. Bấm lần nữa trong 6 giây nếu vẫn muốn chạy cho cả quán.';return}
+  armed=0;$('#lkWarn').textContent='';sock.emit('lk:schedule',cfg(false),()=>toast('Đã lên lịch vòng quay cho cả quán'))};
+ $('#lkNow').onclick=()=>sock.emit('lk:now');$('#lkCancel').onclick=()=>{sock.emit('lk:cancel');toast('Đã hủy vòng quay')};
+ $('#lkLog').onclick=()=>sock.emit('lk:log',L=>{if(!L||!L.length)return toast('Chưa có lượt quay nào');const t=L.map((x,i)=>`#${L.length-i}${x.demo?' (DEMO)':''}\nNhà tài trợ: ${x.sponsor}\nGiải: ${x.prize}\nGiờ quay: ${new Date(x.drawnAt).toLocaleString('vi-VN')}\nSố người tham gia: ${x.entrants.length}\nDanh sách: ${x.entrants.join(', ')}\nNgười trúng: ${x.winner||'không có'}\nMã nhận giải: ${x.code||'-'}\n`).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['BIÊN BẢN VÒNG QUAY MAY MẮN · 419 SAIGON\n\n'+t],{type:'text/plain'}));a.download='bien-ban-vong-quay-419.txt';a.click()})}
 
 // ---- Christmas (1 Dec – 6 Jan, or ?xmas): a dressed tree in the front-left corner and a tall one in the garden,
 // fir garlands with warm twinkle lights over the back shelf and the front wall, a wreath over the door,

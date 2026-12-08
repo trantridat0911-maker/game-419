@@ -151,3 +151,10 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Cây thông trang trí trong góc trước bên trái quầy (cạnh biển Tito's) và một cây cao trong vườn: bóng đỏ, vàng, bạc, chuỗi đèn nhấp nháy ấm, ngôi sao xoay, hộp quà dưới gốc.
 - Dây lá thông có đèn chạy dọc nóc kệ rượu và tường trước, vòng hoa nơ đỏ trên cửa ra vào, quả châu lớn treo trên quầy.
 - Tuyết rơi khi ở ngoài trời (vườn, hồ bơi). Bartender và Dealer đội mũ Noel; khách chọn được "Mũ Noel" trong Đổi nhân vật.
+
+## Vòng quay may mắn có nhà tài trợ (Quản lý quán → Vòng quay may mắn)
+
+- Chủ quán chọn nhà tài trợ (Tito's, East West hoặc tên khác), ghi giải thưởng, đặt số phút tới giờ quay (mặc định 120).
+- "Chạy demo · chỉ mình tôi thấy": quay sau 1 phút, chỉ máy chủ quán hiện bảng đếm ngược và vòng quay; mọi người đang online được đưa vào vòng để xem thử, không ai được báo trúng.
+- "Lên lịch cho cả quán": cả quán thấy đếm ngược; ai bấm "Tôi đủ 18 tuổi · Tham gia" và còn online lúc quay thì vào vòng. Máy chủ chọn ngẫu nhiên (crypto), người trúng nhận mã riêng, mang mã cùng CCCD tới 419 để nhận. "Quay ngay", "Hủy", "Tải biên bản quay" (danh sách người tham gia, giờ quay, người trúng, mã).
+- Lưu ý pháp lý: Luật Phòng, chống tác hại của rượu, bia 2019 cấm dùng rượu từ 15 độ trở lên để khuyến mại; quay thưởng cần đăng ký với Sở Công Thương. Bảng quản lý cảnh báo khi giải là rượu mạnh.

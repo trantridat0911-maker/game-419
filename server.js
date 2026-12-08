@@ -79,6 +79,7 @@ const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.ro
 const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
 const poker = require('./poker')(io, { players, clean, inPoker });
+const lucky = require('./lucky')(io, { players, clean, isOwner });
 const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, onSeat: () => poker.sync() });
 
 // Vị trí hợp lệ: trong quán, hoặc trong phòng họp nếu được phép. Người không được mời bị đưa ra trước cửa.
@@ -136,7 +137,7 @@ if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL.split(','), user
 
 io.on('connection', socket => {
   let lastChat = 0;
-  fnb.connection(socket); poker.connection(socket);
+  fnb.connection(socket); poker.connection(socket); lucky.connection(socket);
   socket.emit('init', { players: [...players.values()].map(pub), history, state, ice: ICE, music: musicOut() });
   dartsDay(); socket.emit('darts:top', dartsTop());
 
@@ -326,7 +327,7 @@ io.on('connection', socket => {
     muted.delete(socket.id); dirty.delete(socket.id); roomPass.delete(socket.id);
     vrSubs.delete(socket.id); vrOn.delete(socket.id); for (const set of vrSubs.values()) set.delete(socket.id); vrNeed();
     fnb.leave(socket.id, players.get(socket.id));
-    if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); fnb.push(); poker.sync(); poker.leave(socket.id); }
+    if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); fnb.push(); poker.sync(); poker.leave(socket.id); lucky.leave(socket.id); }
   });
 });
 
