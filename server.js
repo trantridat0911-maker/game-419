@@ -15,7 +15,7 @@ if (!process.env.OWNER_KEY) console.warn('[419] Chưa đặt OWNER_KEY. Khóa t�
 // Thu hồi mã nhân viên lâu dài: liệt kê mã (phần sau dấu chấm) trong STAFF_REVOKED, cách nhau dấu phẩy.
 const REVOKED = new Set((process.env.STAFF_REVOKED || '').split(',').map(s => s.trim()).filter(Boolean));
 
-const HISTORY = 40, CHAT_GAP_MS = 800, TICK_MS = 100;
+const HISTORY = 40, CHAT_GAP_MS = 800, TICK_MS = 66;
 const BOUNDS = { x0: -5.8, x1: 5.8, z0: -11.2, z1: 14.4 };
 // Phòng họp riêng của chủ quán, sau bức tường cuối quán (sau bàn 18). Cửa ở đoạn x d0..d1.
 const ROOM = { x0: -6.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05 };
@@ -342,7 +342,7 @@ io.on('connection', socket => {
 // Lưới an toàn: bài đã hết giờ mà không ai báo thì tự chuyển bài.
 setInterval(() => { if (music.cur && !music.cur.paused && music.cur.dur && elapsed() > music.cur.dur + 5) nextTrack(); }, 2000);
 
-// Gom vị trí của mọi người thành một gói, 10 lần mỗi giây.
+// Gom vị trí của mọi người thành một gói, 15 lần mỗi giây.
 setInterval(() => {
   if (!dirty.size) return;
   const batch = [];

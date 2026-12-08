@@ -166,3 +166,12 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Chọn bài: bấm "Chọn bài hát", gõ tên (máy chủ tìm trên YouTube kèm chữ karaoke) hoặc dán link YouTube; mỗi người tối đa 2 bài trong hàng chờ. Người hát, chủ quán và nhân viên bỏ qua được bài.
 - Bài đang hát phát đồng bộ cho mọi người trong phòng, hiện lớn trên màn hình điện thoại hoặc máy tính (thu nhỏ được) để đọc lời; màn hình trong phòng ghi đang hát gì, ai hát, bài tiếp theo.
 - Cách âm: giọng nói và nhạc karaoke không ra ngoài; nhạc của quán gần như tắt khi ở trong phòng; trong phòng ai cũng nghe rõ người hát.
+
+## Chuyển động và nhân vật (08/12/2026)
+
+- Di chuyển có quán tính: tăng tốc và hãm dần, người tự xoay theo hướng đi với tốc độ xoay giới hạn, đâm vào tường thì mất đà thay vì trượt mài.
+- Đi bộ và chạy bộ (Shift; trên điện thoại đẩy cần điều khiển ra sát mép): dáng đi tính theo tốc độ thật, chân sải và gập gối khi nhấc, tay đánh chéo với chân, người nhấp nhô theo bước, nghiêng về trước khi chạy, nghiêng vào vòng cua; đứng yên thì thở nhẹ, mắt chớp.
+- Nhân vật có vai, khuỷu tay, bàn tay, mũi giày tròn; tay phải nâng ly/khay khi cầm đồ; bóng mềm dưới chân mọi người.
+- Người chơi khác được nội suy theo các mốc vị trí (trễ 120 ms, tốc độ đều, không giật), máy chủ gửi vị trí 15 lần/giây.
+- Camera bám mượt không phụ thuộc tốc độ khung hình, nhìn hơi về phía trước hướng đi, lùi ra và mở góc nhẹ khi chạy.
+- Sàn gỗ bóng theo từng tấm ván, viền tối và hạt phim nhẹ cho khung hình điện ảnh.
