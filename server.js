@@ -21,6 +21,8 @@ const BOUNDS = { x0: -5.8, x1: 5.8, z0: -11.2, z1: 14.4 };
 const STREET = { x0: -9, x1: 0.05, z0: 14.3, z1: 22 };
 // Phòng họp riêng của chủ quán, sau bức tường cuối quán (sau bàn 18). Cửa ở đoạn x d0..d1.
 const ROOM = { x0: -6.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05 };
+// Phòng ngủ riêng sau kệ sách bí mật ở tường sau phòng họp; cùng quyền vào và cùng cách âm như phòng họp.
+const BED = { x0: -7.4, x1: -0.9, z0: -23.8 };
 // Phòng poker sau bức tường khu DJ: cửa vòm ở x d0..d1 (tường z = NZ), phòng từ z0 tới tường trước z1.
 const PK = { x0: -0.7, x1: 6.4, z0: -15.8, z1: -8.224, nz: -7.456, nx: -0.864, nx2: 4.128, d0: -0.7, d1: 0.5 };
 // Khu vườn ngoài trời bên phải sảnh vào (cửa hông ở tường phải của sảnh). Chỉ ở đây mới được hút thuốc.
@@ -92,7 +94,7 @@ const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, 
 
 // Vị trí hợp lệ: trong quán, hoặc trong phòng họp nếu được phép. Người không được mời bị đưa ra trước cửa.
 function place(p, x, z) {
-  z = clamp(z, ROOM.z0 + .3, POOL.z1); x = Number(x) || 0;
+  z = clamp(z, BED.z0 + .3, POOL.z1); x = Number(x) || 0;
   if (x > POOL.x0 && z > POOL.z0) return { x: Math.min(x, POOL.x1), z };
   if (x > GARDEN.x0 && z > GARDEN.z0) return { x: Math.min(x, GARDEN.x1), z: Math.min(z, GARDEN.z1) };
   if (x < STREET.x1 && z >= STREET.z0) return { x: clamp(x, STREET.x0, STREET.x1), z: Math.min(z, STREET.z1) };
@@ -102,6 +104,7 @@ function place(p, x, z) {
   if (x > PK.nx && (z < PK.z1 || (z < PK.nz && x < PK.nx2))) return { x: clamp(x, PK.x0, PK.x1), z: Math.max(z, PK.z0) };
   if (z < ROOM.z1) {
     if (!mayEnter(p)) return { x: clamp(x, ROOM.d0 + .35, ROOM.d1 - .35), z: ROOM.z1 + .45, out: true };
+    if (z < ROOM.z0) return { x: clamp(x, BED.x0, BED.x1), z };
     return { x: clamp(x, ROOM.x0, ROOM.x1), z };
   }
   return { x: clamp(x, BOUNDS.x0, BOUNDS.x1), z };

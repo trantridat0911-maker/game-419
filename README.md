@@ -188,3 +188,8 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Khách mới xuất hiện ngoài hẻm, trước mặt tiền 419 (158/6) dựng theo ảnh thật; cửa vòm tự mở khi đến gần.
 - Các nhà xung quanh đều treo biển CHO THUÊ và biển số xanh: phía 419 có 158/8 (sát vách); phía đối diện 158/9, 158/7, 158/5. Đến gần bấm "Thuê nhà ..." để xem thẻ giới thiệu cho thương hiệu.
 - Trước 158/9 là quán cà phê vỉa hè đang cho thuê: xe cà phê, 3 bàn thấp, 9 ghế nhựa ngồi được (C1–C9), bảng phấn "Đang cho thuê", dây bóng đèn.
+
+## Phòng ngủ riêng (sau kệ sách bí mật)
+- Trong phòng họp riêng, kệ sách ở góc trái tường sau là cửa bí mật: chủ quán và khách được mời đến gần thì kệ tự xoay mở.
+- Phòng ngủ: tường gấm đỏ trên ốp gỗ óc chó, trần ô cờ kem viền vàng, giường bốn cột đồng với màn voan, đầu giường nhung xanh ngọc, cánh hồng, đèn chùm pha lê, cửa sổ nhìn thành phố đêm, ghế dài, bàn trang điểm, xô champagne.
+- 5 chỗ ngồi S1–S5. Cách âm giống phòng họp. Mục "Đi tới → Phòng ngủ" chỉ hiện với người có quyền.
