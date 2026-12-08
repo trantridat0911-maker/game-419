@@ -1,49 +1,220 @@
 {
-  "source": "MENU_419_a5.pdf",
-  "note": "Giá tính bằng nghìn đồng (VND '000), chưa gồm VAT. Have fun. Drink responsibly.",
-  "address": "158/6 Nguyễn Công Trứ, phường Bến Thành, TP.HCM",
-  "drinks": [
-    { "sec": "Signature", "items": [
-      { "k": "xoi-xoai", "n": "Xôi Xoài", "p": 250, "d": "Vietnam Sticky Rice Wine, Mango, Pandan, Coconut, Lime", "color": "#f2c14e", "glass": "coupe" },
-      { "k": "sweet-revenge", "n": "Sweet Revenge", "p": 250, "d": "Tequila, Tamarind, Pineapple Syrup, Lime, Kaffir Lime, Shrimp Salt Rim", "color": "#c8682e", "glass": "rocks" },
-      { "k": "soft-spot", "n": "Soft Spot", "p": 250, "d": "Tequila, Soursop, Coconut, Top With Shisho Bianco", "color": "#efe6cf", "glass": "coupe" },
-      { "k": "pink-promise", "n": "Pink Promise", "p": 250, "d": "Vodka, Geimaicha, Sakura, Soda", "color": "#f2a3b8", "glass": "highball" },
-      { "k": "rooting-for-you", "n": "Rooting For You", "p": 250, "d": "Tequila, Mezcal, Sweet Potato, Beetroot, Cinnamon, Soda", "color": "#9b2d4a", "glass": "highball" },
-      { "k": "midnight-crush", "n": "Midnight Crush", "p": 250, "d": "Rum, Blacktea, Grape, Yuzu, Cacao", "color": "#4a2340", "glass": "rocks" }
-    ]},
-    { "sec": "Beer", "items": [
-      { "k": "ew-summer", "n": "East West Summer", "p": 119, "color": "#e8b33a", "glass": "beer" },
-      { "k": "ew-good-times", "n": "East West Good Times", "p": 119, "color": "#d99a2b", "glass": "beer" },
-      { "k": "asahi", "n": "Asahi", "p": 119, "color": "#f0c84a", "glass": "beer" }
-    ]},
-    { "sec": "Bottle", "items": [
-      { "k": "1800-blanco", "n": "1800 Blanco", "p": 1900, "color": "#e9eef0", "glass": "bottle" },
-      { "k": "kakubin", "n": "Sunstory Kakubin", "p": 2250, "color": "#d08a2e", "glass": "bottle" },
-      { "k": "jw-black", "n": "Johnnie Walker Black Label", "p": 2300, "color": "#b5651d", "glass": "bottle" },
-      { "k": "hendricks", "n": "Hendrick’s Gin", "p": 2500, "color": "#dfe9e4", "glass": "bottle" }
-    ]},
-    { "sec": "Special Drink", "items": [
-      { "k": "ginseng-tonic", "n": "Ginseng Tonic", "p": 149, "color": "#e6d39a", "glass": "highball" }
-    ]}
-  ],
-  "food": [
-    { "sec": "SC. 01 - The House Slice", "items": [
-      { "k": "detroit-pizza", "n": "Detroit Pizza Slice", "p": 90, "d": "Pizza Detroit / Theo Lát · Pepperoni · Four Cheese · BBQ Chicken" }
-    ]},
-    { "sec": "SC. 02 - Fries", "items": [
-      { "k": "regular-fries", "n": "Regular Fries", "p": 90, "d": "Khoai Tây Chiên" },
-      { "k": "bbq-chicken-fries", "n": "BBQ Chicken", "p": 110, "d": "Khoai Tây Gà BBQ" },
-      { "k": "cheese-pepperoni", "n": "Cheese Pepperoni", "p": 110, "d": "Khoai Tây Phô Mai Pepperoni" }
-    ]},
-    { "sec": "SC. 03 - After Hours", "items": [
-      { "k": "chicken-popcorn", "n": "Chicken Popcorn", "p": 120, "d": "Gà Viên Giòn" },
-      { "k": "fries-rolls", "n": "Fries Rolls", "p": 120, "d": "Cuốn Chiên Giòn" },
-      { "k": "chicken-pesto", "n": "Chicken Pesto", "p": 130, "d": "Mì Ý Gà Sốt Pesto" }
-    ]},
-    { "sec": "Dip Sauce", "items": [
-      { "k": "dip-cheezy", "n": "Cheezy", "p": 29, "d": "Dip Sauce" },
-      { "k": "dip-aioli", "n": "Aioli", "p": 29, "d": "Dip Sauce" },
-      { "k": "dip-ranch", "n": "Ranch", "p": 29, "d": "Dip Sauce" }
-    ]}
-  ]
+ "source": "MENU_419_a5.pdf",
+ "note": "Giá tính bằng nghìn đồng (VND '000), chưa gồm VAT. Have fun. Drink responsibly.",
+ "address": "158/6 Nguyễn Công Trứ, phường Bến Thành, TP.HCM",
+ "drinks": [
+  {
+   "sec": "Signature",
+   "items": [
+    {
+     "k": "xoi-xoai",
+     "n": "Xôi Xoài",
+     "p": 250,
+     "d": "Vietnam Sticky Rice Wine, Mango, Pandan, Coconut, Lime",
+     "color": "#f2c14e",
+     "glass": "coupe"
+    },
+    {
+     "k": "sweet-revenge",
+     "n": "Sweet Revenge",
+     "p": 250,
+     "d": "Tequila, Tamarind, Pineapple Syrup, Lime, Kaffir Lime, Shrimp Salt Rim",
+     "color": "#c8682e",
+     "glass": "rocks"
+    },
+    {
+     "k": "soft-spot",
+     "n": "Soft Spot",
+     "p": 250,
+     "d": "Tequila, Soursop, Coconut, Top With Shisho Bianco",
+     "color": "#efe6cf",
+     "glass": "coupe"
+    },
+    {
+     "k": "pink-promise",
+     "n": "Pink Promise",
+     "p": 250,
+     "d": "Vodka, Geimaicha, Sakura, Soda",
+     "color": "#f2a3b8",
+     "glass": "highball"
+    },
+    {
+     "k": "rooting-for-you",
+     "n": "Rooting For You",
+     "p": 250,
+     "d": "Tequila, Mezcal, Sweet Potato, Beetroot, Cinnamon, Soda",
+     "color": "#9b2d4a",
+     "glass": "highball"
+    },
+    {
+     "k": "midnight-crush",
+     "n": "Midnight Crush",
+     "p": 250,
+     "d": "Rum, Blacktea, Grape, Yuzu, Cacao",
+     "color": "#4a2340",
+     "glass": "rocks"
+    }
+   ]
+  },
+  {
+   "sec": "Beer",
+   "items": [
+    {
+     "k": "ew-summer",
+     "n": "East West Summer",
+     "p": 119,
+     "color": "#e8b33a",
+     "glass": "beer"
+    },
+    {
+     "k": "ew-good-times",
+     "n": "East West Good Times",
+     "p": 119,
+     "color": "#d99a2b",
+     "glass": "beer"
+    },
+    {
+     "k": "asahi",
+     "n": "Asahi",
+     "p": 119,
+     "color": "#f0c84a",
+     "glass": "beer"
+    }
+   ]
+  },
+  {
+   "sec": "Bottle",
+   "items": [
+    {
+     "k": "1800-blanco",
+     "n": "1800 Blanco",
+     "p": 1900,
+     "color": "#e9eef0",
+     "glass": "bottle"
+    },
+    {
+     "k": "kakubin",
+     "n": "Sunstory Kakubin",
+     "p": 2250,
+     "color": "#d08a2e",
+     "glass": "bottle"
+    },
+    {
+     "k": "jw-black",
+     "n": "Johnnie Walker Black Label",
+     "p": 2300,
+     "color": "#b5651d",
+     "glass": "bottle"
+    },
+    {
+     "k": "hendricks",
+     "n": "Hendrick’s Gin",
+     "p": 2500,
+     "color": "#dfe9e4",
+     "glass": "bottle"
+    },
+    {
+     "k": "titos",
+     "n": "Tito’s Handmade Vodka",
+     "p": 2500,
+     "color": "#eef3f5",
+     "glass": "bottle"
+    }
+   ]
+  },
+  {
+   "sec": "Special Drink",
+   "items": [
+    {
+     "k": "ginseng-tonic",
+     "n": "Ginseng Tonic",
+     "p": 149,
+     "color": "#e6d39a",
+     "glass": "highball"
+    }
+   ]
+  }
+ ],
+ "food": [
+  {
+   "sec": "SC. 01 - The House Slice",
+   "items": [
+    {
+     "k": "detroit-pizza",
+     "n": "Detroit Pizza Slice",
+     "p": 90,
+     "d": "Pizza Detroit / Theo Lát · Pepperoni · Four Cheese · BBQ Chicken"
+    }
+   ]
+  },
+  {
+   "sec": "SC. 02 - Fries",
+   "items": [
+    {
+     "k": "regular-fries",
+     "n": "Regular Fries",
+     "p": 90,
+     "d": "Khoai Tây Chiên"
+    },
+    {
+     "k": "bbq-chicken-fries",
+     "n": "BBQ Chicken",
+     "p": 110,
+     "d": "Khoai Tây Gà BBQ"
+    },
+    {
+     "k": "cheese-pepperoni",
+     "n": "Cheese Pepperoni",
+     "p": 110,
+     "d": "Khoai Tây Phô Mai Pepperoni"
+    }
+   ]
+  },
+  {
+   "sec": "SC. 03 - After Hours",
+   "items": [
+    {
+     "k": "chicken-popcorn",
+     "n": "Chicken Popcorn",
+     "p": 120,
+     "d": "Gà Viên Giòn"
+    },
+    {
+     "k": "fries-rolls",
+     "n": "Fries Rolls",
+     "p": 120,
+     "d": "Cuốn Chiên Giòn"
+    },
+    {
+     "k": "chicken-pesto",
+     "n": "Chicken Pesto",
+     "p": 130,
+     "d": "Mì Ý Gà Sốt Pesto"
+    }
+   ]
+  },
+  {
+   "sec": "Dip Sauce",
+   "items": [
+    {
+     "k": "dip-cheezy",
+     "n": "Cheezy",
+     "p": 29,
+     "d": "Dip Sauce"
+    },
+    {
+     "k": "dip-aioli",
+     "n": "Aioli",
+     "p": 29,
+     "d": "Dip Sauce"
+    },
+    {
+     "k": "dip-ranch",
+     "n": "Ranch",
+     "p": 29,
+     "d": "Dip Sauce"
+    }
+   ]
+  }
+ ]
 }

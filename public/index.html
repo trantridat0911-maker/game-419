@@ -719,11 +719,24 @@ box(.7,.92,CL,mDark,XR-.45,.46,CM,true);box(.78,.05,CL,mHoney,XR-.45,.94,CM);
  // ~500 bottles: open-ended 7-sided bodies (shelf and neck hide the ends) keep them at a third of the triangles
  const geo=new T.CylinderGeometry(.04,.045,.28,7,1,true);geo.translate(0,.14,0);const neck=new T.CylinderGeometry(.013,.026,.11,6,1,true);neck.translate(0,.33,0);const cap=new T.CylinderGeometry(.016,.016,.04,6);cap.translate(0,.4,0);
  const hues=['#3d2410','#1c3a24','#7a2418','#d8cfb0','#2a2238','#8a5a1a','#b8d2cc','#e8e2d0','#4a5a2a'];const pts=[];
- for(const y of CUB)for(let z=CZ0+.08;z<CZ1-.35;z+=rnd(.1,.16))pts.push([XR-.2+rnd(-.05,.05),y+.025,z,rnd(.8,1.05)]);
+ const TZ0=CM-.75,TZ1=CM+.75;   // the eye-level middle of the shelf is kept for a row of Tito's
+ for(const y of CUB)for(let z=CZ0+.08;z<CZ1-.35;z+=rnd(.1,.16))if(!(y===1.5&&z>TZ0-.05&&z<TZ1+.05))pts.push([XR-.2+rnd(-.05,.05),y+.025,z,rnd(.8,1.05)]);
  const mb=bottleM;
  const a=new T.InstancedMesh(geo,mb,pts.length),b=new T.InstancedMesh(neck,mb,pts.length),c=new T.InstancedMesh(cap,mBrass,pts.length),col=new T.Color();
  pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.scale.set(1,p[3],1);o.updateMatrix();a.setMatrixAt(i,o.matrix);b.setMatrixAt(i,o.matrix);c.setMatrixAt(i,o.matrix);col.set(hues[(Math.random()*hues.length)|0]);a.setColorAt(i,col);b.setColorAt(i,col)});scene.add(a,b,c);
 }
+// Tito's Handmade Vodka: clear round bottle, tan paper label, brown cap. Used on the back shelf and when a bottle is served.
+const titosTex=canvasTex(256,160,(g,w,h)=>{g.fillStyle='#c9965f';g.fillRect(0,0,w,h);g.strokeStyle='#5a3418';g.lineWidth=3;g.strokeRect(8,8,w-16,h-16);
+ g.fillStyle='#3a1c0c';g.textAlign='center';g.font='italic bold 54px Georgia,serif';g.fillText("Tito\u2019s",w/2,64);
+ g.fillStyle='#2a1408';g.beginPath();g.arc(w/2,86,13,0,7);g.fill();g.fillStyle='#c9965f';g.fillRect(w/2-6,82,12,8);
+ g.fillStyle='#3a1c0c';g.font='italic bold 30px Georgia,serif';g.fillText('Handmade',w/2,122);g.font='bold 16px Georgia,serif';g.fillText('V O D K A',w/2,146)});
+const titosGlass=new T.MeshStandardMaterial({color:'#f2f8fa',roughness:.05,metalness:.1,transparent:true,opacity:.42,envMapIntensity:1.2}),titosCap=std({color:'#6a3a1c',roughness:.5}),titosLab=std({map:titosTex,roughness:.75});
+const TTG={body:new T.CylinderGeometry(.042,.042,.2,14),sh:new T.CylinderGeometry(.017,.042,.05,14,1,true),neck:new T.CylinderGeometry(.016,.017,.06,10,1,true),cap:new T.CylinderGeometry(.018,.018,.035,10),
+ lab:new T.CylinderGeometry(.0432,.0432,.11,16,1,true,Math.PI*1.5-1.05,2.1)};
+function titosBottle(){const g=new T.Group(),add=(geo,m,y)=>{const k=new T.Mesh(geo,m);k.position.y=y;g.add(k);return k};
+ add(TTG.body,titosGlass,.1);add(TTG.sh,titosGlass,.225);add(TTG.neck,titosGlass,.28);add(TTG.cap,titosCap,.327);add(TTG.lab,titosLab,.095);return g}
+{const TZ0=CM-.75,TZ1=CM+.75;for(let z=TZ0+.06;z<=TZ1;z+=.13){const b=titosBottle();b.position.set(XR-.22,1.525,z);b.scale.setScalar(1.05);scene.add(b)}
+ const t=numTex("TITO'S");const m=new T.Mesh(new T.PlaneGeometry(.5,.12),std({map:t,emissive:new T.Color('#fff'),emissiveMap:t,emissiveIntensity:.25}));m.position.set(XR-.395,1.44,CM);m.rotation.y=-Math.PI/2;scene.add(m)}
 // green banker's lamps and mushroom lamps on the bar
 function banker(x,z,ry=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const add=(m,px,py,pz)=>{m.position.set(px,py,pz);g.add(m);return m};
  add(new T.Mesh(new T.CylinderGeometry(.07,.08,.03,16),mBrass),0,1.12,0);add(new T.Mesh(new T.CylinderGeometry(.012,.012,.28,6),mBrass),0,1.25,0);
@@ -1621,6 +1634,7 @@ function makeGlass(k,scale=1){const it=ITEM.get(k)||{glass:'rocks',color:'#e9a54
  if(it.glass==='coupe'){add(new T.CylinderGeometry(.008,.008,.09,6),glassM,.045);add(new T.CylinderGeometry(.03,.03,.006,10),glassM,.003);add(new T.CylinderGeometry(.07,.02,.05,14,1,true),glassM,.115);add(new T.CylinderGeometry(.062,.02,.035,14),liq,.112)}
  else if(it.glass==='highball'){add(new T.CylinderGeometry(.036,.034,.15,14,1,true),glassM,.075);add(new T.CylinderGeometry(.032,.031,.12,14),liq,.062)}
  else if(it.glass==='beer'){add(new T.CylinderGeometry(.028,.03,.13,12),std({color:'#5a3a12',roughness:.2,transparent:true,opacity:.85}),.065);add(new T.CylinderGeometry(.011,.022,.06,10),std({color:'#5a3a12',roughness:.2}),.16);add(new T.CylinderGeometry(.03,.03,.04,12),std({color:'#f3e6d3',roughness:.6}),.07)}
+ else if(k==='titos'){const b=titosBottle();b.scale.setScalar(.85);g.add(b)}
  else if(it.glass==='bottle'){add(new T.CylinderGeometry(.045,.05,.2,14),std({color:it.color,roughness:.1,transparent:true,opacity:.75}),.1);add(new T.CylinderGeometry(.014,.03,.08,10),std({color:it.color,roughness:.1,transparent:true,opacity:.75}),.24);add(new T.CylinderGeometry(.016,.016,.03,8),mBlack,.29)}
  else{add(new T.CylinderGeometry(.042,.04,.08,14,1,true),glassM,.04);add(new T.CylinderGeometry(.038,.037,.055,14),liq,.03);add(new T.BoxGeometry(.04,.04,.04),std({color:'#e8f4f8',transparent:true,opacity:.6,roughness:.05}),.045)}
  g.scale.setScalar(scale);return g}
@@ -2119,7 +2133,7 @@ $('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($(
 
 // ---- graphics level: Tự động / Thấp / Vừa / Cao. Low drops reflections and bump detail and renders at 1x;
 // High adds a warm key light over the bar that casts real shadows (stools, people, lamps) and renders sharper.
-const GFX_ENV=[bottleM,...FLUTES.map(f=>f[0]),mBarTop,mBarTopA,mBrassBrushed,mBrass,mTufted,mIronBar,mGreen,mGlass,mHoney],GFX_BUMP=[[mBarTop,BTL.bump],[mBarTopA,BTA.bump],[mTufted,tuftBump],...FLUTES];
+const GFX_ENV=[bottleM,titosGlass,...FLUTES.map(f=>f[0]),mBarTop,mBarTopA,mBrassBrushed,mBrass,mTufted,mIronBar,mGreen,mGlass,mHoney],GFX_BUMP=[[mBarTop,BTL.bump],[mBarTopA,BTA.bump],[mTufted,tuftBump],...FLUTES];
 const barSun=new T.DirectionalLight('#ffd0a0',0);barSun.position.set(BX-2.6,3.5,(BZ0+ZF)/2+1.2);barSun.target.position.set(BX-.2,0,(BZ0+ZF)/2);scene.add(barSun.target);   // the light itself joins the scene only on High
 barSun.castShadow=true;{const c=barSun.shadow.camera;c.left=-9.5;c.right=9.5;c.top=3.2;c.bottom=-3.2;c.near=.2;c.far=8}barSun.shadow.mapSize.set(2048,1024);barSun.shadow.bias=-.0006;barSun.shadow.normalBias=.02;
 renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
