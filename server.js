@@ -17,6 +17,8 @@ const REVOKED = new Set((process.env.STAFF_REVOKED || '').split(',').map(s => s.
 
 const HISTORY = 40, CHAT_GAP_MS = 800, TICK_MS = 66;
 const BOUNDS = { x0: -5.8, x1: 5.8, z0: -11.2, z1: 14.4 };
+// Hẻm 158 trước mặt tiền 419: nơi khách mới xuất hiện, vào quán qua cửa vòm.
+const STREET = { x0: -9, x1: 0.05, z0: 14.3, z1: 22 };
 // Phòng họp riêng của chủ quán, sau bức tường cuối quán (sau bàn 18). Cửa ở đoạn x d0..d1.
 const ROOM = { x0: -6.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05 };
 // Phòng poker sau bức tường khu DJ: cửa vòm ở x d0..d1 (tường z = NZ), phòng từ z0 tới tường trước z1.
@@ -92,6 +94,7 @@ function place(p, x, z) {
   z = clamp(z, ROOM.z0 + .3, POOL.z1); x = Number(x) || 0;
   if (x > POOL.x0 && z > POOL.z0) return { x: Math.min(x, POOL.x1), z };
   if (x > GARDEN.x0 && z > GARDEN.z0) return { x: Math.min(x, GARDEN.x1), z: Math.min(z, GARDEN.z1) };
+  if (x < STREET.x1 && z >= STREET.z0) return { x: clamp(x, STREET.x0, STREET.x1), z: Math.min(z, STREET.z1) };
   z = Math.min(z, BOUNDS.z1);
   if (x < KARA.x1 && z >= KARA.z0 && z < KARA.z1) return { x: Math.max(x, KARA.x0), z };
   if (x < WEST.x1 && z > WEST.z0 && z < WEST.z1) return { x: Math.max(x, WEST.x0), z };
