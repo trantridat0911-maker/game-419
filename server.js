@@ -139,7 +139,7 @@ const nextTrack = () => startTrack(music.queue.shift() || null);
 const elapsed = () => music.cur ? (music.cur.paused ? music.cur.pos : (Date.now() - music.cur.start) / 1000) : 0;
 // ICE servers for voice. Add a TURN relay later with TURN_URL / TURN_USER / TURN_PASS.
 const kara = require('./kara')(io, { players, clean, inKara, ytId, ytTitle });
-const tv = require('./tv')(io, { players, ytId, ytTitle });
+const tv = require('./tv')(io, { app, players, ytId, ytTitle });
 setInterval(() => kara.tick(), 5000);
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
 if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL.split(','), username: process.env.TURN_USER, credential: process.env.TURN_PASS });

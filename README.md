@@ -181,3 +181,4 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - TV 2,6 m treo trên tường sau bàn DJ, quay về quầy bar. Chủ quán và nhân viên bấm "Đổi kênh" ở thẻ 📺 góc phải (khi ở trong quán) và dán link YouTube, video thường hoặc phát trực tiếp; "Tắt TV" để tắt.
 - Cả quán xem cùng một giây; hình YouTube được đặt đúng phối cảnh lên mặt TV trong không gian 3D. Video thường tự lặp lại khi hết.
 - Tiếng TV mặc định tắt; mỗi khách tự "Bật tiếng", nghe to hơn khi ngồi gần.
+- Chiếu ảnh quán thật: trong "Đổi kênh" bấm "Chiếu ảnh quán lên TV", chọn tối đa 20 ảnh từ điện thoại. Ảnh tự thu về 1600 px, TV chiếu lần lượt 8 giây/ảnh, zoom chậm và chuyển mềm, mọi người thấy cùng một ảnh. "Xóa ảnh" để gỡ. Ảnh giữ trên máy chủ đến khi máy chủ khởi động lại. Chỉ chủ quán và nhân viên tải được (vé tải dùng một lần, hạn 2 phút).

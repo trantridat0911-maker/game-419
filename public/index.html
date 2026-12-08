@@ -425,7 +425,9 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 <div id="tvChip" hidden><span>📺 <b id="tvT"></b></span><button class="mini" id="tvSnd">Bật tiếng</button><button class="mini" id="tvCh">Đổi kênh</button></div>
 <div id="tvP" hidden role="dialog" aria-label="Kênh TV"><div class="krIn"><div class="krHead"><h2>TV 419</h2><button class="mini" id="tvX">Đóng</button></div>
  <form id="tvF" class="row"><input id="tvIn" placeholder="Dán link YouTube (video hoặc trực tiếp)" autocomplete="off" maxlength="200"><button class="btn">Phát</button></form>
- <button class="btn" id="tvOff" type="button" style="margin-top:8px">Tắt TV</button><p class="muted" style="font-size:12px;margin:8px 0 0">Cả quán xem cùng lúc trên TV sau bàn DJ. Tiếng TV mặc định tắt, mỗi khách tự bật nếu muốn nghe.</p></div></div>
+ <div class="tvUp"><label class="btn" for="tvFile">Chiếu ảnh quán lên TV</label><input id="tvFile" type="file" accept="image/*" multiple hidden></div>
+ <p class="muted" id="tvUpS" style="font-size:12px;margin:6px 0 0"></p>
+ <div class="row" style="margin-top:8px"><button class="btn" id="tvClr" type="button" hidden>Xóa ảnh</button><button class="btn" id="tvOff" type="button">Tắt TV</button></div><p class="muted" style="font-size:12px;margin:8px 0 0">Cả quán xem cùng lúc trên TV sau bàn DJ. Tiếng TV mặc định tắt, mỗi khách tự bật nếu muốn nghe.</p></div></div>
 <div id="kv" hidden><div class="kvBar"><span><b id="kvT"></b><small id="kvBy"></small></span><button class="mini" id="kvMin">Thu nhỏ</button></div><div class="kvFrame"><div id="kvBox"></div></div></div>
 <div id="krP" hidden role="dialog" aria-label="Chọn bài karaoke"><div class="krIn"><div class="krHead"><h2>Karaoke 419</h2><button class="mini" id="krX">Đóng</button></div>
  <form id="krF" class="row"><input id="krIn" placeholder="Tên bài hát, hoặc dán link YouTube" autocomplete="off" maxlength="120"><button class="btn">Tìm</button></form>
@@ -480,6 +482,7 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 #tvv{position:fixed;left:0;top:0;width:640px;height:360px;transform-origin:0 0;z-index:0;pointer-events:none;visibility:hidden;background:#000}#tvv iframe,#tvBox{width:640px!important;height:360px!important;display:block;pointer-events:none}
 #tvChip{position:fixed;z-index:6;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 74px);display:flex;align-items:center;gap:6px;max-width:min(92vw,420px);padding:6px 6px 6px 12px;border-radius:99px;background:rgba(12,8,6,.85);border:1px solid rgba(233,165,74,.35)}
 #tvChip[hidden]{display:none}#tvChip span{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}#tvP{position:fixed;inset:0;z-index:29;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,3,6,.55)}#tvP[hidden]{display:none}
+#tvP .tvUp{margin-top:10px}#tvP .tvUp label{display:flex;align-items:center;justify-content:center;width:100%;cursor:pointer}
 #tvIn{flex:1;height:46px;border-radius:12px;border:1px solid rgba(243,230,211,.22);background:rgba(0,0,0,.4);padding:0 12px;font-size:16px}
 
 #kv{position:fixed;z-index:7;top:calc(max(12px,env(safe-area-inset-top)) + 52px);left:50%;transform:translateX(-50%);width:min(94vw,960px,calc((100vh - 230px)*16/9));border-radius:14px;overflow:hidden;border:1px solid rgba(255,47,160,.45);background:#000;box-shadow:0 16px 50px rgba(0,0,0,.6),0 0 30px rgba(255,47,160,.15)}
@@ -909,7 +912,7 @@ numTag('DJ',DJX-.05,1.35,DJZ).rotation.y=-Math.PI/2;
 // laid exactly onto the panel (perspective-mapped every frame), so the bar watches it in 3D
 const TVW=2.6,TVH=TVW*9/16,TVC=new T.Vector3(XR-.08,2.45,DJZ);
 box(.06,TVH+.1,TVW+.1,std({color:'#0a0a0b',roughness:.35,metalness:.4}),XR-.04,TVC.y,TVC.z);
-const tvTex=canvasTex(512,288,()=>{});const tvScreen=new T.Mesh(new T.PlaneGeometry(TVW,TVH),new T.MeshBasicMaterial({map:tvTex}));tvScreen.position.copy(TVC);tvScreen.rotation.y=-Math.PI/2;scene.add(tvScreen);
+const tvTex=canvasTex(1024,576,()=>{});const tvScreen=new T.Mesh(new T.PlaneGeometry(TVW,TVH),new T.MeshBasicMaterial({map:tvTex}));tvScreen.position.copy(TVC);tvScreen.rotation.y=-Math.PI/2;scene.add(tvScreen);
 box(.02,.012,.5,std({color:'#000',emissive:new T.Color('#e9a54a'),emissiveIntensity:1.2}),XR-.075,TVC.y-TVH/2-.07,TVC.z);
 
 // plants
@@ -2340,24 +2343,45 @@ sock.on('announceK',t=>{if(inKara())toast(t)});drawKScreen();
 // ---- TV 419: YouTube in sync for the whole bar; sound off by default (tap to hear), owner/staff change the channel
 const TVS={s:null,yt:null,ready:false,vid:null,sound:store.get('419tv')==='1',shown:false,live:false};
 function tvDraw(){const c=tvTex.image,g=c.getContext('2d'),w=c.width,h=c.height,d=TVS.s;g.fillStyle='#050506';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';
- if(!d){g.fillStyle='rgba(233,165,74,.55)';g.font='italic 700 54px "Playfair Display",Georgia,serif';g.fillText('419 TV',w/2,h/2-8);g.fillStyle='rgba(243,230,211,.35)';g.font='20px system-ui';g.fillText('Đang tắt',w/2,h/2+40)}
- else{g.fillStyle='rgba(243,230,211,.85)';g.font='600 24px system-ui';const t=d.title.length>34?d.title.slice(0,33)+'…':d.title;g.fillText('▶ '+t,w/2,h/2)}tvTex.needsUpdate=true}
+ if(!d){g.fillStyle='rgba(233,165,74,.55)';g.font='italic 700 108px "Playfair Display",Georgia,serif';g.fillText('419 TV',w/2,h/2-16);g.fillStyle='rgba(243,230,211,.35)';g.font='40px system-ui';g.fillText('Đang tắt',w/2,h/2+80)}
+ else if(d.mode==='photo'){tvPhotoDraw(performance.now(),true);return}
+ else{g.fillStyle='rgba(243,230,211,.85)';g.font='600 48px system-ui';const t=d.title.length>34?d.title.slice(0,33)+'…':d.title;g.fillText('▶ '+t,w/2,h/2)}tvTex.needsUpdate=true}
+// photo slideshow: 8 s per photo, a slow push-in (Ken Burns) and a soft cross-fade; every guest is on the same photo
+const tvImgs=new Map();const tvImg=id=>{let im=tvImgs.get(id);if(!im){im=new Image();im.src='/tv/p/'+id;im.onload=()=>tvPhotoDraw(performance.now(),true);tvImgs.set(id,im)}return im};
+let tvPT=0;
+function tvPhotoDraw(now,force){const d=TVS.s;if(!d||d.mode!=='photo'||!d.photos.length)return;if(!force&&now-tvPT<80)return;tvPT=now;
+ const c=tvTex.image,g=c.getContext('2d'),w=c.width,h=c.height,n=d.photos.length,el=(serverNow()-d.start)/1000,per=d.every||8,i=Math.floor(el/per)%n,u=(el%per)/per;
+ const draw=(im,k,alpha)=>{if(!im.complete||!im.naturalWidth)return;const s=Math.max(w/im.naturalWidth,h/im.naturalHeight)*k,dw=im.naturalWidth*s,dh=im.naturalHeight*s;g.globalAlpha=alpha;g.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);g.globalAlpha=1};
+ g.fillStyle='#050506';g.fillRect(0,0,w,h);const fade=Math.min(1,u*per/.9);
+ if(fade<1&&n>1)draw(tvImg(d.photos[(i-1+n)%n]),1.08,1);draw(tvImg(d.photos[i]),1+.08*u,fade);
+ for(let j=1;j<=2&&n>1;j++)tvImg(d.photos[(i+j)%n]);   // preload the next ones
+ const gr=g.createLinearGradient(0,h*.8,0,h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=gr;g.fillRect(0,h*.8,w,h*.2);
+ g.fillStyle='rgba(243,230,211,.8)';g.font='italic 600 30px "Playfair Display",Georgia,serif';g.textAlign='right';g.textBaseline='alphabetic';g.fillText('419 Saigon · tối nay',w-28,h-24);tvTex.needsUpdate=true}
 function tvPlayer(){if(TVS.yt||!window.YT||!YT.Player)return;TVS.yt=new YT.Player('tvBox',{width:640,height:360,playerVars:{playsinline:1,controls:0,disablekb:1,modestbranding:1,rel:0,fs:0,iv_load_policy:3,mute:1},
  events:{onReady:()=>{TVS.ready=true;tvSync()},onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){TVS.live=!(TVS.yt.getDuration()>0)}if(e.data===YT.PlayerState.ENDED&&TVS.s){TVS.yt.seekTo(0,true);TVS.yt.playVideo()}}}})}
-function tvSync(){const d=TVS.s;if(!d){if(TVS.yt&&TVS.ready&&TVS.vid){try{TVS.yt.stopVideo()}catch(e){}TVS.vid=null}return}
+function tvSync(){const d=TVS.s&&TVS.s.mode!=='photo'?TVS.s:null;if(!d){if(TVS.yt&&TVS.ready&&TVS.vid){try{TVS.yt.stopVideo()}catch(e){}TVS.vid=null}return}
  if(!TVS.yt){loadYT();const w=()=>{if(window.YT&&YT.Player)tvPlayer();else setTimeout(w,300)};w();return}if(!TVS.ready)return;
  const dur=TVS.yt.getDuration?TVS.yt.getDuration():0,pos=Math.max(0,(serverNow()-d.start)/1000),at=dur>0?pos%dur:0;
  if(TVS.vid!==d.vid){TVS.vid=d.vid;TVS.yt.loadVideoById({videoId:d.vid,startSeconds:at});return}
  const st=TVS.yt.getPlayerState();if(st!==YT.PlayerState.PLAYING&&st!==YT.PlayerState.BUFFERING)TVS.yt.playVideo();else if(dur>0&&!TVS.live&&Math.abs(TVS.yt.getCurrentTime()-at)>3)TVS.yt.seekTo(at,true)}
 sock.on('tv',d=>{TVS.s=d;tvDraw();tvSync();tvUI()});
 function tvUI(){const inBar=zoneOf(me.x,me.z)==='b',staff=myRole==='owner'||isStaffRole(myRole),c=$('#tvChip');c.hidden=!inBar||(!TVS.s&&!staff);
- $('#tvT').textContent=TVS.s?TVS.s.title:'TV đang tắt';$('#tvSnd').hidden=!TVS.s;$('#tvSnd').textContent=TVS.sound?'Tắt tiếng':'Bật tiếng';$('#tvCh').hidden=!staff}
+ const ph=TVS.s&&TVS.s.mode==='photo';$('#tvT').textContent=!TVS.s?'TV đang tắt':ph?'Ảnh quán · '+TVS.s.photos.length+' ảnh':TVS.s.title;$('#tvSnd').hidden=!TVS.s||ph;$('#tvClr').hidden=!ph;$('#tvSnd').textContent=TVS.sound?'Tắt tiếng':'Bật tiếng';$('#tvCh').hidden=!staff}
 $('#tvSnd').onclick=()=>{TVS.sound=!TVS.sound;store.set('419tv',TVS.sound?'1':null);tvUI();tvAudio(true)};
 $('#tvCh').onclick=()=>{$('#tvP').hidden=false;setTimeout(()=>$('#tvIn').focus(),50)};$('#tvX').onclick=()=>$('#tvP').hidden=true;
 $('#tvF').onsubmit=e=>{e.preventDefault();sock.emit('tv:set',{url:$('#tvIn').value},r=>{if(r&&r.error)return toast(r.error);toast('TV: '+r.title);$('#tvIn').value='';$('#tvP').hidden=true})};
 $('#tvOff').onclick=()=>{sock.emit('tv:off');$('#tvP').hidden=true};
+$('#tvClr').onclick=()=>{sock.emit('tv:clearPhotos');toast('Đã xóa ảnh khỏi TV')};
+// photos are scaled to 1600 px and sent as JPEG; each upload gets a one-time ticket from the server first
+async function tvShrink(file){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+ const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ return await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}finally{URL.revokeObjectURL(url)}}
+$('#tvFile').onchange=async e=>{const files=[...e.target.files].slice(0,20);e.target.value='';if(!files.length)return;const st=$('#tvUpS');let n=0;
+ for(const f of files){st.textContent=`Đang tải ${n+1}/${files.length}…`;try{const blob=await tvShrink(f);const t=await new Promise(r=>sock.emit('tv:ticket',r));if(t.error){toast(t.error);break}
+  const r=await fetch('/tv/photo',{method:'POST',headers:{'content-type':'image/jpeg','x-419-ticket':t.ticket},body:blob});const j=await r.json();if(!r.ok)throw new Error(j.error);n++}catch(err){toast('Không tải được một ảnh: '+(err.message||'lỗi'))}}
+ st.textContent=n?`Đã chiếu ${n} ảnh lên TV · đổi ảnh mỗi 8 giây`:'';if(n)toast('TV đang chiếu ảnh quán')};
 // the bar hears the TV only if they turn its sound on, louder close to it and seated at the bar
-function tvAudio(force){if(!TVS.yt||!TVS.ready||!TVS.s)return;const inBar=zoneOf(me.x,me.z)==='b',d=Math.hypot(me.x-TVC.x,me.z-TVC.z),vol=TVS.sound&&inBar?Math.round(100*Math.max(.2,Math.min(1,1-(d-3)/12))):0;
+function tvAudio(force){if(!TVS.yt||!TVS.ready||!TVS.s||TVS.s.mode==='photo')return;const inBar=zoneOf(me.x,me.z)==='b',d=Math.hypot(me.x-TVC.x,me.z-TVC.z),vol=TVS.sound&&inBar?Math.round(100*Math.max(.2,Math.min(1,1-(d-3)/12))):0;
  if(vol===0){if(force||!TVS.yt.isMuted())TVS.yt.mute()}else{if(TVS.yt.isMuted())TVS.yt.unMute();if(force||Math.abs((TVS.lastVol||0)-vol)>4){TVS.yt.setVolume(vol);TVS.lastVol=vol}}}
 // perspective-map the player onto the TV panel: project its four corners and solve the 2D homography for CSS matrix3d
 const H3=(()=>{const adj=m=>[m[4]*m[8]-m[5]*m[7],m[2]*m[7]-m[1]*m[8],m[1]*m[5]-m[2]*m[4],m[5]*m[6]-m[3]*m[8],m[0]*m[8]-m[2]*m[6],m[2]*m[3]-m[0]*m[5],m[3]*m[7]-m[4]*m[6],m[1]*m[6]-m[0]*m[7],m[0]*m[4]-m[1]*m[3]],
@@ -2366,11 +2390,11 @@ const H3=(()=>{const adj=m=>[m[4]*m[8]-m[5]*m[7],m[2]*m[7]-m[1]*m[8],m[1]*m[5]-m
  return (src,dst)=>{const t=mm(basis(...dst),adj(basis(...src)));for(let i=0;i<9;i++)t[i]/=t[8];return `matrix3d(${t[0]},${t[3]},0,${t[6]},${t[1]},${t[4]},0,${t[7]},0,0,1,0,${t[2]},${t[5]},0,${t[8]})`}})();
 const tvCorners=[[-1,1],[1,1],[1,-1],[-1,-1]].map(([u,w])=>new T.Vector3(TVC.x,TVC.y+w*TVH/2,TVC.z+u*TVW/2)),tvV=new T.Vector3();let tvT=0;
 function tvTick(now){if(now-tvT>500){tvT=now;tvUI();tvAudio();if(TVS.s)tvSync()}
- const el=$('#tvv');let ok=!!(TVS.s&&TVS.ready&&TVS.vid)&&zoneOf(me.x,me.z)==='b'&&cam.position.x<TVC.x-.2;const pts=[];
+ const el=$('#tvv');let ok=!!(TVS.s&&TVS.s.mode!=='photo'&&TVS.ready&&TVS.vid)&&zoneOf(me.x,me.z)==='b'&&cam.position.x<TVC.x-.2;const pts=[];
  if(ok)for(const c of tvCorners){tvV.copy(c).applyMatrix4(cam.matrixWorldInverse);if(tvV.z>-.2){ok=false;break}tvV.copy(c).project(cam);pts.push((tvV.x+1)/2*innerWidth,(1-tvV.y)/2*innerHeight)}
  if(ok&&Math.hypot(pts[2]-pts[0],pts[3]-pts[1])<40)ok=false;
  if(ok){el.style.transform=H3([0,0,640,0,640,360,0,360],pts);el.style.visibility='visible'}else el.style.visibility='hidden';
- tvScreen.visible=!ok}
+ tvScreen.visible=!ok;if(TVS.s&&TVS.s.mode==='photo'&&zoneOf(me.x,me.z)==='b')tvPhotoDraw(now)}
 tvDraw();
 
 
