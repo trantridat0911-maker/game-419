@@ -47,7 +47,7 @@ button,input{font:inherit;color:inherit}
 .tag.mic b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff6a5a;margin-left:6px;vertical-align:1px}
 .tag.talk b{box-shadow:0 0 0 3px #5fd07a;border-color:#5fd07a}
 </style>
-<canvas id="c"></canvas><div id="film" aria-hidden="true"></div>
+<canvas id="c"></canvas>
 <div id="labels"></div>
 
 <style>
@@ -472,8 +472,6 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 <style>
 #gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;overflow-y:auto;background:radial-gradient(90% 60% at 50% 105%,rgba(226,51,59,.32),transparent 62%),radial-gradient(60% 40% at 50% 0%,rgba(233,165,74,.12),transparent 70%),rgba(8,6,5,.88);backdrop-filter:blur(4px);touch-action:pan-y}
 #gate.hide{display:none}
-#film{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 95% at 50% 45%,transparent 55%,rgba(0,0,0,.38) 100%)}
-#film::after{content:'';position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;background-image:var(--grain)}
 #kv{position:fixed;z-index:7;top:calc(max(12px,env(safe-area-inset-top)) + 52px);left:50%;transform:translateX(-50%);width:min(94vw,960px,calc((100vh - 230px)*16/9));border-radius:14px;overflow:hidden;border:1px solid rgba(255,47,160,.45);background:#000;box-shadow:0 16px 50px rgba(0,0,0,.6),0 0 30px rgba(255,47,160,.15)}
 #kv[hidden]{display:none}#kv.mini{width:min(46vw,300px);left:auto;right:12px;transform:none}
 .kvBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 12px;background:linear-gradient(90deg,#2a0a1e,#0a0d1a)}.kvBar span{display:flex;flex-direction:column;min-width:0}
@@ -591,8 +589,8 @@ const T=THREE;
 const renderer=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
 renderer.outputEncoding=T.sRGBEncoding;
-renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-const scene=new T.Scene();scene.background=new T.Color('#0b0807');scene.fog=new T.Fog('#0b0807',10,34);
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
+const scene=new T.Scene();scene.background=new T.Color('#0b0807');scene.fog=new T.Fog('#0b0807',16,52);
 const cam=new T.PerspectiveCamera(62,1,.05,80);var baseFov=62;
 
 const XL=-5.8,XR=5.8,H=3.8,ROOF=6.2;
@@ -1282,8 +1280,9 @@ const heads=[];const beamM=new T.MeshBasicMaterial({color:'#5a5aff',transparent:
 for(const [x,z,c] of[[-.8,Q(420),'#6a4bff'],[2.2,Q(450),'#2a7bff'],[-.8,Q(900),'#b04bff'],[-.8,Q(1300),'#2a7bff']]){const g=new T.Group();g.position.set(x,ROOF-.6-(Math.abs(x-RM)/half)*(ROOF-H),z);g.add(new T.Mesh(new T.BoxGeometry(.22,.26,.22),mBlack));const bg=new T.ConeGeometry(1.1,6,20,1,true);bg.translate(0,-3,0);const m=beamM.clone();m.color.set(c);g.add(new T.Mesh(bg,m));scene.add(g);heads.push({g,p:Math.random()*6})}
 
 // ---- lights (kept few for phones)
-scene.add(new T.AmbientLight('#4a2c1c',.55));
-scene.add(new T.HemisphereLight('#ffb98a','#120805',.3));
+// soft, bright fill (warm sky, wood-brown bounce) so nothing sinks into black: a clean, toy-like 3D look
+scene.add(new T.AmbientLight('#ffe2c4',.42));
+scene.add(new T.HemisphereLight('#ffeedd','#6e4630',.8));
 const pl=(c,i,d,x,y,z)=>{const l=new T.PointLight(c,i,d,2);l.position.set(x,y,z);scene.add(l);return l};
 const warmA=pl('#ffb35c',4,7,BX-.3,2,Q(800)),warmB=pl('#ffb35c',4,7,BX-.3,2,Q(1300));
 pl('#ffb070',3.2,7,TX+.5,2.2,Q(420));pl('#ffb070',3.2,7,TX+.5,2.2,Q(1120));
@@ -1388,7 +1387,7 @@ const mShoe=std({color:'#120d0a',roughness:.4}),mTrou=std({color:'#1b1715',rough
  mHatD=std({color:'#17120f',roughness:.55}),mBeret=std({color:'#3a1218',roughness:.8}),mShade=std({color:'#0a0a0a',roughness:.1,metalness:.6});
 function buildFigure(root,lk,outfit,uniform){
  for(const c of [...root.children])root.remove(c);
- const L=normLook(lk),B=BUILD[L.b],oc=uniform||outfit,out=std({color:oc,roughness:.55}),skin=std({color:SKIN[L.k],roughness:.6}),hair=std({color:HAIRC[L.hc],roughness:.75});
+ const L=normLook(lk),B=BUILD[L.b],oc=uniform||outfit,out=std({color:oc,roughness:.85}),skin=std({color:new T.Color(SKIN[L.k]).multiplyScalar(1.06),roughness:.78}),hair=std({color:HAIRC[L.hc],roughness:.95});
  const add=(par,geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const k=new T.Mesh(geo,m);k.position.set(x,y,z);k.rotation.set(rx,ry,rz);par.add(k);return k};
  const cylG=(rt,rb,h,seg=14)=>G('c'+rt+'_'+rb+'_'+h+'_'+seg,()=>new T.CylinderGeometry(rt,rb,h,seg));
  const sphG=(r,ws=14,hs=10,ts=Math.PI)=>G('s'+r+'_'+ws+'_'+hs+'_'+ts,()=>new T.SphereGeometry(r,ws,hs,0,Math.PI*2,0,ts));
@@ -2423,7 +2422,6 @@ if(XMAS){
  // house staff wear Santa hats for the season
  for(const a of[npc,dealer])a.setLook({...a.lk,t:6});
 }
-{const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),d=g.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);document.documentElement.style.setProperty('--grain',`url(${c.toDataURL()})`)}
 // ---- graphics level: Tự động / Thấp / Vừa / Cao. Low drops reflections and bump detail and renders at 1x;
 // High adds a warm key light over the bar that casts real shadows (stools, people, lamps) and renders sharper.
 const GFX_ENV=[mFloor,bottleM,titosGlass,...FLUTES.map(f=>f[0]),mBarTop,mBarTopA,mBrassBrushed,mBrass,mTufted,mIronBar,mGreen,mGlass,mHoney],GFX_BUMP=[[mBarTop,BTL.bump],[mBarTopA,BTA.bump],[mTufted,tuftBump],...FLUTES];
@@ -2435,7 +2433,7 @@ const GFX_NAMES={auto:'Tự động',low:'Thấp',mid:'Vừa',high:'Cao'};
 let gfxPick=store.get('419gfx')||'auto',gfx=null,gfxAutoLv=matchMedia('(pointer:coarse)').matches||innerWidth<700?'mid':'high',shT=0;
 function castAll(){scene.traverse(o=>{if(o.isMesh&&!o.castShadow&&!o.userData.ns){const m=o.material;if(!Array.isArray(m)&&!m.transparent&&!m.isMeshBasicMaterial)o.castShadow=true}})}
 function applyGfx(){const lv=gfxPick==='auto'?gfxAutoLv:gfxPick;if(lv===gfx)return;gfx=lv;const hi=lv==='high',lo=lv==='low';
- renderer.setPixelRatio(lo?1:Math.min(devicePixelRatio,hi?2:1.5));haloPts.visible=poolMesh.visible=!lo;
+ renderer.setPixelRatio(lo?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,2));haloPts.visible=poolMesh.visible=!lo;
  for(const m of GFX_ENV){m.envMap=lo?null:roomEnv;m.needsUpdate=true}for(const [m,b] of GFX_BUMP){m.bumpMap=lo?null:b;m.needsUpdate=true}
  if(renderer.shadowMap.enabled!==hi){renderer.shadowMap.enabled=hi;if(hi){scene.add(barSun);castAll()}else scene.remove(barSun);scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))o.material.needsUpdate=true})}
  resize()}
