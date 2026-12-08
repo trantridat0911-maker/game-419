@@ -55,6 +55,7 @@ const roomPass = new Set();  // khách được chủ quán mời vào phòng h�
 const inRoom = p => !!p && p.z < ROOM.z1 && p.x < ROOM.x1 + .1;
 const inPool = p => !!p && p.x > POOL.x0 && p.z > POOL.z0;
 const inWest = p => !!p && p.x < WEST.x1 && p.z > WEST.z0 && p.z < WEST.z1;
+const inStreet = p => !!p && p.x < STREET.x1 && p.z >= STREET.z0;
 const inKara = p => !!p && p.x < KARA.x1 && p.z >= KARA.z0 && p.z < KARA.z1;
 // Vùng âm thanh: phòng họp, phòng karaoke, còn lại là quán. Giọng nói không đi qua tường giữa các vùng.
 const az = p => inRoom(p) ? 'm' : inKara(p) ? 'k' : 'o';
@@ -87,7 +88,7 @@ const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
 const poker = require('./poker')(io, { players, clean, inPoker });
 const lucky = require('./lucky')(io, { players, clean, isOwner });
-const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, onSeat: () => poker.sync() });
+const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, inStreet, onSeat: () => poker.sync() });
 
 // Vị trí hợp lệ: trong quán, hoặc trong phòng họp nếu được phép. Người không được mời bị đưa ra trước cửa.
 function place(p, x, z) {

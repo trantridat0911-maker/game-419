@@ -182,3 +182,9 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Cả quán xem cùng một giây; hình YouTube được đặt đúng phối cảnh lên mặt TV trong không gian 3D. Video thường tự lặp lại khi hết.
 - Tiếng TV mặc định tắt; mỗi khách tự "Bật tiếng", nghe to hơn khi ngồi gần.
 - Chiếu ảnh quán thật: trong "Đổi kênh" bấm "Chiếu ảnh quán lên TV", chọn tối đa 20 ảnh từ điện thoại. Ảnh tự thu về 1600 px, TV chiếu lần lượt 8 giây/ảnh, zoom chậm và chuyển mềm, mọi người thấy cùng một ảnh. "Xóa ảnh" để gỡ. Ảnh giữ trên máy chủ đến khi máy chủ khởi động lại. Chỉ chủ quán và nhân viên tải được (vé tải dùng một lần, hạn 2 phút).
+
+## Hẻm 158 (lối vào)
+
+- Khách mới xuất hiện ngoài hẻm, trước mặt tiền 419 (158/6) dựng theo ảnh thật; cửa vòm tự mở khi đến gần.
+- Các nhà xung quanh đều treo biển CHO THUÊ và biển số xanh: phía 419 có 158/8 (sát vách); phía đối diện 158/9, 158/7, 158/5. Đến gần bấm "Thuê nhà ..." để xem thẻ giới thiệu cho thương hiệu.
+- Trước 158/9 là quán cà phê vỉa hè đang cho thuê: xe cà phê, 3 bàn thấp, 9 ghế nhựa ngồi được (C1–C9), bảng phấn "Đang cho thuê", dây bóng đèn.

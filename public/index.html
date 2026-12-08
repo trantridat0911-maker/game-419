@@ -1441,20 +1441,50 @@ const SX0=-9,SX1=DX1+.4,SZ0=VF,SZ1=VF+7.7,SDX0=DX0-.35,SDX1=DX0+.65;   // street
  const shTex=canvasTex(64,256,(g,w,h)=>{g.fillStyle='#4a4945';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,y,w,2);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,y+3,w,2)}});shTex.wrapS=shTex.wrapT=T.RepeatWrapping;shTex.repeat.set(3,3);
  const mShut=std({map:shTex,roughness:.55,metalness:.45}),mRail=std({color:'#1c1c1c',roughness:.5,metalness:.6}),mWinDark=std({color:'#0d1014',roughness:.2,metalness:.3,envMap:roomEnv});
  const banner=(label)=>canvasTex(512,192,(g,w,h)=>{g.fillStyle='#b5151b';g.fillRect(0,0,w,h);g.strokeStyle='#f5d23a';g.lineWidth=6;g.strokeRect(8,8,w-16,h-16);g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle='#f8d43c';g.font='900 86px "Arial Black",Arial,sans-serif';g.fillText('CHO THUÊ',w/2,76);g.fillStyle='#fff';g.font='700 26px Arial';g.fillText('MẶT BẰNG '+label+' · LIÊN HỆ 419 SAIGON',w/2,150)});
+  g.fillStyle='#f8d43c';g.font='900 86px "Arial Black",Arial,sans-serif';g.fillText('CHO THUÊ',w/2,76);g.fillStyle='#fff';g.font='700 26px Arial';g.fillText('NHÀ SỐ '+label+' · LIÊN HỆ 419 SAIGON',w/2,150)});
+ // blue house-number plate, as on every house in Saigon
+ const plate=n=>canvasTex(256,128,(g,w,h)=>{g.fillStyle='#1c4fa0';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 26px Arial';g.fillText('HẺM 158',w/2,36);g.font='900 58px Arial';g.fillText(n,w/2,84)});
  window.RENT=[];
- const house=(x0,x1,face,col,label,lit)=>{const w=x1-x0,cx=(x0+x1)/2,z=face<0?SZ1:SZ0,dz=face<0?-1:1,ry=face<0?Math.PI:0,g=new T.Group();g.position.set(cx,0,z);g.rotation.y=ry;scene.add(g);
+ const house=(x0,x1,face,col,label,lit,cafe)=>{const w=x1-x0,cx=(x0+x1)/2,z=face<0?SZ1:SZ0,dz=face<0?-1:1,ry=face<0?Math.PI:0,g=new T.Group();g.position.set(cx,0,z);g.rotation.y=ry;scene.add(g);
   const add=(geo,m,x,y,zz)=>{const k=new T.Mesh(geo,m);k.position.set(x,y,zz);g.add(k);return k};
   add(new T.PlaneGeometry(w,8),std({map:plaster(col,1),roughness:.95}),0,4,0);
-  add(new T.PlaneGeometry(w-.5,2.7),mShut,0,1.35,.03);add(new T.BoxGeometry(w-.4,.22,.18),std({color:'#2a2622',roughness:.7}),0,2.8,.09);
+  if(cafe){add(new T.PlaneGeometry(w-.5,.55),mShut,0,2.45,.03);add(new T.PlaneGeometry(w-.5,2.15),std({color:'#000',emissive:new T.Color('#5a3416'),emissiveIntensity:.55}),0,1.08,.02);
+   add(new T.BoxGeometry(w-1.4,.95,.45),std({color:'#3b2a1c',roughness:.7}),0,.48,.3)}
+  else add(new T.PlaneGeometry(w-.5,2.7),mShut,0,1.35,.03);
+  add(new T.BoxGeometry(w-.4,.22,.18),std({color:'#2a2622',roughness:.7}),0,2.8,.09);
   add(new T.PlaneGeometry(1.9,.71),std({map:banner(label),roughness:.8,emissive:new T.Color('#3a0808'),emissiveIntensity:.25}),0,3.25,.2);
+  add(new T.PlaneGeometry(.46,.23),std({map:plate(label),roughness:.5,emissive:new T.Color('#fff'),emissiveMap:plate(label),emissiveIntensity:.15}),w/2-.45,2.98,.21);
   // first-floor balcony with a railing and a window; a second floor above
   add(new T.BoxGeometry(w-.3,.12,.7),std({color:'#3a332c',roughness:.9}),0,3.75,.35);for(let i=0;i<=Math.round((w-.4)/.18);i++)add(new T.BoxGeometry(.02,.75,.02),mRail,-(w-.4)/2+i*.18,4.2,.68);add(new T.BoxGeometry(w-.3,.04,.04),mRail,0,4.58,.68);
   add(new T.PlaneGeometry(1.4,1.5),lit?std({color:'#000',emissive:new T.Color('#ffcc7a'),emissiveIntensity:.7}):mWinDark,0,4.6,.02);
   add(new T.PlaneGeometry(1.2,1.2),mWinDark,-w/4,6.4,.02);add(new T.PlaneGeometry(1.2,1.2),mWinDark,w/4,6.4,.02);
-  const p=new T.Vector3(0,0,.9).applyAxisAngle(new T.Vector3(0,1,0),ry).add(g.position);RENT.push({x:p.x,z:p.z,label})};
- house(SX0,-6.0,-1,'#5a5444','A',false);house(-6.0,-3.0,-1,'#4c5a52','B',true);house(-3.0,SX1,-1,'#5e4c4a','C',false);
- house(SX0,SDX0-1.25,1,'#55504a','D',false);
+  const p=new T.Vector3(0,0,.9).applyAxisAngle(new T.Vector3(0,1,0),ry).add(g.position);RENT.push({x:p.x,z:p.z,label,cafe:!!cafe})};
+  // house numbers: odd on the far side, even on 419's side (419 is 158/6)
+ house(SX0,-6.0,-1,'#5a5444','158/9',false,true);house(-6.0,-3.0,-1,'#4c5a52','158/7',true);house(-3.0,SX1,-1,'#5e4c4a','158/5',false);
+ house(SX0,SDX0-1.25,1,'#55504a','158/8',false);
+ // sidewalk café (cà phê vỉa hè) in front of 158/9: a coffee cart, low tables and plastic stools, a chalk easel and a
+ // string of bulbs, all waiting for a tenant: the easel says it's for rent
+ {const cx=-7.5,cz=SZ1-1.55,red=std({color:'#c0262d',roughness:.5}),blue=std({color:'#1f5fbf',roughness:.5}),tableM=std({color:'#d8cfbf',roughness:.6}),steel=std({color:'#b7b9bd',roughness:.3,metalness:.8});
+  // the cart: glass case, striped awning, a kettle
+  box(1.2,.8,.55,std({color:'#e6dccb',roughness:.6}),SX0+.85,.55,SZ1-.55);box(1.2,.35,.5,std({color:'#cfe8f2',roughness:.1,transparent:true,opacity:.45}),SX0+.85,1.12,SZ1-.55);
+  for(let i=0;i<6;i++)box(.2,.04,.75,i%2?std({color:'#f2efe6'}):red,SX0+.35+i*.2,1.72,SZ1-.5).rotation.x=-.25;for(const dx of[-.55,.55])box(.03,.85,.03,steel,SX0+.85+dx,1.35,SZ1-.25);
+  for(const dx of[-.45,.45])cyl(.09,.09,.04,mBlack,SX0+.85+dx,.1,SZ1-.3,12).rotation.x=Math.PI/2;cyl(.09,.11,.18,steel,SX0+.65,1.38,SZ1-.55,12);
+  colliders.push({x0:SX0,x1:SX0+1.55,z0:SZ1-.9,z1:SZ1,zn:'s'});
+  // three low tables with stools you can sit on (C1–C9)
+  let n=0;for(const [tx,tz] of[[cx+.35,cz-.15],[cx-.95,cz+.55],[cx+1.55,cz+.5]]){cyl(.3,.3,.03,tableM,tx,.46,tz,18);cyl(.03,.03,.44,steel,tx,.22,tz,6);colliders.push({x0:tx-.3,x1:tx+.3,z0:tz-.3,z1:tz+.3,zn:'s'});
+   for(let k=0;k<3;k++){const a=k*Math.PI*2/3+.4,sx=tx+Math.cos(a)*.55,sz=tz+Math.sin(a)*.55,m=(n+k)%2?blue:red;cyl(.14,.12,.26,m,sx,.13,sz,12);SPOTS.push({id:'C'+(++n),x:sx,z:sz,ry:Math.atan2(tx-sx,tz-sz),y:.27,place:'Cafe vỉa hè'})}}
+  // chalk easel: for rent
+  {const t=canvasTex(256,384,(g,w,h)=>{g.fillStyle='#1d241f';g.fillRect(0,0,w,h);g.strokeStyle='#8a6a42';g.lineWidth=14;g.strokeRect(0,0,w,h);g.textAlign='center';g.fillStyle='#f3ead8';g.font='italic 700 44px Georgia,serif';g.fillText('Cà phê',w/2,72);g.fillText('vỉa hè',w/2,122);
+    g.strokeStyle='rgba(243,234,216,.6)';g.lineWidth=2;g.beginPath();g.moveTo(40,150);g.lineTo(w-40,150);g.stroke();g.fillStyle='#ffd23c';g.font='900 40px Arial';g.fillText('ĐANG',w/2,212);g.fillText('CHO THUÊ',w/2,258);
+    g.fillStyle='rgba(243,234,216,.85)';g.font='22px Arial';g.fillText('Nhà số 158/9',w/2,310);g.fillText('Liên hệ 419 Saigon',w/2,342)});
+   const e=new T.Group();e.position.set(cx+.4,0,SZ0+2.9);e.rotation.y=Math.PI-.35;scene.add(e);const bd=new T.Mesh(new T.PlaneGeometry(.62,.93),std({map:t,roughness:.9}));bd.position.set(0,.78,0);bd.rotation.x=-.12;e.add(bd);
+   for(const dx of[-.28,.28]){const l=new T.Mesh(new T.BoxGeometry(.03,1.2,.03),std({color:'#6a4a2c'}));l.position.set(dx,.6,-.02);l.rotation.x=-.12;e.add(l)}const bl=new T.Mesh(new T.BoxGeometry(.03,1.1,.03),std({color:'#6a4a2c'}));bl.position.set(0,.55,-.3);bl.rotation.x=.28;e.add(bl);
+   colliders.push({x0:cx+.1,x1:cx+.7,z0:SZ0+2.6,z1:SZ0+3.2,zn:'s'})}
+  // a sagging string of bulbs from 158/9's balcony to a pole
+  {cyl(.025,.025,3,steel,cx+2.3,1.5,SZ1-2.9,6);const P=[];const a=new T.Vector3(SX0+.3,3.6,SZ1-.7),b=new T.Vector3(cx+2.3,3.0,SZ1-2.9);for(let i=0;i<=20;i++){const t=i/20;P.push(new T.Vector3().lerpVectors(a,b,t).add(new T.Vector3(0,-Math.sin(t*Math.PI)*.45,0)))}
+   const c=new T.CatmullRomCurve3(P);scene.add(new T.Mesh(new T.TubeGeometry(c,30,.008,4,false),mBlack));const bm=new T.MeshBasicMaterial({color:'#ffd9a0'});for(let i=1;i<12;i++){const q=c.getPointAt(i/12);const bb=new T.Mesh(new T.SphereGeometry(.045,8,6),bm);bb.position.copy(q).add(new T.Vector3(0,-.06,0));scene.add(bb)}
+   const L=new T.PointLight('#ffc98a',.9,6,2);L.position.set(cx+.4,2.4,cz);scene.add(L)}
+ }
  // a sodium street lamp on the far side
  {cyl(.03,.03,.7,mBlack,-5,4.4,SZ1-.35,6).rotation.x=Math.PI/2;const head=new T.Mesh(new T.CylinderGeometry(.08,.16,.14,10),mBlack);head.position.set(-5,4.32,SZ1-.7);scene.add(head);
   const bulb=new T.Mesh(new T.SphereGeometry(.07,10,8),new T.MeshBasicMaterial({color:'#ffc070'}));bulb.position.set(-5,4.22,SZ1-.7);scene.add(bulb);
@@ -1480,7 +1510,7 @@ const SX0=-9,SX1=DX1+.4,SZ0=VF,SZ1=VF+7.7,SDX0=DX0-.35,SDX1=DX0+.65;   // street
   const b=new T.Mesh(new T.BoxGeometry(.32,.3,1.1),body);b.position.set(0,.5,0);g.add(b);const seat=new T.Mesh(new T.BoxGeometry(.3,.1,.6),blk);seat.position.set(0,.72,-.15);g.add(seat);
   const front=new T.Mesh(new T.BoxGeometry(.3,.75,.18),body);front.position.set(0,.7,.55);front.rotation.x=-.25;g.add(front);const bar=new T.Mesh(new T.CylinderGeometry(.02,.02,.62,6),blk);bar.position.set(0,1.1,.62);bar.rotation.z=Math.PI/2;g.add(bar);
   colliders.push({x0:x-.7,x1:x+.7,z0:z-.35,z1:z+.35,zn:'s'})};
- scoot(SX0+2.2,SZ1-.55,Math.PI/2,'#b8b2a6');scoot(SX0+3.8,SZ1-.6,Math.PI/2+.15,'#7a1e22');
+ scoot(-2.4,SZ1-.55,Math.PI/2,'#b8b2a6');scoot(-1.0,SZ1-.6,Math.PI/2+.15,'#7a1e22');
  colliders.push({x0:SDX1+.12,x1:SX1,z0:SZ0,z1:SZ0+.75,zn:'s'});   // bench, planter (the doorway stays clear)
 }
 // the door: dark arched leaf hinged on its left, swings in when someone walks up
@@ -2063,7 +2093,7 @@ function actions(){const A=[],r=myRole,L=ORD.list;
  if(ROLE_OF.back(r)&&nearStore()){const low=Object.entries(ORD.stock).sort((a,b)=>a[1]-b[1])[0];if(low&&low[1]<ORD.max)A.push(['Bổ sung '+STOCK_NAME[low[0]].toLowerCase(),()=>refill(low[0])])}
  if(ROLE_OF.bar(r)&&inStaffArea()){const mine=L.find(o=>o.status==='making'&&o.makerId===myId);const nw=L.find(o=>o.type==='drink'&&o.status==='new');if(mine&&!MX)A.push(['Pha tiếp #'+mine.id,()=>openMix(mine)]);else if(nw&&!MX)A.push(['Nhận pha #'+nw.id,()=>claim(nw)])}
  if(ROLE_OF.run(r)&&!carry&&nearBar()){const rd=L.find(o=>o.status==='ready'&&!o.vip);if(rd)A.push(['Lấy món #'+rd.id,()=>pickup(rd)])}
- if(zoneOf(me.x,me.z)==='s'){const r=RENT.find(r=>Math.hypot(r.x-me.x,r.z-me.z)<2.2);if(r)A.push(['Thuê mặt bằng '+r.label,()=>openRent(r),1])}
+ if(zoneOf(me.x,me.z)==='s'){const r=RENT.find(r=>Math.hypot(r.x-me.x,r.z-me.z)<2.2);if(r)A.push(['Thuê nhà '+r.label,()=>openRent(r),1])}
  if(zoneOf(me.x,me.z)==='k')A.push([KR.s&&KR.s.cur?'Chọn bài · '+(KR.s.queue.length+1)+' bài':'Chọn bài hát',openKara,1]);
  const atDoor=Math.hypot(me.x-DRC,me.z-ZB)<1.6;
  if(atDoor&&!inRm(me)&&!roomOK())A.push(['Phòng họp riêng',()=>toast('Phòng họp riêng của chủ quán. Chỉ khách được chủ quán mời mới vào được.'),1]);
@@ -2510,7 +2540,7 @@ tvDraw();
 
 
 // ---- houses for rent in the lane
-function openRent(r){$('#rentL').textContent='Mặt bằng '+r.label+' · Hẻm 158 Nguyễn Công Trứ';$('#rentP').hidden=false}
+function openRent(r){$('#rentL').textContent=(r.cafe?'Quán cà phê vỉa hè · nhà số ':'Nhà số ')+r.label+' · Hẻm 158 Nguyễn Công Trứ';$('#rentP').hidden=false}
 $('#rentX').onclick=()=>$('#rentP').hidden=true;
 // ---- lucky wheel: sponsor countdown pill at the top, a details card, the spinning wheel synced to the server's draw
 const LK={s:null,joined:false,img:null,shown:0};
