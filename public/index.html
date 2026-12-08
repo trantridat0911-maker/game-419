@@ -428,6 +428,9 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
  <div class="tvUp"><label class="btn" for="tvFile">Chiếu ảnh quán lên TV</label><input id="tvFile" type="file" accept="image/*" multiple hidden></div>
  <p class="muted" id="tvUpS" style="font-size:12px;margin:6px 0 0"></p>
  <div class="row" style="margin-top:8px"><button class="btn" id="tvClr" type="button" hidden>Xóa ảnh</button><button class="btn" id="tvOff" type="button">Tắt TV</button></div><p class="muted" style="font-size:12px;margin:8px 0 0">Cả quán xem cùng lúc trên TV sau bàn DJ. Tiếng TV mặc định tắt, mỗi khách tự bật nếu muốn nghe.</p></div></div>
+<div id="rentP" hidden role="dialog" aria-label="Cho thuê mặt bằng"><div class="lkCard"><button class="lkX" id="rentX" aria-label="Đóng">×</button><small class="lkKick">Cho thuê</small><h2 id="rentL"></h2>
+ <p class="lkBy" style="margin:10px 0 14px;line-height:1.6;text-align:left">Căn nhà này nằm ngay cạnh 419, ai vào game cũng đi ngang qua. Thương hiệu thuê sẽ có:<br>· mặt tiền, biển hiệu và logo riêng<br>· cửa sổ trưng bày sản phẩm, có đèn<br>· mở cửa thành một phòng riêng trong game nếu muốn</p>
+ <p class="lkRule" style="opacity:.85">Liên hệ chủ quán 419 Saigon · 158/6 Nguyễn Công Trứ, Quận 1</p></div></div>
 <div id="kv" hidden><div class="kvBar"><span><b id="kvT"></b><small id="kvBy"></small></span><button class="mini" id="kvMin">Thu nhỏ</button></div><div class="kvFrame"><div id="kvBox"></div></div></div>
 <div id="krP" hidden role="dialog" aria-label="Chọn bài karaoke"><div class="krIn"><div class="krHead"><h2>Karaoke 419</h2><button class="mini" id="krX">Đóng</button></div>
  <form id="krF" class="row"><input id="krIn" placeholder="Tên bài hát, hoặc dán link YouTube" autocomplete="off" maxlength="120"><button class="btn">Tìm</button></form>
@@ -502,10 +505,11 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 #lk[hidden]{display:none}#lk img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#f3ead8}#lk img[src=""]{display:none}
 #lk span{display:flex;flex-direction:column;text-align:left;min-width:0}#lk b{font-family:"Playfair Display",serif;font-size:14px;color:#e9c77a;white-space:nowrap}#lk small{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 #lk em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;letter-spacing:.5px;padding-left:10px;border-left:1px solid rgba(217,178,90,.3)}
+#rentP{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(6,4,3,.8)}#rentP[hidden]{display:none}
 #lkM,#lkS{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:radial-gradient(70% 55% at 50% 42%,rgba(110,18,24,.55),rgba(6,4,3,0) 72%),rgba(7,5,4,.97)}
 #lkM[hidden],#lkS[hidden]{display:none}
 .lkCard{position:relative;width:min(380px,100%);text-align:center;padding:26px 22px 20px;border-radius:20px;border:1px solid rgba(217,178,90,.35);background:linear-gradient(180deg,#1a0f0b,#0c0807)}
-.lkX{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(243,230,211,.2);background:transparent;color:#f3e6d3;font-size:22px;cursor:pointer}
+.lkX{position:absolute;z-index:2;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(243,230,211,.2);background:transparent;color:#f3e6d3;font-size:22px;cursor:pointer}
 .lkCard>img{width:120px;height:140px;object-fit:contain;border-radius:10px;background:#f3ead8;padding:6px;margin:4px auto 10px;display:block}.lkCard>img[src=""]{display:none}
 .lkKick{display:block;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#d9b25a;opacity:.9}
 .lkCard h2{font-family:"Playfair Display",serif;font-size:26px;line-height:1.15;margin:6px 0 4px}.lkBy{margin:0;opacity:.7;font-size:13.5px}
@@ -1400,13 +1404,9 @@ const SX0=-9,SX1=DX1+.4,SZ0=VF,SZ1=VF+7.7,SDX0=DX0-.35,SDX1=DX0+.65;   // street
  // tiled front with the arched doorway and the arched window cut out
  slab(SDX0-.25,SX1,0,3.4,[arch(new T.Path(),SDX0,SDX1,0,2.45),arch(new T.Path(),WX0_,WX1_,.95,2.35)],mTile);
  slab(SDX0-1.25,SDX0-.25,0,3.4,[],std({map:woodTex,roughness:.6}));
- slab(SX0,SDX0-1.25,0,3.4,[],mPl);
- slab(SX0,SX1,3.4,7.8,[],mPl2,.3);
+ slab(SDX0-1.25,SX1,3.4,7.8,[],mPl2,.3);
  // a tiled ledge and a lower dark band (as at the real base)
  box(SX1-(SDX0-.25),.16,.12,std({color:'#160d09',roughness:.6}),(SDX0-.25+SX1)/2,.08,SZ0+.26);
- // roller shutter on the closed shopfront further down
- {const t=canvasTex(64,256,(g,w,h)=>{g.fillStyle='#4a4a48';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,y,w,2);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,y+3,w,2)}});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,3);
-  const m=new T.Mesh(new T.PlaneGeometry(3.2,2.8),std({map:t,roughness:.6,metalness:.4}));m.position.set(SX0+2.6,1.4,SZ0+.21);scene.add(m)}
  // the window: black arched frame, glass glowing with red and gold curtains behind
  {const cur=canvasTex(256,256,(g,w,h)=>{const cols=['#8a1a18','#a82420','#6e1412','#c08a1e','#d8a830','#a87018'];for(let x=0;x<w;x+=8){const c=x<w*.45?cols[3+((x/8)%3)]:cols[(x/8)%3];g.fillStyle=c;g.fillRect(x,0,8,h);const gr=g.createLinearGradient(x,0,x+8,0);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(.5,'rgba(255,255,255,.08)');gr.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=gr;g.fillRect(x,0,8,h)}
    g.fillStyle='rgba(255,240,220,.85)';g.fillRect(w*.56,h*.38,w*.1,h*.3)});
@@ -1432,21 +1432,36 @@ const SX0=-9,SX1=DX1+.4,SZ0=VF,SZ1=VF+7.7,SDX0=DX0-.35,SDX1=DX0+.65;   // street
   for(let i=0;i<46;i++){const s=new T.Mesh(lg,i%3?lm:lm2);s.scale.setScalar(rnd(.09,.17));s.position.set(px+rnd(-.45,.3),rnd(.55,1.35),pz+rnd(-.3,.35));s.rotation.set(rnd(0,3),rnd(0,3),0);scene.add(s)}}
  // AC units and cables above
  const acM=std({color:'#d8d4cc',roughness:.6}),grill=std({color:'#2a2a2a',roughness:.7});
- for(const [x,y] of[[SDX0-.9,3.85],[SX1-1.0,3.75],[SX0+3.4,4.4]]){box(.8,.55,.32,acM,x,y,SZ0+.45);const fan=cyl(.2,.2,.02,grill,x+.12,y,SZ0+.62,16);fan.rotation.x=Math.PI/2}
+ for(const [x,y] of[[SDX0-.9,3.85],[SX1-1.0,3.75],[SX0+3.4,5.3]]){box(.8,.55,.32,acM,x,y,SZ0+.45+(x<SDX0-1.3?.55:0));const fan=cyl(.2,.2,.02,grill,x+.12,y,SZ0+.62,16);fan.rotation.x=Math.PI/2}
  const cableM=std({color:'#0b0b0b',roughness:.8});
  const cable=(a,b,sag)=>{const P=[];for(let i=0;i<=16;i++){const t=i/16;P.push(new T.Vector3(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*sag,a[2]+(b[2]-a[2])*t))}scene.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),24,.012,4,false),cableM))};
  cable([SX0+1,5.2,SZ0+.3],[SX0+2.5,5.0,SZ1-.2],.4);cable([-3.8,5.6,SZ0+.3],[-2.6,5.4,SZ1-.2],.5);cable([-1.2,4.6,SZ0+.3],[-1.8,5.2,SZ1-.2],.7);cable([SX0,4.8,SZ0+2],[SX1,5.1,SZ0+2.4],.35);
- // the opposite side: shuttered shopfronts, a lit upstairs window, a sodium street lamp
- {const t=canvasTex(64,256,(g,w,h)=>{g.fillStyle='#3a3936';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,y,w,2);g.fillStyle='rgba(255,255,255,.06)';g.fillRect(0,y+3,w,2)}});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);
-  const w=new T.Mesh(new T.PlaneGeometry(SX1-SX0,8),mPl);w.position.set((SX0+SX1)/2,4,SZ1);w.rotation.y=Math.PI;scene.add(w);
-  for(const x of[SX0+2.2,-3.2]){const m=new T.Mesh(new T.PlaneGeometry(2.8,2.7),std({map:t,roughness:.6,metalness:.4}));m.position.set(x,1.35,SZ1-.02);m.rotation.y=Math.PI;scene.add(m)}
-  const win=new T.Mesh(new T.PlaneGeometry(1.2,1),std({color:'#000',emissive:new T.Color('#ffcc7a'),emissiveIntensity:.8}));win.position.set(-1.2,4.6,SZ1-.02);win.rotation.y=Math.PI;scene.add(win);
-  cyl(.03,.03,.7,mBlack,-5,4.4,SZ1-.35,6).rotation.x=Math.PI/2;const head=new T.Mesh(new T.CylinderGeometry(.08,.16,.14,10),mBlack);head.position.set(-5,4.32,SZ1-.7);scene.add(head);
+ // houses around 419, all up for rent: narrow tube houses (nhà ống) with roller shutters, balconies and a red
+ // "CHO THUÊ" banner each. Walk up to one and tap "Thuê mặt bằng này" to see how a brand can take it over in the game.
+ const shTex=canvasTex(64,256,(g,w,h)=>{g.fillStyle='#4a4945';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,y,w,2);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,y+3,w,2)}});shTex.wrapS=shTex.wrapT=T.RepeatWrapping;shTex.repeat.set(3,3);
+ const mShut=std({map:shTex,roughness:.55,metalness:.45}),mRail=std({color:'#1c1c1c',roughness:.5,metalness:.6}),mWinDark=std({color:'#0d1014',roughness:.2,metalness:.3,envMap:roomEnv});
+ const banner=(label)=>canvasTex(512,192,(g,w,h)=>{g.fillStyle='#b5151b';g.fillRect(0,0,w,h);g.strokeStyle='#f5d23a';g.lineWidth=6;g.strokeRect(8,8,w-16,h-16);g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#f8d43c';g.font='900 86px "Arial Black",Arial,sans-serif';g.fillText('CHO THUÊ',w/2,76);g.fillStyle='#fff';g.font='700 26px Arial';g.fillText('MẶT BẰNG '+label+' · LIÊN HỆ 419 SAIGON',w/2,150)});
+ window.RENT=[];
+ const house=(x0,x1,face,col,label,lit)=>{const w=x1-x0,cx=(x0+x1)/2,z=face<0?SZ1:SZ0,dz=face<0?-1:1,ry=face<0?Math.PI:0,g=new T.Group();g.position.set(cx,0,z);g.rotation.y=ry;scene.add(g);
+  const add=(geo,m,x,y,zz)=>{const k=new T.Mesh(geo,m);k.position.set(x,y,zz);g.add(k);return k};
+  add(new T.PlaneGeometry(w,8),std({map:plaster(col,1),roughness:.95}),0,4,0);
+  add(new T.PlaneGeometry(w-.5,2.7),mShut,0,1.35,.03);add(new T.BoxGeometry(w-.4,.22,.18),std({color:'#2a2622',roughness:.7}),0,2.8,.09);
+  add(new T.PlaneGeometry(1.9,.71),std({map:banner(label),roughness:.8,emissive:new T.Color('#3a0808'),emissiveIntensity:.25}),0,3.25,.2);
+  // first-floor balcony with a railing and a window; a second floor above
+  add(new T.BoxGeometry(w-.3,.12,.7),std({color:'#3a332c',roughness:.9}),0,3.75,.35);for(let i=0;i<=Math.round((w-.4)/.18);i++)add(new T.BoxGeometry(.02,.75,.02),mRail,-(w-.4)/2+i*.18,4.2,.68);add(new T.BoxGeometry(w-.3,.04,.04),mRail,0,4.58,.68);
+  add(new T.PlaneGeometry(1.4,1.5),lit?std({color:'#000',emissive:new T.Color('#ffcc7a'),emissiveIntensity:.7}):mWinDark,0,4.6,.02);
+  add(new T.PlaneGeometry(1.2,1.2),mWinDark,-w/4,6.4,.02);add(new T.PlaneGeometry(1.2,1.2),mWinDark,w/4,6.4,.02);
+  const p=new T.Vector3(0,0,.9).applyAxisAngle(new T.Vector3(0,1,0),ry).add(g.position);RENT.push({x:p.x,z:p.z,label})};
+ house(SX0,-6.0,-1,'#5a5444','A',false);house(-6.0,-3.0,-1,'#4c5a52','B',true);house(-3.0,SX1,-1,'#5e4c4a','C',false);
+ house(SX0,SDX0-1.25,1,'#55504a','D',false);
+ // a sodium street lamp on the far side
+ {cyl(.03,.03,.7,mBlack,-5,4.4,SZ1-.35,6).rotation.x=Math.PI/2;const head=new T.Mesh(new T.CylinderGeometry(.08,.16,.14,10),mBlack);head.position.set(-5,4.32,SZ1-.7);scene.add(head);
   const bulb=new T.Mesh(new T.SphereGeometry(.07,10,8),new T.MeshBasicMaterial({color:'#ffc070'}));bulb.position.set(-5,4.22,SZ1-.7);scene.add(bulb);
   const L=new T.PointLight('#ffad55',1.5,11,2);L.position.set(-5,4.0,SZ1-.8);scene.add(L)}
  // the neighbour's wall on the right (garden behind it), with the house number and company plaques as in the photo
  {const w=new T.Mesh(new T.PlaneGeometry(SZ1-SZ0,8),mPl);w.position.set(SX1-.01,4,(SZ0+SZ1)/2);w.rotation.y=-Math.PI/2;scene.add(w);
-  const t=canvasTex(256,512,(g,w2,h)=>{g.clearRect(0,0,w2,h);g.fillStyle='#2c2620';g.fillRect(58,0,140,130);g.fillStyle='#efe6d4';g.font='700 58px Arial';g.textAlign='center';g.fillText('158',128,60);g.fillText('4',128,118);
+  const t=canvasTex(256,512,(g,w2,h)=>{g.clearRect(0,0,w2,h);g.fillStyle='#2c2620';g.fillRect(58,0,140,130);g.fillStyle='#efe6d4';g.font='700 58px Arial';g.textAlign='center';g.fillText('158',128,60);g.fillText('6',128,118);
    g.fillStyle='#d9b43a';g.fillRect(18,190,220,80);g.fillStyle='#1a1a1a';g.font='700 17px Arial';g.fillText('CÔNG TY TNHH',128,222);g.font='14px Arial';g.fillText('GIAO DỊCH AN TOÀN',128,246);
    g.fillStyle='#e9eef6';g.fillRect(18,300,220,80);g.fillStyle='#1d2a5a';g.font='700 17px Arial';g.fillText('CÔNG TY TNHH',128,332);g.font='14px Arial';g.fillText('TRUYỀN THÔNG P2P',128,356)});
   const m=new T.Mesh(new T.PlaneGeometry(.55,1.1),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.8}));m.position.set(SX1-.03,2.15,SZ0+.75);m.rotation.y=-Math.PI/2;scene.add(m)}
@@ -2048,6 +2063,7 @@ function actions(){const A=[],r=myRole,L=ORD.list;
  if(ROLE_OF.back(r)&&nearStore()){const low=Object.entries(ORD.stock).sort((a,b)=>a[1]-b[1])[0];if(low&&low[1]<ORD.max)A.push(['Bổ sung '+STOCK_NAME[low[0]].toLowerCase(),()=>refill(low[0])])}
  if(ROLE_OF.bar(r)&&inStaffArea()){const mine=L.find(o=>o.status==='making'&&o.makerId===myId);const nw=L.find(o=>o.type==='drink'&&o.status==='new');if(mine&&!MX)A.push(['Pha tiếp #'+mine.id,()=>openMix(mine)]);else if(nw&&!MX)A.push(['Nhận pha #'+nw.id,()=>claim(nw)])}
  if(ROLE_OF.run(r)&&!carry&&nearBar()){const rd=L.find(o=>o.status==='ready'&&!o.vip);if(rd)A.push(['Lấy món #'+rd.id,()=>pickup(rd)])}
+ if(zoneOf(me.x,me.z)==='s'){const r=RENT.find(r=>Math.hypot(r.x-me.x,r.z-me.z)<2.2);if(r)A.push(['Thuê mặt bằng '+r.label,()=>openRent(r),1])}
  if(zoneOf(me.x,me.z)==='k')A.push([KR.s&&KR.s.cur?'Chọn bài · '+(KR.s.queue.length+1)+' bài':'Chọn bài hát',openKara,1]);
  const atDoor=Math.hypot(me.x-DRC,me.z-ZB)<1.6;
  if(atDoor&&!inRm(me)&&!roomOK())A.push(['Phòng họp riêng',()=>toast('Phòng họp riêng của chủ quán. Chỉ khách được chủ quán mời mới vào được.'),1]);
@@ -2493,6 +2509,9 @@ function tvTick(now){if(now-tvT>500){tvT=now;tvUI();tvAudio();if(TVS.s)tvSync()}
 tvDraw();
 
 
+// ---- houses for rent in the lane
+function openRent(r){$('#rentL').textContent='Mặt bằng '+r.label+' · Hẻm 158 Nguyễn Công Trứ';$('#rentP').hidden=false}
+$('#rentX').onclick=()=>$('#rentP').hidden=true;
 // ---- lucky wheel: sponsor countdown pill at the top, a details card, the spinning wheel synced to the server's draw
 const LK={s:null,joined:false,img:null,shown:0};
 function lkFmt(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s2=Math.floor(ms%6e4/1e3),p=v=>String(v).padStart(2,'0');return (h?p(h)+':':'')+p(m)+':'+p(s2)}
