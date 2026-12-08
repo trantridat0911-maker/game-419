@@ -37,7 +37,7 @@ button,input{font:inherit;color:inherit}
 <body>
 <style>
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
-#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;will-change:transform}
 .tag b{display:inline-block;font-weight:600;font-size:13px;padding:2px 9px;border-radius:99px;background:rgba(10,7,6,.7);border:1px solid rgba(233,165,74,.35)}
 .tag .say{display:block;max-width:220px;white-space:normal;margin:0 auto 6px;padding:7px 11px;border-radius:12px;background:#f3e6d3;color:#1a120e;font-size:14px;line-height:1.35}
@@ -421,6 +421,11 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
   <div id="djQueue"></div>
   <p class="muted" style="margin-top:18px">Cả quán nghe cùng một bài, cùng một đoạn. Đứng gần bàn DJ nghe to hơn. Khi không phát bài nào, quán tự mở nhạc nền Chill 419.</p>
 </aside>
+<div id="tvv" aria-hidden="true"><div id="tvBox"></div></div>
+<div id="tvChip" hidden><span>📺 <b id="tvT"></b></span><button class="mini" id="tvSnd">Bật tiếng</button><button class="mini" id="tvCh">Đổi kênh</button></div>
+<div id="tvP" hidden role="dialog" aria-label="Kênh TV"><div class="krIn"><div class="krHead"><h2>TV 419</h2><button class="mini" id="tvX">Đóng</button></div>
+ <form id="tvF" class="row"><input id="tvIn" placeholder="Dán link YouTube (video hoặc trực tiếp)" autocomplete="off" maxlength="200"><button class="btn">Phát</button></form>
+ <button class="btn" id="tvOff" type="button" style="margin-top:8px">Tắt TV</button><p class="muted" style="font-size:12px;margin:8px 0 0">Cả quán xem cùng lúc trên TV sau bàn DJ. Tiếng TV mặc định tắt, mỗi khách tự bật nếu muốn nghe.</p></div></div>
 <div id="kv" hidden><div class="kvBar"><span><b id="kvT"></b><small id="kvBy"></small></span><button class="mini" id="kvMin">Thu nhỏ</button></div><div class="kvFrame"><div id="kvBox"></div></div></div>
 <div id="krP" hidden role="dialog" aria-label="Chọn bài karaoke"><div class="krIn"><div class="krHead"><h2>Karaoke 419</h2><button class="mini" id="krX">Đóng</button></div>
  <form id="krF" class="row"><input id="krIn" placeholder="Tên bài hát, hoặc dán link YouTube" autocomplete="off" maxlength="120"><button class="btn">Tìm</button></form>
@@ -472,6 +477,11 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 <style>
 #gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;overflow-y:auto;background:radial-gradient(90% 60% at 50% 105%,rgba(226,51,59,.32),transparent 62%),radial-gradient(60% 40% at 50% 0%,rgba(233,165,74,.12),transparent 70%),rgba(8,6,5,.88);backdrop-filter:blur(4px);touch-action:pan-y}
 #gate.hide{display:none}
+#tvv{position:fixed;left:0;top:0;width:640px;height:360px;transform-origin:0 0;z-index:0;pointer-events:none;visibility:hidden;background:#000}#tvv iframe,#tvBox{width:640px!important;height:360px!important;display:block;pointer-events:none}
+#tvChip{position:fixed;z-index:6;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 74px);display:flex;align-items:center;gap:6px;max-width:min(92vw,420px);padding:6px 6px 6px 12px;border-radius:99px;background:rgba(12,8,6,.85);border:1px solid rgba(233,165,74,.35)}
+#tvChip[hidden]{display:none}#tvChip span{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}#tvP{position:fixed;inset:0;z-index:29;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,3,6,.55)}#tvP[hidden]{display:none}
+#tvIn{flex:1;height:46px;border-radius:12px;border:1px solid rgba(243,230,211,.22);background:rgba(0,0,0,.4);padding:0 12px;font-size:16px}
+
 #kv{position:fixed;z-index:7;top:calc(max(12px,env(safe-area-inset-top)) + 52px);left:50%;transform:translateX(-50%);width:min(94vw,960px,calc((100vh - 230px)*16/9));border-radius:14px;overflow:hidden;border:1px solid rgba(255,47,160,.45);background:#000;box-shadow:0 16px 50px rgba(0,0,0,.6),0 0 30px rgba(255,47,160,.15)}
 #kv[hidden]{display:none}#kv.mini{width:min(46vw,300px);left:auto;right:12px;transform:none}
 .kvBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 12px;background:linear-gradient(90deg,#2a0a1e,#0a0d1a)}.kvBar span{display:flex;flex-direction:column;min-width:0}
@@ -895,6 +905,13 @@ box(.25,.05,.4,std({color:'#222',emissive:new T.Color('#2a8cff'),emissiveIntensi
 for(const z of[NZ2+.4,DJZ+1.12])box(.5,1.5,.5,mBlack,XR-.3,.75,z,true);
 {const n=70,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=XR-.08;pos[i*3+1]=3.2+Math.sin(i*.5)*.12;pos[i*3+2]=NZ2+.2+i*((ARMZ-NZ2-.6)/n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));scene.add(new T.Points(g,new T.PointsMaterial({color:'#ffd98a',size:.07})))}
 numTag('DJ',DJX-.05,1.35,DJZ).rotation.y=-Math.PI/2;
+// ---- TV 419 on the wall behind the DJ, facing the bar: a slim black panel; the live picture is the YouTube player itself,
+// laid exactly onto the panel (perspective-mapped every frame), so the bar watches it in 3D
+const TVW=2.6,TVH=TVW*9/16,TVC=new T.Vector3(XR-.08,2.45,DJZ);
+box(.06,TVH+.1,TVW+.1,std({color:'#0a0a0b',roughness:.35,metalness:.4}),XR-.04,TVC.y,TVC.z);
+const tvTex=canvasTex(512,288,()=>{});const tvScreen=new T.Mesh(new T.PlaneGeometry(TVW,TVH),new T.MeshBasicMaterial({map:tvTex}));tvScreen.position.copy(TVC);tvScreen.rotation.y=-Math.PI/2;scene.add(tvScreen);
+box(.02,.012,.5,std({color:'#000',emissive:new T.Color('#e9a54a'),emissiveIntensity:1.2}),XR-.075,TVC.y-TVH/2-.07,TVC.z);
+
 // plants
 for(const [x,z] of[[XL+.4,ZB+.4],[XL+.4,ZF-.4],[DX1+.5,ZF-.4],[RX0+.45,RZ0+.45],[RX1-.45,RZ0+.45]]){box(.4,.5,.4,mDark,x,.25,z,true);for(let i=0;i<5;i++){const lf=new T.Mesh(new T.ConeGeometry(.1,.85,5),std({color:'#1f3a22'}));lf.position.set(x+rnd(-.1,.1),.85,z+rnd(-.1,.1));lf.rotation.set(rnd(-.3,.3),0,rnd(-.3,.3));scene.add(lf)}}
 
@@ -2320,6 +2337,43 @@ $('#krF').onsubmit=e=>{e.preventDefault();const q=$('#krIn').value.trim();if(!q|
 
 sock.on('announceK',t=>{if(inKara())toast(t)});drawKScreen();
 
+// ---- TV 419: YouTube in sync for the whole bar; sound off by default (tap to hear), owner/staff change the channel
+const TVS={s:null,yt:null,ready:false,vid:null,sound:store.get('419tv')==='1',shown:false,live:false};
+function tvDraw(){const c=tvTex.image,g=c.getContext('2d'),w=c.width,h=c.height,d=TVS.s;g.fillStyle='#050506';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';
+ if(!d){g.fillStyle='rgba(233,165,74,.55)';g.font='italic 700 54px "Playfair Display",Georgia,serif';g.fillText('419 TV',w/2,h/2-8);g.fillStyle='rgba(243,230,211,.35)';g.font='20px system-ui';g.fillText('Đang tắt',w/2,h/2+40)}
+ else{g.fillStyle='rgba(243,230,211,.85)';g.font='600 24px system-ui';const t=d.title.length>34?d.title.slice(0,33)+'…':d.title;g.fillText('▶ '+t,w/2,h/2)}tvTex.needsUpdate=true}
+function tvPlayer(){if(TVS.yt||!window.YT||!YT.Player)return;TVS.yt=new YT.Player('tvBox',{width:640,height:360,playerVars:{playsinline:1,controls:0,disablekb:1,modestbranding:1,rel:0,fs:0,iv_load_policy:3,mute:1},
+ events:{onReady:()=>{TVS.ready=true;tvSync()},onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){TVS.live=!(TVS.yt.getDuration()>0)}if(e.data===YT.PlayerState.ENDED&&TVS.s){TVS.yt.seekTo(0,true);TVS.yt.playVideo()}}}})}
+function tvSync(){const d=TVS.s;if(!d){if(TVS.yt&&TVS.ready&&TVS.vid){try{TVS.yt.stopVideo()}catch(e){}TVS.vid=null}return}
+ if(!TVS.yt){loadYT();const w=()=>{if(window.YT&&YT.Player)tvPlayer();else setTimeout(w,300)};w();return}if(!TVS.ready)return;
+ const dur=TVS.yt.getDuration?TVS.yt.getDuration():0,pos=Math.max(0,(serverNow()-d.start)/1000),at=dur>0?pos%dur:0;
+ if(TVS.vid!==d.vid){TVS.vid=d.vid;TVS.yt.loadVideoById({videoId:d.vid,startSeconds:at});return}
+ const st=TVS.yt.getPlayerState();if(st!==YT.PlayerState.PLAYING&&st!==YT.PlayerState.BUFFERING)TVS.yt.playVideo();else if(dur>0&&!TVS.live&&Math.abs(TVS.yt.getCurrentTime()-at)>3)TVS.yt.seekTo(at,true)}
+sock.on('tv',d=>{TVS.s=d;tvDraw();tvSync();tvUI()});
+function tvUI(){const inBar=zoneOf(me.x,me.z)==='b',staff=myRole==='owner'||isStaffRole(myRole),c=$('#tvChip');c.hidden=!inBar||(!TVS.s&&!staff);
+ $('#tvT').textContent=TVS.s?TVS.s.title:'TV đang tắt';$('#tvSnd').hidden=!TVS.s;$('#tvSnd').textContent=TVS.sound?'Tắt tiếng':'Bật tiếng';$('#tvCh').hidden=!staff}
+$('#tvSnd').onclick=()=>{TVS.sound=!TVS.sound;store.set('419tv',TVS.sound?'1':null);tvUI();tvAudio(true)};
+$('#tvCh').onclick=()=>{$('#tvP').hidden=false;setTimeout(()=>$('#tvIn').focus(),50)};$('#tvX').onclick=()=>$('#tvP').hidden=true;
+$('#tvF').onsubmit=e=>{e.preventDefault();sock.emit('tv:set',{url:$('#tvIn').value},r=>{if(r&&r.error)return toast(r.error);toast('TV: '+r.title);$('#tvIn').value='';$('#tvP').hidden=true})};
+$('#tvOff').onclick=()=>{sock.emit('tv:off');$('#tvP').hidden=true};
+// the bar hears the TV only if they turn its sound on, louder close to it and seated at the bar
+function tvAudio(force){if(!TVS.yt||!TVS.ready||!TVS.s)return;const inBar=zoneOf(me.x,me.z)==='b',d=Math.hypot(me.x-TVC.x,me.z-TVC.z),vol=TVS.sound&&inBar?Math.round(100*Math.max(.2,Math.min(1,1-(d-3)/12))):0;
+ if(vol===0){if(force||!TVS.yt.isMuted())TVS.yt.mute()}else{if(TVS.yt.isMuted())TVS.yt.unMute();if(force||Math.abs((TVS.lastVol||0)-vol)>4){TVS.yt.setVolume(vol);TVS.lastVol=vol}}}
+// perspective-map the player onto the TV panel: project its four corners and solve the 2D homography for CSS matrix3d
+const H3=(()=>{const adj=m=>[m[4]*m[8]-m[5]*m[7],m[2]*m[7]-m[1]*m[8],m[1]*m[5]-m[2]*m[4],m[5]*m[6]-m[3]*m[8],m[0]*m[8]-m[2]*m[6],m[2]*m[3]-m[0]*m[5],m[3]*m[7]-m[4]*m[6],m[1]*m[6]-m[0]*m[7],m[0]*m[4]-m[1]*m[3]],
+ mm=(a,b)=>{const c=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){let s=0;for(let k=0;k<3;k++)s+=a[3*i+k]*b[3*k+j];c.push(s)}return c},mv=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]],
+ basis=(x1,y1,x2,y2,x3,y3,x4,y4)=>{const m=[x1,x2,x3,y1,y2,y3,1,1,1],v=mv(adj(m),[x4,y4,1]);return mm(m,[v[0],0,0,0,v[1],0,0,0,v[2]])};
+ return (src,dst)=>{const t=mm(basis(...dst),adj(basis(...src)));for(let i=0;i<9;i++)t[i]/=t[8];return `matrix3d(${t[0]},${t[3]},0,${t[6]},${t[1]},${t[4]},0,${t[7]},0,0,1,0,${t[2]},${t[5]},0,${t[8]})`}})();
+const tvCorners=[[-1,1],[1,1],[1,-1],[-1,-1]].map(([u,w])=>new T.Vector3(TVC.x,TVC.y+w*TVH/2,TVC.z+u*TVW/2)),tvV=new T.Vector3();let tvT=0;
+function tvTick(now){if(now-tvT>500){tvT=now;tvUI();tvAudio();if(TVS.s)tvSync()}
+ const el=$('#tvv');let ok=!!(TVS.s&&TVS.ready&&TVS.vid)&&zoneOf(me.x,me.z)==='b'&&cam.position.x<TVC.x-.2;const pts=[];
+ if(ok)for(const c of tvCorners){tvV.copy(c).applyMatrix4(cam.matrixWorldInverse);if(tvV.z>-.2){ok=false;break}tvV.copy(c).project(cam);pts.push((tvV.x+1)/2*innerWidth,(1-tvV.y)/2*innerHeight)}
+ if(ok&&Math.hypot(pts[2]-pts[0],pts[3]-pts[1])<40)ok=false;
+ if(ok){el.style.transform=H3([0,0,640,0,640,360,0,360],pts);el.style.visibility='visible'}else el.style.visibility='hidden';
+ tvScreen.visible=!ok}
+tvDraw();
+
+
 // ---- lucky wheel: sponsor countdown pill at the top, a details card, the spinning wheel synced to the server's draw
 const LK={s:null,joined:false,img:null,shown:0};
 function lkFmt(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s2=Math.floor(ms%6e4/1e3),p=v=>String(v).padStart(2,'0');return (h?p(h)+':':'')+p(m)+':'+p(s2)}
@@ -2516,7 +2570,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
  voiceTick(now);djTick(now);lightTick(now);gfxTick(now);xmasTick(now);karaTick(now);
- renderer.render(scene,cam);
+ renderer.render(scene,cam);tvTick(now);
  const hw=innerWidth/2,hh=innerHeight/2;
  me.mic=micOn;const oz=z=>z==='o'?'g':z,myZ=oz(zoneOf(me.x,me.z));for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[]),dealer]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,(a.ly||1.75)+(a.g.position.y||0),a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&(a===me?!atPoker():(a===npc?myZ==='b':a===dealer?myZ==='p':oz(zoneOf(a.x,a.z))===myZ));a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
  requestAnimationFrame(frame)}

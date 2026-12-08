@@ -175,3 +175,9 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Người chơi khác được nội suy theo các mốc vị trí (trễ 120 ms, tốc độ đều, không giật), máy chủ gửi vị trí 15 lần/giây.
 - Camera bám mượt không phụ thuộc tốc độ khung hình, nhìn hơi về phía trước hướng đi, lùi ra và mở góc nhẹ khi chạy.
 - Sàn gỗ bóng theo từng tấm ván, viền tối và hạt phim nhẹ cho khung hình điện ảnh.
+
+## TV 419 (tường sau bàn DJ)
+
+- TV 2,6 m treo trên tường sau bàn DJ, quay về quầy bar. Chủ quán và nhân viên bấm "Đổi kênh" ở thẻ 📺 góc phải (khi ở trong quán) và dán link YouTube, video thường hoặc phát trực tiếp; "Tắt TV" để tắt.
+- Cả quán xem cùng một giây; hình YouTube được đặt đúng phối cảnh lên mặt TV trong không gian 3D. Video thường tự lặp lại khi hết.
+- Tiếng TV mặc định tắt; mỗi khách tự "Bật tiếng", nghe to hơn khi ngồi gần.
