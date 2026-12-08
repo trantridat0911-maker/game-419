@@ -145,3 +145,9 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Đèn bàn xanh ngọc đậm hơn, có quầng sáng và vũng sáng in trên mặt quầy; bóng tối mềm dưới quầy, dưới ghế, dưới bàn và chân tường; phản chiếu ấm của căn phòng trên đồng, gỗ bóng, da và chai.
 - Gộp các vật đứng yên theo vật liệu và theo từng ô 4 m: số lượt vẽ quanh quầy giảm khoảng 25%. Chai trên kệ dùng hình gọn hơn (bằng một phần ba số tam giác).
 - Mức đồ họa (nút Đi tới): Tự động, Thấp (bỏ phản chiếu, độ nổi bề mặt và quầng sáng), Vừa, Cao (thêm ánh đèn chính có bóng đổ thật ở khu quầy bar, hình sắc nét hơn). Tự động: máy tính bắt đầu ở Cao, điện thoại ở Vừa, tự hạ một bậc khi dưới 26 khung hình mỗi giây.
+
+## Giáng sinh (tự bật 1/12 – 6/1, xem thử ngoài mùa bằng ?xmas)
+
+- Cây thông trang trí trong góc trước bên trái quầy (cạnh biển Tito's) và một cây cao trong vườn: bóng đỏ, vàng, bạc, chuỗi đèn nhấp nháy ấm, ngôi sao xoay, hộp quà dưới gốc.
+- Dây lá thông có đèn chạy dọc nóc kệ rượu và tường trước, vòng hoa nơ đỏ trên cửa ra vào, quả châu lớn treo trên quầy.
+- Tuyết rơi khi ở ngoài trời (vườn, hồ bơi). Bartender và Dealer đội mũ Noel; khách chọn được "Mũ Noel" trong Đổi nhân vật.

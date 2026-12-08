@@ -1243,11 +1243,11 @@ const isStaffRole=r=>r&&r!=='guest';
 
 // ---- avatars: built from a look (style, build, hair, hat, accessory, skin, outfit colour), all in the bar's palette
 const LOOK_STYLE=['Quý ông','Quý cô','Chàng trai','Cô gái','Dân chơi'],LOOK_BUILD=['Mảnh','Vừa','Vạm vỡ','Mũm mĩm','Nấm lùn'],
- LOOK_HAIR=['Trọc','Ngắn','Dài','Búi','Xoăn','Đuôi ngựa'],LOOK_HAT=['Không','Fedora','Mũ chóp','Beret','Lưỡi trai','Mũ len'],
+ LOOK_HAIR=['Trọc','Ngắn','Dài','Búi','Xoăn','Đuôi ngựa'],LOOK_HAT=['Không','Fedora','Mũ chóp','Beret','Lưỡi trai','Mũ len','Mũ Noel'],
  LOOK_ACC=['Không','Kính','Kính râm','Ria mép','Nơ','Vòng cổ','Tai nghe'],
  SKIN=['#f3d9c2','#e6bb94','#c68e60','#96613d','#5c3922'],HAIRC=['#15100c','#4a2c1a','#9a6634','#d8b46a','#8a2a1e','#cfcac2'],HAIRN=['Đen','Nâu','Hạt dẻ','Vàng','Đỏ','Bạch kim'];
 const BUILD=[{w:.82,d:.85,h:1.06,hs:1},{w:1,d:1,h:1,hs:1},{w:1.28,d:1.12,h:1.06,hs:1},{w:1.36,d:1.3,h:.97,hs:1.05,belly:1},{w:1.12,d:1.08,h:.72,hs:1.32}];
-const normLook=l=>{const n=(v,m,d)=>Number.isInteger(v)&&v>=0&&v<m?v:d;l=l||{};return{s:n(l.s,5,2),b:n(l.b,5,1),h:n(l.h,6,1),hc:n(l.hc,6,0),t:n(l.t,6,0),a:n(l.a,7,0),k:n(l.k,5,1)}};
+const normLook=l=>{const n=(v,m,d)=>Number.isInteger(v)&&v>=0&&v<m?v:d;l=l||{};return{s:n(l.s,5,2),b:n(l.b,5,1),h:n(l.h,6,1),hc:n(l.hc,6,0),t:n(l.t,7,0),a:n(l.a,7,0),k:n(l.k,5,1)}};
 function randomLook(){const r=n=>Math.random()*n|0,s=r(5),fem=s===1||s===3;return{s,b:Math.random()<.55?1:r(5),h:fem?[2,3,5,4][r(4)]:[1,1,4,0,2][r(5)],hc:Math.random()<.6?r(3):r(6),t:Math.random()<.6?0:1+r(5),a:Math.random()<.55?0:1+r(6),k:r(5)}}
 const GC=new Map(),G=(k,f)=>{let g=GC.get(k);if(!g){g=f();GC.set(k,g)}return g};
 const mShoe=std({color:'#120d0a',roughness:.4}),mTrou=std({color:'#1b1715',roughness:.7}),mJean=std({color:'#2b3a55',roughness:.8}),mLeatherJ=std({color:'#1c1714',roughness:.3,metalness:.1}),
@@ -1296,6 +1296,8 @@ function buildFigure(root,lk,outfit,uniform){
  if(L.t===2){add(hd,cylG(.25,.25,.015,24),mHatD,0,.11,0);add(hd,cylG(.14,.14,.32,18),mHatD,0,.27,0);add(hd,cylG(.142,.142,.04,18),mTie,0,.15,0);hatH=.34}
  if(L.t===3){const b=add(hd,sphG(.2,16,10),mBeret,.02,.15,-.01,0,0,.22);b.scale.set(1,.32,1);hatH=.05}
  if(L.t===4){add(hd,sphG(.186,16,10,Math.PI/2),out,0,.015,0);add(hd,boxG(.2,.012,.15),out,0,.03,.2,-.12);hatH=.05}
+ if(L.t===6){const red=std({color:'#a8141c',roughness:.75}),fur=std({color:'#f4efe6',roughness:1});add(hd,G('xbrim',()=>new T.TorusGeometry(.17,.04,8,22)),fur,0,.09,0,Math.PI/2);
+  const c=add(hd,cylG(.005,.168,.34,16),red,.06,.25,-.02,0,0,-.42);const tip=new T.Vector3(0,.17,0).applyEuler(c.rotation).add(c.position);add(hd,sphG(.045,10,8,Math.PI*2),fur,tip.x,tip.y,tip.z);hatH=.26}
  if(L.t===5){const b=add(hd,sphG(.188,16,10,Math.PI/2),out,0,.0,0);b.scale.y=1.18;add(hd,G('fold',()=>new T.TorusGeometry(.18,.025,6,20)),out,0,.03,0,Math.PI/2);hatH=.1}
  if(L.a===1){for(const sx of[-1,1])add(hd,G('lens',()=>new T.TorusGeometry(.038,.007,6,16)),mGold,sx*.065,.025,.16);add(hd,boxG(.04,.008,.008),mGold,0,.03,.165)}
  if(L.a===2)add(hd,boxG(.21,.055,.02),mShade,0,.028,.162);
@@ -2138,6 +2140,64 @@ $('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($(
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
  if(sock&&sock.connected)join()};
 
+// ---- Christmas (1 Dec – 6 Jan, or ?xmas): a dressed tree in the front-left corner and a tall one in the garden,
+// fir garlands with warm twinkle lights over the back shelf and the front wall, a wreath over the door,
+// red and gold baubles hanging over the bar, snow falling outdoors, Santa hats on the house staff.
+const XMAS=(()=>{const d=new Date(),m=d.getMonth(),dd=d.getDate();return location.search.includes('xmas')||m===11||(m===0&&dd<=6)})();
+let xmasTick=()=>{};
+if(XMAS){
+ const fir=std({color:'#17351f',roughness:.95}),firD=std({color:'#0f2616',roughness:.95}),gold=std({color:'#d8a84a',roughness:.25,metalness:1,envMap:roomEnv}),
+  redB=std({color:'#9e1220',roughness:.2,metalness:.4,envMap:roomEnv}),silver=std({color:'#d9dde2',roughness:.2,metalness:1,envMap:roomEnv}),
+  ribbon=std({color:'#b0121e',roughness:.5}),starM=std({color:'#ffd97a',emissive:new T.Color('#ffc845'),emissiveIntensity:1.6,roughness:.3});
+ const LIGHTS=[];   // [x,y,z,phase] twinkle bulbs, drawn as one Points object
+ const ornGeo=new T.SphereGeometry(1,10,8),ORN=[];   // [x,y,z,r,mat]
+ // a fir tree: stacked, slightly rotated cones with a spiral of bulbs, baubles, a star and gifts underneath
+ function tree(x,z,h,r){const g=new T.Group();g.position.set(x,0,z);scene.add(g);const n=6;
+  const trunk=new T.Mesh(new T.CylinderGeometry(.07*h/2.6,.09*h/2.6,.35,8),std({color:'#3a2414',roughness:.9}));trunk.position.y=.17;g.add(trunk);
+  for(let i=0;i<n;i++){const t=i/n,rr=r*(1-t*.82),hh=h*.3,y=.28+t*(h*.78);const c=new T.Mesh(new T.ConeGeometry(rr,hh,12,1,true),i%2?fir:firD);c.position.y=y+hh/2;c.rotation.y=i*.7;g.add(c)}
+  const st=new T.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2,R=i%2?.07:.16;st[i?'lineTo':'moveTo'](Math.sin(a)*R,Math.cos(a)*R)}
+  const star=new T.Mesh(new T.ExtrudeGeometry(st,{depth:.04,bevelEnabled:false}),starM);star.position.set(0,h+.12,-.02);g.add(star);g.userData.star=star;
+  const turns=5.5,N=Math.round(70*h/2.6);for(let i=0;i<N;i++){const t=i/N,y=.35+t*h*.95,rr=r*(1-t*.86)*1.02,a=t*turns*Math.PI*2;LIGHTS.push([x+Math.cos(a)*rr,y,z+Math.sin(a)*rr,Math.random()*6.28])}
+  const mats=[redB,gold,silver,redB,gold];for(let i=0;i<Math.round(34*h/2.6);i++){const t=Math.random()*.85,y=.4+t*h*.9,rr=r*(1-t*.86)*.96,a=Math.random()*6.28;ORN.push([x+Math.cos(a)*rr,y,z+Math.sin(a)*rr,.045+Math.random()*.03,mats[i%5]])}
+  const wrap=[['#7a1018','#d8a84a'],['#1d3a26','#d8a84a'],['#e8e0cc','#9e1220'],['#9e1220','#f0e6d0'],['#c9a24a','#7a1018']];
+  for(let i=0;i<5;i++){const a=i*1.3+.4,d=r*.75,w=.22+Math.random()*.18,hh=.16+Math.random()*.14,bx=x+Math.cos(a)*d,bz=z+Math.sin(a)*d,[c1,c2]=wrap[i];
+   box(w,hh,w,std({color:c1,roughness:.6}),bx,hh/2,bz).rotation.y=a;const rb=std({color:c2,roughness:.4,metalness:.3});box(w+.006,hh+.006,.03,rb,bx,hh/2,bz).rotation.y=a;box(.03,hh+.006,w+.006,rb,bx,hh/2,bz).rotation.y=a}
+  return g}
+ const trees=[tree(-5.0,10.35,2.7,.78),tree(2.6,19.15,3.3,.85)];
+ colliders.push({x0:-5.8,x1:-4.25,z0:9.6,z1:11.1,zn:'b'},{x0:1.85,x1:3.35,z0:18.4,z1:20,zn:'g'});
+ // fir rope with lights, sagging between hooks
+ const ropeM=std({color:'#1a3a22',roughness:.95});
+ function garland(pts,sag,lightsEvery=.16){const path=[];for(let i=0;i<pts.length-1;i++){const [a,b]=[pts[i],pts[i+1]];for(let k=0;k<12;k++){const t=k/12;path.push(new T.Vector3(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*sag,a[2]+(b[2]-a[2])*t))}}
+  const l=pts[pts.length-1];path.push(new T.Vector3(...l));const curve=new T.CatmullRomCurve3(path);
+  scene.add(new T.Mesh(new T.TubeGeometry(curve,path.length*2,.07,6,false),ropeM));const len=curve.getLength();
+  for(let d=0;d<len;d+=lightsEvery){const p=curve.getPointAt(d/len);LIGHTS.push([p.x+rnd(-.05,.05),p.y+rnd(-.06,.04),p.z+rnd(-.05,.05),Math.random()*6.28])}
+  for(let d=.5;d<len;d+=1.1){const p=curve.getPointAt(d/len);ORN.push([p.x,p.y-.1,p.z,.05,d%2.2<1.1?redB:gold])}}
+ const shelfX=XR-.4;{const P=[];for(let z=CZ0;z<=CZ1+.01;z+=CL/6)P.push([shelfX,3.5,z]);garland(P,.22)}
+ {const P=[];for(let x=XL+.2;x<=XR-.2+.01;x+=(XR-XL-.4)/6)P.push([x,3.35,ZF-.12]);garland(P,.2)}
+ // wreath over the doorway (inside)
+ {const w=new T.Group();w.position.set((DX0+DX1)/2,2.95,ZF-.1);w.rotation.y=Math.PI;scene.add(w);
+  w.add(new T.Mesh(new T.TorusGeometry(.32,.09,8,24),ropeM));for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const m=new T.Mesh(ornGeo,i%2?redB:gold);m.scale.setScalar(.035);m.position.set(Math.cos(a)*.32,Math.sin(a)*.32,.07);w.add(m)}
+  const bow=new T.Mesh(new T.ConeGeometry(.08,.16,8),ribbon);bow.position.set(-.08,-.3,.08);bow.rotation.z=-Math.PI/2;w.add(bow);const bow2=bow.clone();bow2.position.x=.08;bow2.rotation.z=Math.PI/2;w.add(bow2)}
+ // large baubles hanging over the bar on fine strings
+ for(let z=BZ0+1.6,i=0;z<ZF-.5;z+=1.9,i++){const y=2.75+((i*7)%3)*.17,r=.09+(i%3)*.025;ORN.push([BX-.4+((i%2)?.25:-.1),y,z,r,i%3===1?gold:redB]);
+  const s=new T.Mesh(new T.CylinderGeometry(.003,.003,H-y,3),mBlack);s.position.set(BX-.4+((i%2)?.25:-.1),(H+y)/2,z);scene.add(s)}
+ // ornaments: one instanced mesh per material
+ for(const m of[redB,gold,silver]){const L=ORN.filter(o=>o[4]===m);if(!L.length)continue;const im=new T.InstancedMesh(ornGeo,m,L.length);L.forEach((o,i)=>{MO.position.set(o[0],o[1],o[2]);MO.rotation.set(0,0,0);MO.scale.setScalar(o[3]);MO.updateMatrix();im.setMatrixAt(i,MO.matrix)});scene.add(im)}
+ // twinkle bulbs: warm white with a few amber/red, one draw call, colours breathe per bulb
+ const n=LIGHTS.length,pos=new Float32Array(n*3),col=new Float32Array(n*3),base=[];LIGHTS.forEach(([x,y,z],i)=>{pos.set([x,y,z],i*3);const c=new T.Color(i%7===0?'#ff5a3a':i%5===0?'#ffb347':'#ffe2b0');base.push(c)});
+ const lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(pos,3));lg.setAttribute('color',new T.BufferAttribute(col,3));
+ const bulbs=new T.Points(lg,new T.PointsMaterial({size:.13,map:glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));scene.add(bulbs);
+ // snow: only drawn while you are outdoors (garden, pool)
+ const SN=900,sp=new Float32Array(SN*3),SX0=-1,SX1=24.5,SZ0=8.5,SZ1=22.5;for(let i=0;i<SN;i++)sp.set([rnd(SX0,SX1),rnd(0,9),rnd(SZ0,SZ1)],i*3);
+ const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));const snow=new T.Points(sg,new T.PointsMaterial({color:'#ffffff',map:glowTex,size:.07,transparent:true,opacity:.9,depthWrite:false}));snow.frustumCulled=false;scene.add(snow);
+ let last=0;
+ xmasTick=now=>{const dt=Math.min(.05,(now-(last||now))/1000);last=now;const t=now/1000;
+  for(let i=0;i<n;i++){const k=.55+.45*Math.sin(t*1.7+LIGHTS[i][3])*Math.sin(t*.63+LIGHTS[i][3]*1.7);col[i*3]=base[i].r*k;col[i*3+1]=base[i].g*k;col[i*3+2]=base[i].b*k}lg.attributes.color.needsUpdate=true;
+  for(const g of trees){const s=g.userData.star;s.rotation.y=t*.6;s.material.emissiveIntensity=1.3+Math.sin(t*2)*.4}
+  const z=zoneOf(me.x,me.z),out=z==='g'||z==='o';snow.visible=out;if(out){for(let i=0;i<SN;i++){const j=i*3;sp[j+1]-=dt*(.55+(i%7)*.06);sp[j]+=Math.sin(t*.7+i)*dt*.12;if(sp[j+1]<0){sp[j+1]=8.5;sp[j]=rnd(SX0,SX1);sp[j+2]=rnd(SZ0,SZ1)}}sg.attributes.position.needsUpdate=true}};
+ // house staff wear Santa hats for the season
+ for(const a of[npc,dealer])a.setLook({...a.lk,t:6});
+}
 // ---- graphics level: Tự động / Thấp / Vừa / Cao. Low drops reflections and bump detail and renders at 1x;
 // High adds a warm key light over the bar that casts real shadows (stools, people, lamps) and renders sharper.
 const GFX_ENV=[bottleM,titosGlass,...FLUTES.map(f=>f[0]),mBarTop,mBarTopA,mBrassBrushed,mBrass,mTufted,mIronBar,mGreen,mGlass,mHoney],GFX_BUMP=[[mBarTop,BTL.bump],[mBarTopA,BTA.bump],[mTufted,tuftBump],...FLUTES];
@@ -2179,7 +2239,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));(atPk?(innerWidth<innerHeight?cam.lookAt(PTX+(mySeat.x-PTX)*.25,-1.1,PTZ+(mySeat.z-PTZ)*.25):cam.lookAt(PTX+(mySeat.x-PTX)*.3,.2,PTZ+(mySeat.z-PTZ)*.3)):mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(me.x,1.3,me.z));
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
- voiceTick(now);djTick(now);lightTick(now);gfxTick(now);
+ voiceTick(now);djTick(now);lightTick(now);gfxTick(now);xmasTick(now);
  renderer.render(scene,cam);
  const hw=innerWidth/2,hh=innerHeight/2;
  me.mic=micOn;const oz=z=>z==='o'?'g':z,myZ=oz(zoneOf(me.x,me.z));for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[]),dealer]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,(a.ly||1.75)+(a.g.position.y||0),a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&(a===me?!atPoker():(a===npc?myZ==='b':a===dealer?myZ==='p':oz(zoneOf(a.x,a.z))===myZ));a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}

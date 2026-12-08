@@ -58,7 +58,7 @@ const mayEnter = p => p.role === 'owner' || roomPass.has(p.id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0));
 const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').trim().slice(0, max);
 // Nhân vật: phong cách, dáng, tóc, màu tóc, mũ, phụ kiện, màu da (chỉ số nhỏ, kiểm tra từng ô).
-const LOOK_MAX = { s: 5, b: 5, h: 6, hc: 6, t: 6, a: 7, k: 5 };
+const LOOK_MAX = { s: 5, b: 5, h: 6, hc: 6, t: 7, a: 7, k: 5 };   // t 6 = Santa hat
 const look = l => { const o = {}; for (const [k, m] of Object.entries(LOOK_MAX)) { const v = l && l[k]; o[k] = Number.isInteger(v) && v >= 0 && v < m ? v : (k === 's' ? 2 : k === 'b' || k === 'h' || k === 'k' ? 1 : 0); } return o; };
 const color = c => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? c : '#e8e0d0';
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
