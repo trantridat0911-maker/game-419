@@ -814,6 +814,13 @@ const POSTER_SLOTS=[{z:-.9,w:1.0},{z:1.8,w:1.0},{z:4.5,w:1.2},{z:7.2,w:1.0},{z:9
   POSTERS.push({z:S.z,f:p.f,t:p.t||''})})).catch(()=>{})}
 logo(.7,DX0-.38,2.1,ZF+1.6,Math.PI/2);        // inside the entrance vestibule
 logo(.5,(DX0+DX1)/2,2.95,ZF+.07,0);           // over the doorway, seen when arriving
+// Tito's Handmade Vodka sign: framed cream panel on the brick to the right of the door (seen from inside), with a brass picture light
+{const tx=new T.TextureLoader().load('/titos-logo.jpg');tx.encoding=T.sRGBEncoding;tx.anisotropy=4;
+ const W=1.05,Hh=W*1.183,cx=-3.95,cy=2.15,z=ZF-.05;
+ box(W+.12,Hh+.12,.05,mBrass,cx,cy,z+.02);box(W+.04,Hh+.04,.05,mBlack,cx,cy,z+.005);
+ const m=new T.Mesh(new T.PlaneGeometry(W,Hh),std({map:tx,roughness:.7,emissive:new T.Color('#fff'),emissiveMap:tx,emissiveIntensity:.18}));m.position.set(cx,cy,z-.025);m.rotation.y=Math.PI;scene.add(m);
+ cyl(.012,.012,.22,mBrass,cx,cy+Hh/2+.2,z-.1,6).rotation.x=1.1;const sh=cyl(.035,.035,.42,mBrass,cx,cy+Hh/2+.27,z-.2,12);sh.rotation.z=Math.PI/2;
+ cyl(.03,.03,.4,mAmberGlow,cx,cy+Hh/2+.25,z-.2,10).rotation.z=Math.PI/2;}
 const norTex=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#14100d';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.6)';for(let x=w/3;x<w;x+=w/3)g.fillRect(x-2,16,4,h)});
 {const n=new T.Mesh(new T.PlaneGeometry(DX1-DX0,.55),std({map:norTex,side:T.DoubleSide,roughness:1}));n.position.set((DX0+DX1)/2,2.22,ZF);scene.add(n)}
 box(1.1,2.3,.08,mHoneyDark,(DX0+DX1)/2,1.15,VF-.05);
