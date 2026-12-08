@@ -158,3 +158,11 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - "Chạy demo · chỉ mình tôi thấy": quay sau 1 phút, chỉ máy chủ quán hiện bảng đếm ngược và vòng quay; mọi người đang online được đưa vào vòng để xem thử, không ai được báo trúng.
 - "Lên lịch cho cả quán": cả quán thấy đếm ngược; ai bấm "Tôi đủ 18 tuổi · Tham gia" và còn online lúc quay thì vào vòng. Máy chủ chọn ngẫu nhiên (crypto), người trúng nhận mã riêng, mang mã cùng CCCD tới 419 để nhận. "Quay ngay", "Hủy", "Tải biên bản quay" (danh sách người tham gia, giờ quay, người trúng, mã).
 - Lưu ý pháp lý: Luật Phòng, chống tác hại của rượu, bia 2019 cấm dùng rượu từ 15 độ trở lên để khuyến mại; quay thưởng cần đăng ký với Sở Công Thương. Bảng quản lý cảnh báo khi giải là rượu mạnh.
+
+## Karaoke 419 (phòng cách âm, phía nam cánh tây)
+
+- Vào từ phòng game: cửa bọc nệm ở tường nam (biển "KARAOKE · phòng cách âm"), hoặc "Đi tới" → Karaoke. Phòng 9,2 × 9 m.
+- Màn hình 5,2 × 2,9 m trên tường tây, sân khấu thấp có 2 chân micro, loa hai bên; ghế sofa nhung chữ U 12 chỗ (R1–R12), bàn thấp; tường mút tiêu âm, đèn neon, quả cầu disco, đèn màu chạy.
+- Chọn bài: bấm "Chọn bài hát", gõ tên (máy chủ tìm trên YouTube kèm chữ karaoke) hoặc dán link YouTube; mỗi người tối đa 2 bài trong hàng chờ. Người hát, chủ quán và nhân viên bỏ qua được bài.
+- Bài đang hát phát đồng bộ cho mọi người trong phòng, hiện lớn trên màn hình điện thoại hoặc máy tính (thu nhỏ được) để đọc lời; màn hình trong phòng ghi đang hát gì, ai hát, bài tiếp theo.
+- Cách âm: giọng nói và nhạc karaoke không ra ngoài; nhạc của quán gần như tắt khi ở trong phòng; trong phòng ai cũng nghe rõ người hát.

@@ -27,6 +27,8 @@ const GARDEN = { x0: 0.05, x1: 9.5, z0: 11.104, z1: 20 };
 const POOL = { x0: 9.5, x1: 24, z0: 9, z1: 22 };
 // Cánh tây (phòng game + Studio 419), qua cửa ở tường gạch bên trái giữa bàn 17 và 18.
 const WEST = { x0: -15, x1: -5.8, z0: -10.6, z1: 0 };
+// Phòng karaoke cách âm, phía nam cánh tây (cửa ở tường nam của phòng game).
+const KARA = { x0: -15, x1: -5.8, z0: 0, z1: 9 };
 const ROLES = ['guest', 'bartender', 'server', 'barback', 'dj'];   // 'owner' chỉ đến từ OWNER_KEY
 
 const app = express();
@@ -51,6 +53,9 @@ const roomPass = new Set();  // khách được chủ quán mời vào phòng h�
 const inRoom = p => !!p && p.z < ROOM.z1 && p.x < ROOM.x1 + .1;
 const inPool = p => !!p && p.x > POOL.x0 && p.z > POOL.z0;
 const inWest = p => !!p && p.x < WEST.x1 && p.z > WEST.z0 && p.z < WEST.z1;
+const inKara = p => !!p && p.x < KARA.x1 && p.z >= KARA.z0 && p.z < KARA.z1;
+// Vùng âm thanh: phòng họp, phòng karaoke, còn lại là quán. Giọng nói không đi qua tường giữa các vùng.
+const az = p => inRoom(p) ? 'm' : inKara(p) ? 'k' : 'o';
 const inGarden = p => !!p && p.x > GARDEN.x0 && p.x <= GARDEN.x1 && p.z > GARDEN.z0;
 const inPoker = p => !!p && p.x > PK.nx && (p.z < PK.z1 || (p.z < PK.nz && p.x < PK.nx2));
 const mayEnter = p => p.role === 'owner' || roomPass.has(p.id);
@@ -80,7 +85,7 @@ const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
 const poker = require('./poker')(io, { players, clean, inPoker });
 const lucky = require('./lucky')(io, { players, clean, isOwner });
-const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, onSeat: () => poker.sync() });
+const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, onSeat: () => poker.sync() });
 
 // Vị trí hợp lệ: trong quán, hoặc trong phòng họp nếu được phép. Người không được mời bị đưa ra trước cửa.
 function place(p, x, z) {
@@ -88,6 +93,7 @@ function place(p, x, z) {
   if (x > POOL.x0 && z > POOL.z0) return { x: Math.min(x, POOL.x1), z };
   if (x > GARDEN.x0 && z > GARDEN.z0) return { x: Math.min(x, GARDEN.x1), z: Math.min(z, GARDEN.z1) };
   z = Math.min(z, BOUNDS.z1);
+  if (x < KARA.x1 && z >= KARA.z0 && z < KARA.z1) return { x: Math.max(x, KARA.x0), z };
   if (x < WEST.x1 && z > WEST.z0 && z < WEST.z1) return { x: Math.max(x, WEST.x0), z };
   if (x > PK.nx && (z < PK.z1 || (z < PK.nz && x < PK.nx2))) return { x: clamp(x, PK.x0, PK.x1), z: Math.max(z, PK.z0) };
   if (z < ROOM.z1) {
@@ -97,9 +103,9 @@ function place(p, x, z) {
   return { x: clamp(x, BOUNDS.x0, BOUNDS.x1), z };
 }
 // Cách âm: ai đổi phía tường thì mọi kết nối giọng nói với người ở phía bên kia bị cắt ngay, ở cả hai đầu.
-function zoneCheck(p, wasIn) {
-  if (inRoom(p) === wasIn) return;
-  for (const q of players.values()) if (q.id !== p.id && inRoom(q) !== inRoom(p)) {
+function zoneCheck(p, was) {
+  if (az(p) === was) return;
+  for (const q of players.values()) if (q.id !== p.id && az(q) !== az(p)) {
     io.to(q.id).emit('rtc', { from: p.id, data: { bye: 1 } });
     io.to(p.id).emit('rtc', { from: q.id, data: { bye: 1 } });
   }
@@ -132,12 +138,14 @@ function startTrack(t) { music.cur = t ? { ...t, start: Date.now() + 1500, pause
 const nextTrack = () => startTrack(music.queue.shift() || null);
 const elapsed = () => music.cur ? (music.cur.paused ? music.cur.pos : (Date.now() - music.cur.start) / 1000) : 0;
 // ICE servers for voice. Add a TURN relay later with TURN_URL / TURN_USER / TURN_PASS.
+const kara = require('./kara')(io, { players, clean, inKara, ytId, ytTitle });
+setInterval(() => kara.tick(), 5000);
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
 if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL.split(','), username: process.env.TURN_USER, credential: process.env.TURN_PASS });
 
 io.on('connection', socket => {
   let lastChat = 0;
-  fnb.connection(socket); poker.connection(socket); lucky.connection(socket);
+  fnb.connection(socket); poker.connection(socket); lucky.connection(socket); kara.connection(socket);
   socket.emit('init', { players: [...players.values()].map(pub), history, state, ice: ICE, music: musicOut() });
   dartsDay(); socket.emit('darts:top', dartsTop());
 
@@ -162,10 +170,10 @@ io.on('connection', socket => {
 
   socket.on('move', d => {
     const p = players.get(socket.id); if (!p || !d) return;
-    const wasIn = inRoom(p), pos = place(p, d.x, d.z);
+    const wasZ = az(p), pos = place(p, d.x, d.z);
     p.x = pos.x; p.z = pos.z; p.r = clamp(d.r, -7, 7);
     if (pos.out) socket.emit('room:out', { x: p.x, z: p.z });
-    dirty.add(socket.id); zoneCheck(p, wasIn);
+    dirty.add(socket.id); zoneCheck(p, wasZ);
     if (p.smk && !inGarden(p)) { p.smk = false; io.emit('player', pub(p)); }   // không hút thuốc trong quán
   });
 
@@ -225,7 +233,7 @@ io.on('connection', socket => {
     if (on) { roomPass.add(id); io.to(id).emit('room:pass', true); socket.emit('own:ok', 'Đã mời ' + p.n + ' vào phòng họp'); }
     else {
       roomPass.delete(id); io.to(id).emit('room:pass', false);
-      if (inRoom(p)) { if (p.seat) { fnb.leave(null, { seat: p.seat }); p.seat = null; } bounce(p, place(p, p.x, p.z)); zoneCheck(p, true); dirty.add(id); }
+      if (inRoom(p)) { if (p.seat) { fnb.leave(null, { seat: p.seat }); p.seat = null; } bounce(p, place(p, p.x, p.z)); zoneCheck(p, 'm'); dirty.add(id); }
       socket.emit('own:ok', 'Đã thu quyền vào phòng họp của ' + p.n);
     }
     io.emit('player', pub(p));
@@ -248,7 +256,7 @@ io.on('connection', socket => {
     const now = Date.now(); rtcBudget = Math.min(60, rtcBudget + (now - rtcT) / 25); rtcT = now;
     if (rtcBudget < 1) return; rtcBudget--;
     if (!m || !players.has(socket.id) || !players.has(m.to) || m.to === socket.id) return;
-    if (inRoom(players.get(socket.id)) !== inRoom(players.get(m.to))) return;   // tường phòng họp cách âm
+    if (az(players.get(socket.id)) !== az(players.get(m.to))) return;   // tường phòng họp và phòng karaoke cách âm
     if (JSON.stringify(m.data || {}).length > 16000) return;
     io.to(m.to).emit('rtc', { from: socket.id, data: m.data });
   });
@@ -265,7 +273,7 @@ io.on('connection', socket => {
     const now = Date.now(); vrBytes = Math.max(0, vrBytes - (now - vrT) * 20) + b.length; vrT = now; if (vrBytes > 40000) return;   // ~20 KB/s ceiling
     for (const [lid, set] of vrSubs) {
       if (!set.has(socket.id)) continue; const q = players.get(lid);
-      if (!q || inRoom(q) !== inRoom(p) || (!p.pa && Math.hypot(q.x - p.x, q.z - p.z) > 9)) continue;
+      if (!q || az(q) !== az(p) || (!p.pa && az(p) !== 'k' && Math.hypot(q.x - p.x, q.z - p.z) > 9)) continue;
       io.to(lid).volatile.emit('vr:a', { from: socket.id, b });
     }
   });
@@ -327,7 +335,7 @@ io.on('connection', socket => {
     muted.delete(socket.id); dirty.delete(socket.id); roomPass.delete(socket.id);
     vrSubs.delete(socket.id); vrOn.delete(socket.id); for (const set of vrSubs.values()) set.delete(socket.id); vrNeed();
     fnb.leave(socket.id, players.get(socket.id));
-    if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); fnb.push(); poker.sync(); poker.leave(socket.id); lucky.leave(socket.id); }
+    if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); fnb.push(); poker.sync(); poker.leave(socket.id); lucky.leave(socket.id); kara.leave(socket.id); }
   });
 });
 

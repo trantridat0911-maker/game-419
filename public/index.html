@@ -421,6 +421,11 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
   <div id="djQueue"></div>
   <p class="muted" style="margin-top:18px">Cả quán nghe cùng một bài, cùng một đoạn. Đứng gần bàn DJ nghe to hơn. Khi không phát bài nào, quán tự mở nhạc nền Chill 419.</p>
 </aside>
+<div id="kv" hidden><div class="kvBar"><span><b id="kvT"></b><small id="kvBy"></small></span><button class="mini" id="kvMin">Thu nhỏ</button></div><div class="kvFrame"><div id="kvBox"></div></div></div>
+<div id="krP" hidden role="dialog" aria-label="Chọn bài karaoke"><div class="krIn"><div class="krHead"><h2>Karaoke 419</h2><button class="mini" id="krX">Đóng</button></div>
+ <form id="krF" class="row"><input id="krIn" placeholder="Tên bài hát, hoặc dán link YouTube" autocomplete="off" maxlength="120"><button class="btn">Tìm</button></form>
+ <ul id="krR" class="krList"></ul><h3>Hàng chờ</h3><ul id="krQ" class="krList q"></ul><button class="btn" id="krSkip" hidden>Bỏ qua bài đang hát</button>
+ <p class="muted" style="font-size:12px;margin:8px 0 0">Bật micro để hát. Đeo tai nghe sẽ không bị vọng tiếng. Mỗi người giữ tối đa 2 bài trong hàng chờ.</p></div></div>
 <button id="lk" hidden aria-label="Vòng quay may mắn"><img id="lkLogo" alt=""><span><b id="lkT">Vòng quay may mắn</b><small id="lkSub"></small></span><em id="lkCd">--:--</em></button>
 <div id="lkM" hidden role="dialog" aria-label="Vòng quay may mắn"><div class="lkCard"><button class="lkX" id="lkMX" aria-label="Đóng">×</button><div class="lkDemo" id="lkMDemo">Bản demo · chỉ chủ quán nhìn thấy · không trao giải thật</div>
  <img id="lkMLogo" alt=""><small class="lkKick">Vòng quay may mắn</small><h2 id="lkMPrize"></h2><p class="lkBy" id="lkMBy"></p>
@@ -467,6 +472,19 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 <style>
 #gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;overflow-y:auto;background:radial-gradient(90% 60% at 50% 105%,rgba(226,51,59,.32),transparent 62%),radial-gradient(60% 40% at 50% 0%,rgba(233,165,74,.12),transparent 70%),rgba(8,6,5,.88);backdrop-filter:blur(4px);touch-action:pan-y}
 #gate.hide{display:none}
+#kv{position:fixed;z-index:7;top:calc(max(12px,env(safe-area-inset-top)) + 52px);left:50%;transform:translateX(-50%);width:min(94vw,960px,calc((100vh - 230px)*16/9));border-radius:14px;overflow:hidden;border:1px solid rgba(255,47,160,.45);background:#000;box-shadow:0 16px 50px rgba(0,0,0,.6),0 0 30px rgba(255,47,160,.15)}
+#kv[hidden]{display:none}#kv.mini{width:min(46vw,300px);left:auto;right:12px;transform:none}
+.kvBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 12px;background:linear-gradient(90deg,#2a0a1e,#0a0d1a)}.kvBar span{display:flex;flex-direction:column;min-width:0}
+.kvBar b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kvBar small{font-size:11.5px;color:#ffb3df}
+.kvFrame{position:relative;aspect-ratio:16/9}.kvFrame iframe,#kvBox{position:absolute;inset:0;width:100%!important;height:100%!important}
+#krP{position:fixed;inset:0;z-index:29;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,3,6,.55)}#krP[hidden]{display:none}
+.krIn{width:min(560px,100%);max-height:82vh;overflow-y:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:#120b12;border:1px solid rgba(255,47,160,.3)}
+.krHead{display:flex;align-items:center;justify-content:space-between}.krHead h2{font-family:"Playfair Display",serif;margin:0;font-size:24px;color:#ffd1ec}
+#krIn{flex:1;height:46px;border-radius:12px;border:1px solid rgba(243,230,211,.22);background:rgba(0,0,0,.4);padding:0 12px;font-size:16px}
+.krList{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}.krList li{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px;background:rgba(255,255,255,.04)}
+.krList img{width:88px;height:50px;object-fit:cover;border-radius:6px;flex:none}.krList span{display:flex;flex-direction:column;min-width:0;flex:1}.krList span b{font-size:13.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.krList small{opacity:.6;font-size:12px}
+.krList.q li b{width:auto;min-width:22px;color:#ff8fd0;font-size:12px}.krList.q li.now{border:1px solid rgba(255,47,160,.4)}.krList li.muted{opacity:.6;font-size:13px}
+
 #lk{position:fixed;z-index:6;top:calc(max(12px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:99px;border:1px solid rgba(217,178,90,.55);background:linear-gradient(180deg,rgba(28,14,10,.92),rgba(12,8,6,.92));color:#f3e6d3;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 24px rgba(217,178,90,.12);max-width:calc(100vw - 24px)}
 #lk[hidden]{display:none}#lk img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#f3ead8}#lk img[src=""]{display:none}
 #lk span{display:flex;flex-direction:column;text-align:left;min-width:0}#lk b{font-family:"Playfair Display",serif;font-size:14px;color:#e9c77a;white-space:nowrap}#lk small{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
@@ -681,10 +699,10 @@ const ZB=Q(128),ZF=Q(1515),VF=ZF+3.2;           // back wall, front wall, end of
 const NX=P(565),NX2=P(877),NZ=Q(355),NZ2=Q(307); // the notch at the back (alcove for table 18 on the left, DJ corner on the right)
 // the owner's private meeting room sits behind the back wall, its door just past table 18 (must match ROOM in server.js)
 const RX0=-6.9,RX1=-.9,RZ0=-17.1,RH=3.3,DRX0=-2.35,DRX1=-1.05,DRC=(DRX0+DRX1)/2,RIN=ZB-.07;
-const WX0=-15,WZ0=-10.6,WZ1=0,GW0=-7.0,GW1=-5.6,WH=3.6;
+const WX0=-15,WZ0=-10.6,WZ1=0,GW0=-7.0,GW1=-5.6,WH=3.6,KD0=-7.55,KD1=-6.25,KZE=9;   // KD: karaoke door in the game room's south wall
 // the card room sits behind the DJ corner's back wall, through an arch on the left of that wall (must match PK in server.js)
 const PX0=-.7,PX1=6.4,PZ0=-15.8,PH=3.4,PDX0=-.7,PDX1=.5,PDC=(PDX0+PDX1)/2,PIN=NZ2-.07,PTX=(PX0+PX1)/2,PTZ=-12.0;
-const zoneOf=(x,z)=>(x<XL&&z>WZ0&&z<WZ1)?'w':(x>POOL.x0&&z>POOL.z0)?'o':(x>DX1+.4&&z>ZF)?'g':(z<ZB&&x<RX1+.1)?'m':(x>NX&&(z<NZ2||(z<NZ&&x<NX2)))?'p':'b';
+const zoneOf=(x,z)=>(x<XL&&z>=WZ1&&z<KZE)?'k':(x<XL&&z>WZ0&&z<WZ1)?'w':(x>POOL.x0&&z>POOL.z0)?'o':(x>DX1+.4&&z>ZF)?'g':(z<ZB&&x<RX1+.1)?'m':(x>NX&&(z<NZ2||(z<NZ&&x<NX2)))?'p':'b';
 const brickTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#1b1411';g.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let c=-1;c<9;c++){const x=c*64+(r%2?32:0),y=r*32;g.fillStyle=`hsl(${16+Math.random()*10},${18+Math.random()*12}%,${17+Math.random()*9}%)`;g.fillRect(x+2,y+2,60,28)}for(let i=0;i<1600;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
 brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;
 const mBrick=std({map:brickTex,roughness:.95});
@@ -1198,7 +1216,7 @@ function wwall(x0,z0,x1,z1,y0=0,h=WH){const len=Math.hypot(x1-x0,z1-z0),t=concTe
 const WCX=(WX0+XL)/2,WCZ=(WZ0+WZ1)/2,WIN=XL-.07;
 {const ft=hbTex.clone();ft.needsUpdate=true;ft.wrapS=ft.wrapT=T.RepeatWrapping;ft.repeat.set(3,3);const f=new T.Mesh(new T.PlaneGeometry(XL-WX0,WZ1-WZ0),std({map:ft,roughness:.45,color:'#9a8a80'}));f.rotation.x=-Math.PI/2;f.position.set(WCX,.006,WCZ);scene.add(f);
  const c=new T.Mesh(new T.PlaneGeometry(XL-WX0,WZ1-WZ0),std({color:'#0c0b0a',roughness:.9}));c.rotation.x=Math.PI/2;c.position.set(WCX,WH,WCZ);scene.add(c)}
-wwall(WX0,WZ0,WX0,WZ1);wwall(WX0,WZ0,WIN,WZ0);wwall(WX0,WZ1,WIN,WZ1);wwall(WIN,WZ0,WIN,GW0);wwall(WIN,GW1,WIN,WZ1);wwall(WIN,GW0,WIN,GW1,2.5,WH-2.5);
+wwall(WX0,WZ0,WX0,WZ1);wwall(WX0,WZ0,WIN,WZ0);wwall(WX0,WZ1,KD0,WZ1);wwall(KD1,WZ1,WIN,WZ1);wwall(KD0,WZ1,KD1,WZ1,2.5,WH-2.5);wwall(WIN,WZ0,WIN,GW0);wwall(WIN,GW1,WIN,WZ1);wwall(WIN,GW0,WIN,GW1,2.5,WH-2.5);
 // neon strips running along the ceiling edge
 const neonP=std({color:'#000',emissive:new T.Color('#ff2a6d'),emissiveIntensity:1.8}),neonB=std({color:'#000',emissive:new T.Color('#05d9e8'),emissiveIntensity:1.6});
 box(XL-WX0-.2,.04,.04,neonP,WCX,WH-.15,WZ0+.08);box(XL-WX0-.2,.04,.04,neonB,WCX,WH-.15,WZ1-.08);box(.04,.04,WZ1-WZ0-.2,neonB,WX0+.08,WH-.15,WCZ);
@@ -1269,6 +1287,75 @@ const partyL=pl('#6a5aff',0,16,0,4,Q(700));
 function drawScreen(t){drawProj(t)}
 // ---- lights: every lamp above is kept as data and only the 8 that matter where you stand are live, so phones shade
 // 8 lights instead of 17, and nothing recompiles when you walk from room to room (the count never changes).
+// ---- Karaoke 419: a large sound-proofed room south of the west wing (door in the game room's south wall).
+// Velvet sofas in a U facing a 5 m screen over a low stage, acoustic foam walls, a disco ball and colour-washed lights.
+// The screen in the room shows who is singing and what's next; the song itself (with lyrics) plays large on your screen.
+const KX0=WX0,KX1=XL,KZ0=WZ1,KZ1=KZE,KH=WH,KCX=(KX0+KX1)/2,KCZ=(KZ0+KZ1)/2;
+{const foam=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#1b1220';g.fillRect(0,0,w,h);const n=4,s=w/n;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=(i+j)%2,gr=g.createLinearGradient(i*s,j*s,i*s+(v?s:0),j*s+(v?0:s));gr.addColorStop(0,'rgba(255,255,255,.05)');gr.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=gr;g.fillRect(i*s+3,j*s+3,s-6,s-6);
+   g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;for(let k=1;k<4;k++){g.beginPath();if(v){g.moveTo(i*s+k*s/4,j*s+4);g.lineTo(i*s+k*s/4,j*s+s-4)}else{g.moveTo(i*s+4,j*s+k*s/4);g.lineTo(i*s+s-4,j*s+k*s/4)}g.stroke()}}});
+ foam.wrapS=foam.wrapT=T.RepeatWrapping;
+ const carpet=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#160b17';g.fillRect(0,0,w,h);g.strokeStyle='rgba(201,150,63,.22)';g.lineWidth=2;for(let i=-1;i<3;i++){g.beginPath();g.moveTo(i*w/2,0);g.lineTo(i*w/2+w/2,h/2);g.lineTo(i*w/2,h);g.stroke();g.beginPath();g.moveTo(i*w/2+w/2,0);g.lineTo(i*w/2,h/2);g.lineTo(i*w/2+w/2,h);g.stroke()}
+  for(let i=0;i<900;i++){g.fillStyle=`rgba(${Math.random()<.5?90:20},0,${Math.random()<.5?60:30},.12)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+ carpet.wrapS=carpet.wrapT=T.RepeatWrapping;carpet.repeat.set((KX1-KX0)/2.2,(KZ1-KZ0)/2.2);
+ const f=new T.Mesh(new T.PlaneGeometry(KX1-KX0,KZ1-KZ0),std({map:carpet,roughness:.95}));f.rotation.x=-Math.PI/2;f.position.set(KCX,.006,KCZ);scene.add(f);
+ const c=new T.Mesh(new T.PlaneGeometry(KX1-KX0,KZ1-KZ0),std({color:'#07060a',roughness:.9}));c.rotation.x=Math.PI/2;c.position.set(KCX,KH,KCZ);scene.add(c);
+ // foam on every inner face (the shared walls get their own inner skin so nothing shows through)
+ const fw=(x0,z0,x1,z1,ry)=>{const len=Math.hypot(x1-x0,z1-z0),t=foam.clone();t.needsUpdate=true;t.repeat.set(len/1.2,KH/1.2);const m=new T.Mesh(new T.PlaneGeometry(len,KH),std({map:t,roughness:1}));m.position.set((x0+x1)/2,KH/2,(z0+z1)/2);m.rotation.y=ry;scene.add(m)};
+ fw(KX0+.02,KZ0,KX0+.02,KZ1,Math.PI/2);fw(KX1-.03,KZ0,KX1-.03,KZ1,-Math.PI/2);fw(KX0,KZ1-.02,KX1,KZ1-.02,Math.PI);
+ fw(KX0,KZ0+.05,KD0,KZ0+.05,0);fw(KD1,KZ0+.05,KX1,KZ0+.05,0);
+ {const m=new T.Mesh(new T.PlaneGeometry(KD1-KD0,KH-2.5),std({map:foam,roughness:1}));m.position.set((KD0+KD1)/2,2.5+(KH-2.5)/2,KZ0+.05);scene.add(m)}
+ // outer shell (north and west), so the room reads as solid from the garden side too
+ wwall(KX0,KZ0,KX0,KZ1);wwall(KX0,KZ1,KX1,KZ1);
+ // neon line around the ceiling
+ const nM=std({color:'#000',emissive:new T.Color('#ff2fa0'),emissiveIntensity:1.6}),nC=std({color:'#000',emissive:new T.Color('#33d6ff'),emissiveIntensity:1.4});
+ box(KX1-KX0-.2,.035,.035,nM,KCX,KH-.12,KZ1-.1);box(.035,.035,KZ1-KZ0-.2,nC,KX1-.1,KH-.12,KCZ);box(KX1-KX0-.2,.035,.035,nC,KCX,KH-.12,KZ0+.12)}
+// the screen: 5.2 × 2.9 m on the west wall, LED frame, speakers each side, a low stage with two mic stands
+const kScrTex=canvasTex(1024,576,()=>{});kScrTex.anisotropy=8;
+{const sx=KX0+.08,sz=KCZ;box(.08,3.15,5.5,mBlack,sx,2.05,sz);
+ const m=new T.Mesh(new T.PlaneGeometry(5.2,2.92),std({map:kScrTex,emissive:new T.Color('#ffffff'),emissiveMap:kScrTex,emissiveIntensity:.95,roughness:.4}));m.position.set(sx+.05,2.05,sz);m.rotation.y=Math.PI/2;scene.add(m);
+ const led=std({color:'#000',emissive:new T.Color('#33d6ff'),emissiveIntensity:1.8});box(.03,.03,5.5,led,sx+.06,3.64,sz);box(.03,.03,5.5,led,sx+.06,.47,sz);
+ for(const dz of[-3.35,3.35]){box(.5,1.3,.55,std({color:'#121014',roughness:.6}),sx+.3,.87,sz+dz);for(const y of[.55,1.15]){const s=cyl(.15,.15,.03,std({color:'#26222a',roughness:.4,metalness:.4}),sx+.56,y,sz+dz,20);s.rotation.z=Math.PI/2}}
+ const stage=std({color:'#14101a',roughness:.4,metalness:.2});box(2.2,.22,5.6,stage,KX0+1.1,.11,sz);box(.03,.03,5.6,nM2(),KX0+2.21,.2,sz);
+ for(const dz of[-.9,.9]){const x=KX0+1.6,z=sz+dz;cyl(.012,.012,1.35,mBlack,x,.22+.67,z,6);cyl(.12,.14,.02,mBlack,x,.23,z,16);const mic=cyl(.022,.016,.17,std({color:'#1a1a1a',roughness:.3,metalness:.8}),x,1.62,z+.04,10);mic.rotation.x=.5;
+  const head=new T.Mesh(new T.SphereGeometry(.033,12,8),std({color:'#9a9aa0',roughness:.35,metalness:1}));head.position.set(x,1.7,z+.09);scene.add(head)}}
+function nM2(){return std({color:'#000',emissive:new T.Color('#ff2fa0'),emissiveIntensity:1.5})}
+// neon sign on the north wall
+{const t=canvasTex(1024,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.font='italic 700 120px "Playfair Display",Georgia,serif';g.shadowColor='#ff2fa0';g.shadowBlur=30;g.fillStyle='#ffd1ec';g.fillText('Karaoke 419',w/2,h/2-10);g.shadowBlur=60;g.fillText('Karaoke 419',w/2,h/2-10)});
+ const m=new T.Mesh(new T.PlaneGeometry(3.6,.9),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.position.set(KCX+.6,2.75,KZ1-.06);m.rotation.y=Math.PI;scene.add(m)}
+// U of velvet sofas facing the screen, low tables in between
+const mVel=std({color:'#4a1430',roughness:.85}),mVelD=std({color:'#33101f',roughness:.9}),mPipe=std({color:'#c9963f',roughness:.3,metalness:1});
+function kSofa(ids,x0,z0,x1,z1,face){const len=Math.hypot(x1-x0,z1-z0),g=new T.Group();g.position.set((x0+x1)/2,0,(z0+z1)/2);g.rotation.y=face;scene.add(g);
+ const add=(w,h,d,m,x,y,z)=>{const k=new T.Mesh(new T.BoxGeometry(w,h,d),m);k.position.set(x,y,z);g.add(k);return k};
+ add(len+.3,.3,.85,mVelD,0,.15,0);add(len+.3,.62,.2,mVel,0,.62,-.34);add(.18,.36,.85,mVel,-(len+.3)/2+.09,.48,0);add(.18,.36,.85,mVel,(len+.3)/2-.09,.48,0);add(len+.32,.02,.02,mPipe,0,.93,-.24);
+ ids.forEach((id,i)=>{const t=(i+.5)/ids.length-.5,lx=t*len;add(len/ids.length-.04,.12,.62,mVel,lx,.36,.05);
+  const wp=new T.Vector3(lx,0,.08).applyAxisAngle(new T.Vector3(0,1,0),face).add(g.position);SPOTS.push({id,x:wp.x,z:wp.z,ry:face,y:.44,place:'Karaoke'})});
+ const hw=(len+.3)/2,hd=.45,cs=Math.abs(Math.cos(face)),sn=Math.abs(Math.sin(face)),ex=hw*cs+hd*sn,ez=hw*sn+hd*cs;colliders.push({x0:g.position.x-ex,x1:g.position.x+ex,z0:g.position.z-ez,z1:g.position.z+ez,zn:'k'})}
+kSofa(['R1','R2','R3','R4'],KX1-.75,KCZ-1.9,KX1-.75,KCZ+1.9,-Math.PI/2);
+kSofa(['R5','R6','R7','R8'],KCX-1.2,KZ1-.7,KCX+1.8,KZ1-.7,Math.PI);
+kSofa(['R9','R10','R11','R12'],KCX-1.2,KZ0+.75,KCX+1.8,KZ0+.75,0);
+{const tm=std({color:'#0e0b0c',roughness:.15,metalness:.3});for(const [x,z,w,d] of[[KX1-2.1,KCZ,.9,2.4],[KCX+.3,KZ1-2.0,2.4,.8],[KCX+.3,KZ0+2.05,2.4,.8]]){box(w,.05,d,tm,x,.42,z);box(w-.1,.38,d-.1,mPipe,x,.2,z);colliders.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,zn:'k'})}}
+// disco ball, slow spin; two colour-wash lights that drift with the music
+const kBall=new T.Mesh(new T.SphereGeometry(.32,24,16),std({color:'#cfd3da',roughness:.08,metalness:1,flatShading:true}));kBall.position.set(KCX+.6,KH-.75,KCZ);scene.add(kBall);cyl(.006,.006,.45,mBlack,KCX+.6,KH-.22,KCZ,4);
+const kL1=new T.PointLight('#ff2fa0',1.6,9,2);kL1.position.set(KCX-1,2.6,KCZ-2);scene.add(kL1);
+const kL2=new T.PointLight('#33d6ff',1.6,9,2);kL2.position.set(KCX+1.5,2.6,KCZ+2);scene.add(kL2);
+const kL3=new T.PointLight('#ffb070',.9,7,2);kL3.position.set(KX1-1.6,2.4,KCZ);scene.add(kL3);
+// padded sliding door (west-wing side gets a sign)
+const kDoor=new T.Mesh(new T.BoxGeometry(KD1-KD0,2.45,.08),std({color:'#2a0f1c',roughness:.7}));kDoor.position.set((KD0+KD1)/2,1.225,KZ0);scene.add(kDoor);
+{const t=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#0d0a0c';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ff8fd0';g.font='700 54px "Playfair Display",Georgia,serif';g.fillText('KARAOKE',w/2,52);g.fillStyle='rgba(243,230,211,.75)';g.font='26px system-ui';g.fillText('phòng cách âm',w/2,100)});
+ const m=new T.Mesh(new T.PlaneGeometry(1.3,.32),std({map:t,emissive:new T.Color('#fff'),emissiveMap:t,emissiveIntensity:.6}));m.position.set((KD0+KD1)/2,2.75,KZ0-.07);m.rotation.y=Math.PI;scene.add(m)}
+// screen content: idle card, or who is singing and what's next
+function drawKScreen(){const c=kScrTex.image,g=c.getContext('2d'),w=c.width,h=c.height,K=KR.s;
+ const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#14061a');bg.addColorStop(1,'#04070f');g.fillStyle=bg;g.fillRect(0,0,w,h);
+ g.textAlign='center';g.textBaseline='middle';
+ if(!K||!K.cur){g.fillStyle='#ffd1ec';g.font='italic 700 92px "Playfair Display",Georgia,serif';g.fillText('Karaoke 419',w/2,h/2-60);g.fillStyle='rgba(243,230,211,.85)';g.font='36px system-ui';g.fillText('Bấm "Chọn bài" để hát',w/2,h/2+40);g.font='26px system-ui';g.fillStyle='rgba(243,230,211,.55)';g.fillText('Phòng cách âm · bên ngoài không nghe thấy',w/2,h/2+100)}
+ else{g.fillStyle='rgba(255,143,208,.9)';g.font='600 30px system-ui';g.fillText('ĐANG HÁT',w/2,90);g.fillStyle='#fff';g.font='700 58px "Be Vietnam Pro",system-ui';const t=K.cur.title.length>34?K.cur.title.slice(0,33)+'…':K.cur.title;g.fillText(t,w/2,175);
+  g.fillStyle='#ffd1ec';g.font='italic 600 46px "Playfair Display",Georgia,serif';g.fillText('🎤 '+K.cur.by,w/2,255);
+  const p=K.cur.dur?Math.min(1,(Date.now()-K.cur.start)/1000/K.cur.dur):0;g.fillStyle='rgba(255,255,255,.15)';g.fillRect(160,305,w-320,8);g.fillStyle='#33d6ff';g.fillRect(160,305,(w-320)*Math.max(0,p),8);
+  g.fillStyle='rgba(243,230,211,.6)';g.font='600 26px system-ui';g.fillText('TIẾP THEO',w/2,370);g.font='32px system-ui';g.fillStyle='rgba(243,230,211,.9)';
+  (K.queue.slice(0,3)).forEach((q,i)=>{const s=(q.title.length>40?q.title.slice(0,39)+'…':q.title)+' · '+q.by;g.fillText(s,w/2,420+i*48)});if(!K.queue.length){g.fillText('— còn trống, chọn bài đi —',w/2,420)}}
+ kScrTex.needsUpdate=true}
+
 const VL=[];scene.traverse(o=>{if(o.isPointLight)VL.push(o)});for(const l of VL){scene.remove(l);const z=zoneOf(l.position.x,l.position.z);l.userData.zn=z==='o'?'g':z}
 const SLOTS=[...Array(8)].map(()=>{const l=new T.PointLight('#000000',0,1,2);scene.add(l);return l});
 let slotPick=[],slotT=-1e9;
@@ -1367,7 +1454,9 @@ function spawn(){me.x=me.tx=(DX0+DX1)/2+(Math.random()-.5)*.8;me.z=me.tz=VF-1.4+
 const R=.3;
 let myPass=false;const roomOK=()=>myRole==='owner'||myPass,inRm=a=>a.z<ZB&&a.x<RX1+.1,inPk=a=>zoneOf(a.x,a.z)==='p';
 function collide(a,staff){const zn=zoneOf(a.x,a.z);
- if(zn==='w'){a.x=Math.max(WX0+R+.1,a.x);a.z=Math.max(WZ0+R+.1,Math.min(WZ1-R-.1,a.z));if(!(a.z>GW0+.2&&a.z<GW1-.2))a.x=Math.min(a.x,XL-R-.1)}   // west wing, open to the bar at its door
+ const kDoorX=a.x>KD0+.2&&a.x<KD1-.2;
+ if(zn==='k'){a.x=Math.max(WX0+R+.1,Math.min(XL-R-.1,a.x));a.z=Math.min(KZE-R-.1,Math.max(kDoorX?WZ1-1:WZ1+R+.12,a.z))}   // karaoke: closed room, open only at its door
+ else if(zn==='w'){a.x=Math.max(WX0+R+.1,a.x);a.z=Math.max(WZ0+R+.1,Math.min(kDoorX?WZ1+1:WZ1-R-.1,a.z));if(!(a.z>GW0+.2&&a.z<GW1-.2))a.x=Math.min(a.x,XL-R-.1)}   // west wing, open to the bar at its door
  else if(zn==='o'){a.x=Math.min(POOL.x1-R-.3,a.x);a.z=Math.max(POOL.z0+R+.3,Math.min(POOL.z1-R-.3,a.z));if(!(a.z>PO0+.2&&a.z<PO1-.2))a.x=Math.max(a.x,POOL.x0+R+.1)}   // pool deck: hedges, open to the garden
  else if(zn==='g'){if(!(a.z>PO0+.2&&a.z<PO1-.2))a.x=Math.min(GX1-R-.1,a.x);a.z=Math.max(ZF+R+.1,Math.min(GZ1-R-.1,a.z));if(!(a.z>GD0+.2&&a.z<GD1-.2))a.x=Math.max(a.x,GX0+R+.1)}   // garden: fences, open to the hall at the side door
  else if(zn==='p'){a.x=Math.max(PX0+R+.1,Math.min(PX1-R-.1,a.x));a.z=Math.max(PZ0+R+.1,a.z);if(!(a.x>PDX0+.2&&a.x<PDX1-.2))a.z=Math.min(a.z,NZ2-R-.1)}   // card room: its front wall, open at the arch
@@ -1495,7 +1584,7 @@ function ensureCtx(){if(!actx){const C=window.AudioContext||window.webkitAudioCo
 for(const ev of['pointerdown','touchend','keydown'])addEventListener(ev,()=>{if(actx&&actx.state!=='running')actx.resume().catch(()=>{})},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().catch(()=>{})});
 const sendRtc=(to,data)=>sock&&sock.emit('rtc',{to,data});
-const sameSide=a=>!!a.rm===inRm(me);
+const az=a=>inRm(a)?'m':zoneOf(a.x,a.z)==='k'?'k':'o',sameSide=a=>(a.rm?'m':zoneOf(a.x,a.z)==='k'?'k':'o')===az(me);   // meeting room and karaoke are sound-proofed
 async function setLocal(pc){try{await pc.setLocalDescription()}catch(e){await pc.setLocalDescription(pc.signalingState==='have-remote-offer'?await pc.createAnswer():await pc.createOffer())}}   // older Safari
 function makePeer(id){let P=vpeers.get(id);if(P)return P;if(!HAS_RTC)return null;
  let pc;try{pc=new RTCPeerConnection({iceServers:ICE})}catch(e){return null}
@@ -1581,21 +1670,21 @@ function voiceTick(now){
  if(!started||!myId)return;
  if(now-vTick>500){vTick=now;
   // who should I be connected to: the closest people within range on my side of the meeting-room wall, plus anyone talking to the whole bar
-  const near=[...others.entries()].map(([id,a])=>[id,a,Math.hypot(a.x-me.x,a.z-me.z)]).filter(([id,a,d])=>sameSide(a)&&(d<V_NEAR||a.pa||paOn)).sort((x,y)=>x[2]-y[2]).slice(0,paOn?60:V_MAX);
+  const near=[...others.entries()].map(([id,a])=>[id,a,Math.hypot(a.x-me.x,a.z-me.z)]).filter(([id,a,d])=>sameSide(a)&&(d<V_NEAR||a.pa||paOn||az(me)==='k')).sort((x,y)=>x[2]-y[2]).slice(0,paOn?60:V_MAX);
   const want=new Set(near.map(n=>n[0]));
   if(micStream)for(const id of want)if(!vpeers.has(id))makePeer(id);
   for(const [id,P] of vpeers){const a=others.get(id);if(!a){closePeer(id,false);continue}if(!sameSide(a)){closePeer(id,true);continue}const d=Math.hypot(a.x-me.x,a.z-me.z);
    if(!want.has(id)&&d>V_FAR&&!a.pa&&!paOn){closePeer(id,true);continue}
    if(P.failed&&now-P.born>15000){closePeer(id,false)}}   // a dead link gets rebuilt from scratch
   // anyone talking near me whose direct link hasn't come up within 5 s is heard through the server instead
-  const sub=[];for(const [id,a] of others){const d=Math.hypot(a.x-me.x,a.z-me.z),hear=a.mic&&!a.vm&&sameSide(a)&&(d<V_NEAR||a.pa);
+  const sub=[];for(const [id,a] of others){const d=Math.hypot(a.x-me.x,a.z-me.z),hear=a.mic&&!a.vm&&sameSide(a)&&(d<V_NEAR||a.pa||az(me)==='k');
    if(!hear){a.vSince=0;continue}if(!a.vSince)a.vSince=now;if(p2pOk(id)){a.relay=false;continue}if(a.relay||now-a.vSince>5000||!HAS_RTC){a.relay=true;sub.push(id)}}
   for(const id of relayIn.keys())if(!sub.includes(id)&&now-relayIn.get(id).at>1500)relayDrop(id);
   const key=sub.sort().join(',');if(key!==relaySubKey){relaySubKey=key;sock.emit('vr:sub',sub)}
   if(actx&&actx.state!=='running'&&(vpeers.size||relayIn.size)&&!voiceTick.warned){voiceTick.warned=1;toast('Chạm vào màn hình để nghe giọng nói mọi người.')}}
  // volume and left/right by position; a muted speaker is silenced on every listener's side too
  const rx=-Math.cos(yaw),rz=Math.sin(yaw);
- const mix=(a,gainNode,panNode)=>{const dx=a.x-me.x,dz=a.z-me.z,d=Math.hypot(dx,dz);let vol=a.pa?1:clamp(1-(d-1.5)/5,0,1);if(a.vm||!sameSide(a))vol=0;gainNode.gain.setTargetAtTime(vol,actx.currentTime,.12);
+ const mix=(a,gainNode,panNode)=>{const dx=a.x-me.x,dz=a.z-me.z,d=Math.hypot(dx,dz);let vol=a.pa?1:clamp(1-(d-1.5)/5,0,1);if(az(me)==='k')vol=Math.max(vol,.75);if(a.vm||!sameSide(a))vol=0;gainNode.gain.setTargetAtTime(vol,actx.currentTime,.12);
   if(panNode)panNode.pan.setTargetAtTime(a.pa?0:clamp((dx*rx+dz*rz)/Math.max(d,.6),-1,1)*.75,actx.currentTime,.12);return vol};
  for(const [id,P] of vpeers){const a=others.get(id);if(!a||!P.gain)continue;const vol=mix(a,P.gain,P.pan);P.level=levelOf(P.an,P.buf);a.talking=vol>.02&&P.level>.02}
  for(const [id,R] of relayIn){const a=others.get(id);if(!a)continue;const vol=mix(a,R.gain,R.pan);const lv=levelOf(R.an,R.buf)/Math.max(vol,.05);a.talking=a.talking||(vol>.02&&lv>.02&&now-R.at<400)}
@@ -1645,7 +1734,7 @@ function renderDJ(){if(!$('#djp').classList.contains('open'))return;const c=musi
 let djT=0;
 function djTick(now){if(now-djT<500)return;djT=now;ambTick();
  const near=canDJ()&&(Math.hypot(me.x-DJX,me.z-DJZ)<3.2||Math.hypot(me.x-STX,me.z-STZ)<3.6);$('#djBtn').hidden=!near;if(!near&&$('#djp').classList.contains('open')&&!canDJ())$('#djp').classList.remove('open');
- if(yt&&ytReady&&music.cur&&!musicOff){const zn=zoneOf(me.x,me.z),d=Math.min(Math.hypot(me.x-DJX,me.z-DJZ),Math.hypot(me.x-STX,me.z-STZ));const k=clamp(1-(d-3)/22,.3,1)*(inRm(me)?.1:zn==='g'?.35:1);yt.setVolume(Math.round(music.vol*k));syncMusic(false)}}
+ if(yt&&ytReady&&music.cur&&!musicOff){const zn=zoneOf(me.x,me.z),d=Math.min(Math.hypot(me.x-DJX,me.z-DJZ),Math.hypot(me.x-STX,me.z-STZ));const k=clamp(1-(d-3)/22,.3,1)*(inRm(me)?.1:zn==='k'?.03:zn==='g'?.35:1);yt.setVolume(Math.round(music.vol*k));syncMusic(false)}}
 
 function setMusic(m){if(!m)return;clockSkew=m.now-Date.now();music=m;if(m.cur&&!musicOff&&started)loadYT();syncMusic(true)}
 // ---- F&B: the real 419 menu, seats, orders, the bar crew loop, glasses in hand
@@ -1835,6 +1924,7 @@ function actions(){const A=[],r=myRole,L=ORD.list;
  if(ROLE_OF.back(r)&&nearStore()){const low=Object.entries(ORD.stock).sort((a,b)=>a[1]-b[1])[0];if(low&&low[1]<ORD.max)A.push(['Bổ sung '+STOCK_NAME[low[0]].toLowerCase(),()=>refill(low[0])])}
  if(ROLE_OF.bar(r)&&inStaffArea()){const mine=L.find(o=>o.status==='making'&&o.makerId===myId);const nw=L.find(o=>o.type==='drink'&&o.status==='new');if(mine&&!MX)A.push(['Pha tiếp #'+mine.id,()=>openMix(mine)]);else if(nw&&!MX)A.push(['Nhận pha #'+nw.id,()=>claim(nw)])}
  if(ROLE_OF.run(r)&&!carry&&nearBar()){const rd=L.find(o=>o.status==='ready'&&!o.vip);if(rd)A.push(['Lấy món #'+rd.id,()=>pickup(rd)])}
+ if(zoneOf(me.x,me.z)==='k')A.push([KR.s&&KR.s.cur?'Chọn bài · '+(KR.s.queue.length+1)+' bài':'Chọn bài hát',openKara,1]);
  const atDoor=Math.hypot(me.x-DRC,me.z-ZB)<1.6;
  if(atDoor&&!inRm(me)&&!roomOK())A.push(['Phòng họp riêng',()=>toast('Phòng họp riêng của chủ quán. Chỉ khách được chủ quán mời mới vào được.'),1]);
  if(myRole==='owner'&&(inRm(me)||atDoor)&&!mySeat)A.push(['Mời khách vào phòng',()=>{$('#own').classList.add('open');renderPeople();$('#pPeople').scrollIntoView({block:'center'})},1]);
@@ -1861,7 +1951,7 @@ $('#cheersBtn').onclick=()=>{sock.emit('emote',{k:'cheers'});emoteAnim(me,'cheer
 const EMOTE=[['wave','👋','Vẫy tay',1.4],['dance','💃','Nhảy',4],['jump','🙌','Bật nhảy',1.3],['happy','😄','Vui',2],['laugh','😂','Cười',2],['clap','👏','Vỗ tay',2],
  ['bow','🙇','Cúi chào',1.8],['heart','❤️','Thả tim',2],['sad','😢','Buồn',2.6],['hug','🤗','Ôm',2.6],['lean','🥰','Kề đầu',3.2],['cheers','🥂','Cụng ly',1.4]];
 const EM=new Map(EMOTE.map(e=>[e[0],{ch:e[1],t:e[2],dur:e[3]}]));
-function partner(){let best=null,bd=1.9;for(const [id,a] of others){if(inRm(a)!==inRm(me))continue;const d=Math.hypot(a.x-me.x,a.z-me.z);if(d<bd){bd=d;best=id}}return best}
+function partner(){let best=null,bd=1.9;for(const [id,a] of others){if(!sameSide(a))continue;const d=Math.hypot(a.x-me.x,a.z-me.z);if(d<bd){bd=d;best=id}}return best}
 function doEmote(k){if(!started)return;let to=null;
  if(k==='hug'||k==='lean'){to=partner();if(!to){toast(k==='hug'?'Đứng sát một người rồi bấm Ôm.':'Đứng cạnh một người rồi bấm Kề đầu.');return}}
  if(k==='cheers'&&!me.holdK){toast('Gọi một ly rồi cụng với mọi người nhé.')}
@@ -2046,7 +2136,7 @@ $('#dartGo').onclick=throwDart;$('#dartC').onclick=throwDart;$('#dartX').onclick
 
 // ---- go to: quick travel between the rooms (a short fade, then you're there)
 const GOTO=[['Cửa vào',()=>(DX0+DX1)/2,()=>VF-1.4,Math.PI],['Quầy bar',()=>.2,()=>4,Math.PI/2],['Khu DJ',()=>3.3,()=>-4.9,Math.PI/2],['Phòng poker',()=>-.1,()=>-9.1,Math.PI],
- ['Phòng game',()=>-9.6,()=>-6.6,-Math.PI/2-.35],['Studio 419',()=>STU.x,()=>STU.z,Math.PI],['Khu vườn',()=>1.6,()=>12.6,Math.PI/2],['Hồ bơi',()=>10.6,()=>15.7,Math.PI/2],['Phòng họp',()=>DRC,()=>ZB-1.2,Math.PI,()=>roomOK()]];
+ ['Phòng game',()=>-9.6,()=>-6.6,-Math.PI/2-.35],['Studio 419',()=>STU.x,()=>STU.z,Math.PI],['Karaoke',()=>KX1-2.2,()=>KCZ-2.6,-Math.PI/2],['Khu vườn',()=>1.6,()=>12.6,Math.PI/2],['Hồ bơi',()=>10.6,()=>15.7,Math.PI/2],['Phòng họp',()=>DRC,()=>ZB-1.2,Math.PI,()=>roomOK()]];
 function renderGoto(){const box=$('#gotoL');box.textContent='';for(const [n,fx,fz,yw,ok] of GOTO){if(ok&&!ok())continue;const b=document.createElement('button');b.textContent=n;b.onclick=()=>travel(fx(),fz(),yw,n);box.append(b)}$('#gotoMap').textContent=mapOn?'Ẩn sơ đồ nhỏ':'Hiện sơ đồ nhỏ'}
 async function travel(x,z,yw,n){$('#goto').hidden=true;if(mySeat)stand();const f=$('#fade');f.classList.add('on');await sleep(260);me.x=me.tx=x;me.z=me.tz=z;yaw=yw;me.r=yw;camInit=false;
  if(me.smk&&zoneOf(x,z)!=='g'){me.setSmoke(false);sock.emit('smoke',false)}sock.emit('move',{x:+x.toFixed(2),z:+z.toFixed(2),r:+yw.toFixed(2)});await sleep(120);f.classList.remove('on');toast(n)}
@@ -2090,9 +2180,9 @@ function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(POOL.x1-WX0),
  mx.fillStyle='#3a1f14';mx.strokeStyle='rgba(243,230,211,.3)';mx.lineWidth=1;mx.font='600 '+Math.round(s*.75)+'px Be Vietnam Pro,sans-serif';mx.textAlign='center';mx.textBaseline='middle';
  for(const [id,py,w,d] of[['18',265,1.4,2.4],['17',582,1.4,2.4],['16',864,1.5,1.3],['15',1120,1.5,1.3],['14',1375,1.5,1.3]]){const cz=Q(py);mx.fillStyle='#5a2a18';mx.fillRect(X(TX-w/2),Y(cz-d/2),w*s,d*s);mx.fillStyle='#f3e6d3';mx.fillText(id,X(TX),Y(cz))}
  mx.fillStyle='#2a1a3a';mx.fillRect(X(DJX-.45),Y(DJZ-1.1),.9*s,2.2*s);mx.fillStyle='#ff8ac0';mx.fillText('DJ',X(DJX),Y(DJZ));
- mx.fillStyle='rgba(243,230,211,.6)';mx.fillText('KHO',X(3.6),Y(10.4));mx.fillText('Cửa',X((DX0+DX1)/2),Y(VF-.6));mx.fillStyle='rgba(232,201,138,.85)';mx.fillText('Phòng họp',X(RX0+1.6),Y(RZ0+.9));mx.fillStyle='rgba(15,90,52,.55)';mx.beginPath();mx.ellipse(X(PTX),Y(PTZ),PA*s,PB*s,0,0,7);mx.fill();mx.strokeStyle='rgba(62,207,110,.6)';mx.lineWidth=2;mx.strokeRect(X(PX0),Y(PZ0),(PX1-PX0)*s,(NZ2-PZ0)*s);mx.fillStyle='rgba(158,232,180,.9)';mx.fillText('Poker',X(PTX),Y(PZ0+.7));mx.fillStyle='rgba(40,70,30,.5)';mx.fillRect(X(GX0),Y(ZF),(GX1-GX0)*s,(GZ1-ZF)*s);mx.strokeStyle='rgba(150,200,120,.6)';mx.lineWidth=2;mx.strokeRect(X(GX0),Y(ZF),(GX1-GX0)*s,(GZ1-ZF)*s);mx.fillStyle='rgba(190,230,160,.95)';mx.fillText('Vườn',X((GX0+GX1)/2),Y((ZF+GZ1)/2));mx.fillStyle='rgba(30,60,70,.45)';mx.fillRect(X(POOL.x0),Y(POOL.z0),(POOL.x1-POOL.x0)*s,(POOL.z1-POOL.z0)*s);mx.fillStyle='rgba(42,212,255,.7)';mx.fillRect(X(PW.x0),Y(PW.z0),(PW.x1-PW.x0)*s,(PW.z1-PW.z0)*s);mx.fillStyle='#ff2a6d';mx.fillRect(X(STX-1.3),Y(STZ-3.6),2.6*s,7.2*s);mx.fillStyle='rgba(60,20,40,.5)';mx.fillRect(X(WX0),Y(WZ0),(XL-WX0)*s,(WZ1-WZ0)*s);mx.strokeStyle='rgba(255,42,109,.6)';mx.lineWidth=2;mx.strokeRect(X(WX0),Y(WZ0),(XL-WX0)*s,(WZ1-WZ0)*s);mx.fillStyle='#ffc2dc';mx.fillText('Game',X(WCX),Y(WZ0+2.5));mx.fillText('Studio',X(WCX),Y(WZ1-1.5));mx.fillStyle='#e8fbff';mx.fillText('Hồ bơi',X((PW.x0+PW.x1)/2),Y((PW.z0+PW.z1)/2));
+ mx.fillStyle='rgba(255,47,160,.12)';mx.fillRect(X(WX0),Y(WZ1),(XL-WX0)*s,(KZE-WZ1)*s);mx.fillStyle='rgba(255,143,208,.9)';mx.fillText('Karaoke',X(KCX),Y(KCZ));mx.fillStyle='rgba(243,230,211,.6)';mx.fillText('KHO',X(3.6),Y(10.4));mx.fillText('Cửa',X((DX0+DX1)/2),Y(VF-.6));mx.fillStyle='rgba(232,201,138,.85)';mx.fillText('Phòng họp',X(RX0+1.6),Y(RZ0+.9));mx.fillStyle='rgba(15,90,52,.55)';mx.beginPath();mx.ellipse(X(PTX),Y(PTZ),PA*s,PB*s,0,0,7);mx.fill();mx.strokeStyle='rgba(62,207,110,.6)';mx.lineWidth=2;mx.strokeRect(X(PX0),Y(PZ0),(PX1-PX0)*s,(NZ2-PZ0)*s);mx.fillStyle='rgba(158,232,180,.9)';mx.fillText('Poker',X(PTX),Y(PZ0+.7));mx.fillStyle='rgba(40,70,30,.5)';mx.fillRect(X(GX0),Y(ZF),(GX1-GX0)*s,(GZ1-ZF)*s);mx.strokeStyle='rgba(150,200,120,.6)';mx.lineWidth=2;mx.strokeRect(X(GX0),Y(ZF),(GX1-GX0)*s,(GZ1-ZF)*s);mx.fillStyle='rgba(190,230,160,.95)';mx.fillText('Vườn',X((GX0+GX1)/2),Y((ZF+GZ1)/2));mx.fillStyle='rgba(30,60,70,.45)';mx.fillRect(X(POOL.x0),Y(POOL.z0),(POOL.x1-POOL.x0)*s,(POOL.z1-POOL.z0)*s);mx.fillStyle='rgba(42,212,255,.7)';mx.fillRect(X(PW.x0),Y(PW.z0),(PW.x1-PW.x0)*s,(PW.z1-PW.z0)*s);mx.fillStyle='#ff2a6d';mx.fillRect(X(STX-1.3),Y(STZ-3.6),2.6*s,7.2*s);mx.fillStyle='rgba(60,20,40,.5)';mx.fillRect(X(WX0),Y(WZ0),(XL-WX0)*s,(WZ1-WZ0)*s);mx.strokeStyle='rgba(255,42,109,.6)';mx.lineWidth=2;mx.strokeRect(X(WX0),Y(WZ0),(XL-WX0)*s,(WZ1-WZ0)*s);mx.fillStyle='#ffc2dc';mx.fillText('Game',X(WCX),Y(WZ0+2.5));mx.fillText('Studio',X(WCX),Y(WZ1-1.5));mx.fillStyle='#e8fbff';mx.fillText('Hồ bơi',X((PW.x0+PW.x1)/2),Y((PW.z0+PW.z1)/2));
  const carry=ORD.list.find(o=>o.status==='carrying'&&o.runnerId===myId);
- for(const [id,a] of others){if(inRm(a)!==inRm(me))continue;const st=isStaffRole(a.role);mx.fillStyle=st?ROLE[a.role].c:a.color;mx.beginPath();mx.arc(X(a.x),Y(a.z),st?4:3.2,0,7);mx.fill();if(carry&&carry.by===id){mx.strokeStyle='#e9a54a';mx.lineWidth=2;mx.beginPath();mx.arc(X(a.x),Y(a.z),8,0,7);mx.stroke()}}
+ for(const [id,a] of others){if(!sameSide(a))continue;const st=isStaffRole(a.role);mx.fillStyle=st?ROLE[a.role].c:a.color;mx.beginPath();mx.arc(X(a.x),Y(a.z),st?4:3.2,0,7);mx.fill();if(carry&&carry.by===id){mx.strokeStyle='#e9a54a';mx.lineWidth=2;mx.beginPath();mx.arc(X(a.x),Y(a.z),8,0,7);mx.stroke()}}
  if(npc.g.visible){mx.fillStyle=ROLE.bartender.c;mx.beginPath();mx.arc(X(npc.x),Y(npc.z),3.5,0,7);mx.fill()}
  const r=me.r,px=X(me.x),pz=Y(me.z);mx.fillStyle='#e9a54a';mx.beginPath();mx.moveTo(px+Math.sin(r)*8,pz+Math.cos(r)*8);mx.lineTo(px+Math.sin(r+2.5)*5,pz+Math.cos(r+2.5)*5);mx.lineTo(px+Math.sin(r-2.5)*5,pz+Math.cos(r-2.5)*5);mx.fill()}
 // ---- meeting room: the door opens for the owner and invited guests, the lamp says whether you may go in
@@ -2137,7 +2227,7 @@ function ambSchedule(){const beat=60/72/2;   // 72 bpm, eighth notes
   AMB.t+=beat;AMB.step++}}
 function ambTick(){const want=started&&!musicOff&&!music.cur&&ambVol>0&&!!actx&&actx.state==='running';
  if(want&&!AMB.on)ambStart();else if(!want&&AMB.on)ambStop();
- if(AMB.on){const d=Math.hypot(me.x-DJX,me.z-DJZ),gd=zoneOf(me.x,me.z)==='g',k=Math.max(.15,Math.min(1,1-(d-2.5)/13))*(inRm(me)?.22:gd?.3:zoneOf(me.x,me.z)==='o'?0:1);AMB.master.gain.setTargetAtTime(1.5*(ambVol/100)*k,actx.currentTime,.4);AMB.bus.frequency.setTargetAtTime(inRm(me)?320:gd?650:1500,actx.currentTime,.3)}
+ if(AMB.on){const d=Math.hypot(me.x-DJX,me.z-DJZ),gd=zoneOf(me.x,me.z)==='g',k=Math.max(.15,Math.min(1,1-(d-2.5)/13))*(inRm(me)?.22:gd?.3:zoneOf(me.x,me.z)==='o'||zoneOf(me.x,me.z)==='k'?0:1);AMB.master.gain.setTargetAtTime(1.5*(ambVol/100)*k,actx.currentTime,.4);AMB.bus.frequency.setTargetAtTime(inRm(me)?320:gd?650:1500,actx.currentTime,.3)}
  renderNP()}
 
 // ---- invite friends: the phone's share sheet, or copy the link
@@ -2179,6 +2269,46 @@ $('#lookSum').textContent=lookSum();requestAnimationFrame(()=>pvMount($('#pvSlot
 $('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);store.set('419look',JSON.stringify(myLook));
  me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
  if(sock&&sock.connected)join()};
+
+// ---- Karaoke: song search and queue, the song playing big on your screen while you're in the room
+const KR={s:null,yt:null,ready:false,vid:null,durSent:null,open:false,mini:false,busy:false};
+const inKara=()=>zoneOf(me.x,me.z)==='k';
+function krRender(){const K=KR.s,ins=inKara();drawKScreen();
+ const v=$('#kv');v.hidden=!(ins&&K&&K.cur);v.classList.toggle('mini',KR.mini);if(K&&K.cur){$('#kvT').textContent=K.cur.title;$('#kvBy').textContent='🎤 '+K.cur.by}
+ $('#krSkip').hidden=!(K&&K.cur&&(K.cur.byId===myId||myRole==='owner'||isStaffRole(myRole)));
+ const q=$('#krQ');q.innerHTML='';if(K){if(K.cur){const li=document.createElement('li');li.className='now';li.innerHTML='<b>Đang hát</b><span></span>';li.querySelector('span').textContent=K.cur.title+' · '+K.cur.by;q.appendChild(li)}
+  K.queue.forEach((x,i)=>{const li=document.createElement('li');li.innerHTML='<b>'+(i+1)+'</b><span></span>';li.querySelector('span').textContent=x.title+' · '+x.by;if(x.byId===myId||myRole==='owner'){const b=document.createElement('button');b.className='mini';b.textContent='Bỏ';b.onclick=()=>sock.emit('kr:remove',i);li.appendChild(b)}q.appendChild(li)})}
+ if(!q.children.length)q.innerHTML='<li class="muted">Chưa có bài nào. Tìm bài và bấm Hát.</li>'}
+function krPlayer(){if(KR.yt||!window.YT||!YT.Player)return;KR.yt=new YT.Player('kvBox',{width:640,height:360,playerVars:{playsinline:1,controls:0,disablekb:1,modestbranding:1,rel:0,fs:0,iv_load_policy:3,cc_load_policy:0},
+ events:{onReady:()=>{KR.ready=true;krSync()},onStateChange:e=>{const vid=KR.vid;if(e.data===YT.PlayerState.PLAYING&&vid&&KR.durSent!==vid){const d=KR.yt.getDuration();if(d>0){KR.durSent=vid;sock.emit('kr:dur',{vid,dur:d})}}
+  if(e.data===YT.PlayerState.ENDED&&vid)sock.emit('kr:ended',{vid})},onError:()=>{if(KR.vid)sock.emit('kr:error',{vid:KR.vid})}}})}
+// only people in the room load and hear the song; everyone in the room is on the same second
+function krSync(){const K=KR.s,ins=inKara();if(!ins||!K||!K.cur){if(KR.yt&&KR.ready&&KR.vid){try{KR.yt.stopVideo()}catch(e){}KR.vid=null}return}
+ if(!KR.yt){loadYT();const w=()=>{if(window.YT&&YT.Player){krPlayer()}else setTimeout(w,300)};w();return}if(!KR.ready)return;
+ const pos=Math.max(0,(serverNow()-K.cur.start)/1000);
+ if(KR.vid!==K.cur.vid){KR.vid=K.cur.vid;KR.yt.loadVideoById({videoId:K.cur.vid,startSeconds:pos});KR.yt.setVolume(100);return}
+ const st=KR.yt.getPlayerState();if(st!==YT.PlayerState.PLAYING&&st!==YT.PlayerState.BUFFERING)KR.yt.playVideo();
+ else if(Math.abs(KR.yt.getCurrentTime()-pos)>2.5)KR.yt.seekTo(pos,true)}
+sock.on('kr',s=>{KR.s=s;krRender();krSync()});
+let krWas=false,krT=0;
+function karaTick(now){const ins=inKara();
+ // door slides open when someone is near it; ball turns; washes drift
+ const nearDoor=Math.abs(me.x-(KD0+KD1)/2)<1.4&&Math.abs(me.z-KZ0)<1.6||[...others.values()].some(a=>Math.abs(a.x-(KD0+KD1)/2)<1.4&&Math.abs(a.z-KZ0)<1.6);
+ kDoor.position.x+=(((KD0+KD1)/2+(nearDoor?KD1-KD0-.1:0))-kDoor.position.x)*.15;kBall.rotation.y=now/2600;
+ const t=now/1000;kL1.position.set(KCX-1+Math.sin(t*.7)*2.2,2.6,KCZ+Math.cos(t*.5)*2.5);kL2.position.set(KCX+1+Math.cos(t*.6)*2.2,2.6,KCZ+Math.sin(t*.8)*2.5);kL1.color.setHSL((.9+Math.sin(t*.13)*.06)%1,1,.55);kL2.color.setHSL(.53+Math.sin(t*.17)*.06,1,.55);
+ if(ins!==krWas){krWas=ins;krRender();krSync();if(ins&&started)toast('Karaoke 419 · Phòng cách âm, bên ngoài không nghe thấy');if(!ins)$('#krP').hidden=true}
+ if(now-krT>1000){krT=now;if(KR.s&&KR.s.cur)drawKScreen();if(ins)krSync()}}
+function openKara(){$('#krP').hidden=false;krRender();setTimeout(()=>$('#krIn').focus(),50)}
+$('#krX').onclick=()=>$('#krP').hidden=true;
+$('#kvMin').onclick=()=>{KR.mini=!KR.mini;$('#kvMin').textContent=KR.mini?'Phóng to':'Thu nhỏ';krRender()};
+$('#krSkip').onclick=()=>sock.emit('kr:skip');
+$('#krF').onsubmit=e=>{e.preventDefault();const q=$('#krIn').value.trim();if(!q||KR.busy)return;const R=$('#krR');
+ if(/youtu\.?be|^[A-Za-z0-9_-]{11}$/.test(q)){KR.busy=true;sock.emit('kr:add',{url:q},r=>{KR.busy=false;if(r&&r.error)return toast(r.error);toast('Đã thêm: '+r.title);$('#krIn').value=''});return}
+ KR.busy=true;R.innerHTML='<li class="muted">Đang tìm…</li>';sock.emit('kr:search',q,r=>{KR.busy=false;R.innerHTML='';if(!r||r.error||!r.items||!r.items.length){R.innerHTML='<li class="muted">'+((r&&r.error)||'Không tìm thấy. Thử tên khác, hoặc dán link YouTube.')+'</li>';return}
+  for(const it of r.items){const li=document.createElement('li');li.innerHTML='<img alt=""><span><b></b><small></small></span>';li.querySelector('img').src='https://i.ytimg.com/vi/'+it.vid+'/mqdefault.jpg';li.querySelector('b').textContent=it.title;li.querySelector('small').textContent=it.len||'';
+   const b=document.createElement('button');b.className='mini';b.textContent='Hát';b.onclick=()=>{b.disabled=true;sock.emit('kr:add',{vid:it.vid,title:it.title},x=>{if(x&&x.error){b.disabled=false;return toast(x.error)}b.textContent='Đã thêm';toast('Đã vào hàng chờ: '+it.title)})};li.appendChild(b);R.appendChild(li)}})};
+
+sock.on('announceK',t=>{if(inKara())toast(t)});drawKScreen();
 
 // ---- lucky wheel: sponsor countdown pill at the top, a details card, the spinning wheel synced to the server's draw
 const LK={s:null,joined:false,img:null,shown:0};
@@ -2308,14 +2438,16 @@ const v=new T.Vector3();let last=performance.now(),scrT=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  let fx=-mv.y,sx=mv.x;if(keys.KeyW||keys.ArrowUp)fx=1;if(keys.KeyS||keys.ArrowDown)fx=-1;if(keys.KeyA)sx=-1;if(keys.KeyD)sx=1;if(keys.ArrowLeft)yaw+=dt*2;if(keys.ArrowRight)yaw-=dt*2;
  const mag=Math.min(1,Math.hypot(fx,sx)),run=keys.ShiftLeft||keys.ShiftRight;
- if(started&&mag>.08){const sp=(run?4:2.8)*mag*(inWater(me.x,me.z)?.55:1),fwdX=Math.sin(yaw),fwdZ=Math.cos(yaw);me.x+=(fwdX*fx-fwdZ*sx)*sp*dt;me.z+=(fwdZ*fx+fwdX*sx)*sp*dt;me.r=Math.atan2(fwdX*fx-fwdZ*sx,fwdZ*fx+fwdX*sx);collide(me,isStaffRole(myRole));me.walk=1}else me.walk=0;
+ if(started&&mag>.08){const sp=(run?4:2.8)*mag*(inWater(me.x,me.z)?.55:1),fwdX=Math.sin(yaw),fwdZ=Math.cos(yaw),pz0=zoneOf(me.x,me.z),px0=me.x,pzz=me.z;me.x+=(fwdX*fx-fwdZ*sx)*sp*dt;me.z+=(fwdZ*fx+fwdX*sx)*sp*dt;me.r=Math.atan2(fwdX*fx-fwdZ*sx,fwdZ*fx+fwdX*sx);collide(me,isStaffRole(myRole));
+  // the karaoke walls are solid: you only cross between it and the game room at its door, never into the bar
+  {const z1=zoneOf(me.x,me.z);if(pz0!==z1&&(pz0==='k'||z1==='k')&&!((pz0==='w'||z1==='w')&&me.x>KD0+.2&&me.x<KD1-.2)){me.x=px0;me.z=pzz}}me.walk=1}else me.walk=0;
  me.g.position.set(me.x,me.walk?Math.abs(Math.sin(now*.012))*.04:0,me.z);me.g.rotation.y=me.r;me.g.visible=!atPoker();
  if(sock&&started&&myId&&now-lastSent>90){const k=me.x.toFixed(2)+','+me.z.toFixed(2)+','+me.r.toFixed(2);if(k!==sentKey){sock.emit('move',{x:+me.x.toFixed(2),z:+me.z.toFixed(2),r:+me.r.toFixed(2)});sentKey=k}lastSent=now}
  for(const a of others.values()){const k=Math.min(1,dt*8),moving=Math.hypot(a.tx-a.x,a.tz-a.z)>.02;a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;let dr=a.tr-a.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));a.r+=dr*k;a.g.position.set(a.x,moving?Math.abs(Math.sin(now*.012+a.bob))*.04:0,a.z);a.g.rotation.y=a.r}
  fnbTick(now);qualityTick(now);smokeTick(now,dt);cricketTick(now);poolShowTick(now,dt);poolBeatTick();arcadeTick(now);if(mapOn&&now-mapT>250){mapT=now;drawMap()}
  const seated=!!mySeat,dist=seated?2.4:(innerWidth<innerHeight?4.2:3.6),pt=pitch,cyw=seated?yaw+.6:yaw;let cx=me.x-Math.sin(cyw)*dist*Math.cos(pt),cz=me.z-Math.cos(cyw)*dist*Math.cos(pt),cy=seated?2.0:1.55+Math.sin(pt)*dist;
  const atPk=atPoker();if(atPk){const dx=mySeat.x-PTX,dz=mySeat.z-PTZ,L=Math.hypot(dx,dz)||1,tall=innerWidth<innerHeight;cx=mySeat.x+dx/L*(tall?1.25:.9);cz=mySeat.z+dz/L*(tall?1.25:.9);cy=tall?3.9:2.7}
- if(zoneOf(me.x,me.z)==='w'){cx=Math.max(WX0+.25,Math.min(me.x>XL-1.2&&me.z>GW0-.3&&me.z<GW1+.3?XL+1.5:XL-.25,cx));cz=Math.max(WZ0+.25,Math.min(WZ1-.25,cz));cy=Math.min(WH-.2,cy)}else if(zoneOf(me.x,me.z)==='o'){cx=Math.max(cz>PO0-.4&&cz<PO1+.4?GX1-3:POOL.x0+.3,Math.min(POOL.x1-.5,cx));cz=Math.max(POOL.z0+.4,Math.min(POOL.z1-.4,cz));cy=Math.max(inWater(me.x,me.z)?.9:.6,Math.min(7,cy))}else if(zoneOf(me.x,me.z)==='g'){cx=Math.max(GX0+.2,Math.min(GX1-.2,cx));cz=Math.max(ZF+.3,Math.min(GZ1-.2,cz));cy=Math.min(5,cy)}else if(inPk(me)){cx=Math.max(PX0+.25,Math.min(PX1-.25,cx));cz=Math.max(PZ0+.25,Math.min(me.z>NZ2-.3?NZ:NZ2-.3,cz));cy=Math.min(PH-.2,cy)}else if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else if(me.z>ZF){cx=Math.max(DX0-.4+.2,Math.min(GX0-.2,cx));if(!(cx>DX0+.1&&cx<DX1-.1))cz=Math.max(ZF+.2,cz);cz=Math.min(VF-.2,cz);cy=Math.min(H*.8-.15,cy)}   // entrance hall
+ if(zoneOf(me.x,me.z)==='k'){cx=Math.max(WX0+.25,Math.min(XL-.25,cx));cz=Math.max(me.x>KD0-.3&&me.x<KD1+.3&&me.z<WZ1+1.2?WZ1-1.5:WZ1+.25,Math.min(KZE-.25,cz));cy=Math.min(WH-.2,cy)}else if(zoneOf(me.x,me.z)==='w'){cx=Math.max(WX0+.25,Math.min(me.x>XL-1.2&&me.z>GW0-.3&&me.z<GW1+.3?XL+1.5:XL-.25,cx));cz=Math.max(WZ0+.25,Math.min(WZ1-.25,cz));cy=Math.min(WH-.2,cy)}else if(zoneOf(me.x,me.z)==='o'){cx=Math.max(cz>PO0-.4&&cz<PO1+.4?GX1-3:POOL.x0+.3,Math.min(POOL.x1-.5,cx));cz=Math.max(POOL.z0+.4,Math.min(POOL.z1-.4,cz));cy=Math.max(inWater(me.x,me.z)?.9:.6,Math.min(7,cy))}else if(zoneOf(me.x,me.z)==='g'){cx=Math.max(GX0+.2,Math.min(GX1-.2,cx));cz=Math.max(ZF+.3,Math.min(GZ1-.2,cz));cy=Math.min(5,cy)}else if(inPk(me)){cx=Math.max(PX0+.25,Math.min(PX1-.25,cx));cz=Math.max(PZ0+.25,Math.min(me.z>NZ2-.3?NZ:NZ2-.3,cz));cy=Math.min(PH-.2,cy)}else if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else if(me.z>ZF){cx=Math.max(DX0-.4+.2,Math.min(GX0-.2,cx));if(!(cx>DX0+.1&&cx<DX1-.1))cz=Math.max(ZF+.2,cz);cz=Math.min(VF-.2,cz);cy=Math.min(H*.8-.15,cy)}   // entrance hall
  else{cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy);
   if(cx>NX){if(cx<NX2)cz=Math.max(cz,NZ+.25);else cz=Math.max(cz,NZ2+.25)}                     // don't look through the back walls of the DJ corner
   if(cz>ZF-.2&&!(cx>DX0+.1&&cx<DX1-.1))cz=ZF-.2}
@@ -2323,7 +2455,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!camInit){cam.position.set(cx,cy,cz);camInit=true}else cam.position.lerp(v.set(cx,cy,cz),Math.min(1,dt*10));(atPk?(innerWidth<innerHeight?cam.lookAt(PTX+(mySeat.x-PTX)*.25,-1.1,PTZ+(mySeat.z-PTZ)*.25):cam.lookAt(PTX+(mySeat.x-PTX)*.3,.2,PTZ+(mySeat.z-PTZ)*.3)):mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(me.x,1.3,me.z));
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
- voiceTick(now);djTick(now);lightTick(now);gfxTick(now);xmasTick(now);
+ voiceTick(now);djTick(now);lightTick(now);gfxTick(now);xmasTick(now);karaTick(now);
  renderer.render(scene,cam);
  const hw=innerWidth/2,hh=innerHeight/2;
  me.mic=micOn;const oz=z=>z==='o'?'g':z,myZ=oz(zoneOf(me.x,me.z));for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[]),dealer]){a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic);if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,(a.ly||1.75)+(a.g.position.y||0),a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&(a===me?!atPoker():(a===npc?myZ==='b':a===dealer?myZ==='p':oz(zoneOf(a.x,a.z))===myZ));a.el.style.display=vis?'':'none';if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}

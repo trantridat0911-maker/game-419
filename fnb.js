@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, onSeat }) {
+module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, onSeat }) {
   const MENU = JSON.parse(fs.readFileSync(path.join(__dirname, 'public/menu.json'), 'utf8'));
   const ITEMS = new Map();
   for (const [type, secs] of [['drink', MENU.drinks], ['food', MENU.food]])
@@ -20,7 +20,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker,
   const inStaffArea = p => p.x > 2.3 && p.z > -2.4;       // inside the L of the bar
   const nearBar = p => p.x > -0.6 && p.z > -4.8;          // anywhere along the bar, either side
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-  const SEAT_RE = /^(0[1-9]|1[0-3]|1[4-6]-[12]|1[78]-[1-4]|P[1-9]|K[1-9]|G(1[0-4]|[1-9])|W[1-8]|V[1-3])$/;   // P1–P9: phòng họp · K1–K9: bàn poker
+  const SEAT_RE = /^(0[1-9]|1[0-3]|1[4-6]-[12]|1[78]-[1-4]|P[1-9]|K[1-9]|G(1[0-4]|[1-9])|W[1-8]|V[1-3]|R(1[0-2]|[1-9]))$/;   // R1–R12: phòng karaoke   // P1–P9: phòng họp · K1–K9: bàn poker
 
   const stats = { since: Date.now(), orders: 0, served: 0, value: 0, items: {}, sources: {}, visits: 0 };   // in-game F&B since the server started
   const orders = new Map();
@@ -136,6 +136,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker,
       if (String(id)[0] === 'K' && !inPoker?.(p)) return cb({ error: 'Ghế này ở bàn poker.' });
       if (String(id)[0] === 'G' && !inGarden?.(p)) return cb({ error: 'Ghế này ở khu vườn.' });
       if (String(id)[0] === 'V' && !inWest?.(p)) return cb({ error: 'Ghế này ở phòng game.' });
+      if (String(id)[0] === 'R' && !inKara?.(p)) return cb({ error: 'Ghế này ở phòng karaoke.' });
       if (String(id)[0] === 'W' && !inPool?.(p)) return cb({ error: 'Ghế này ở hồ bơi.' });
       const who = seats.get(id); if (who && who !== socket.id && players.has(who)) return cb({ error: 'Ghế này có người ngồi rồi.' });
       if (p.seat) seats.delete(p.seat); seats.set(id, socket.id); p.seat = id; io.emit('player', pub(p)); cb({ ok: true }); onSeat?.();
