@@ -589,7 +589,7 @@ const T=THREE;
 const renderer=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
 renderer.outputEncoding=T.sRGBEncoding;
-renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.97;
 const scene=new T.Scene();scene.background=new T.Color('#0b0807');scene.fog=new T.Fog('#0b0807',16,52);
 const cam=new T.PerspectiveCamera(62,1,.05,80);var baseFov=62;
 
@@ -669,7 +669,7 @@ const shadowTex=softTex('rgba(0,0,0,1)','rgba(0,0,0,0)',.25),glowTex=softTex('rg
 const stripTex=grayTex(4,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
 const mContact=new T.MeshBasicMaterial({color:'#000',map:shadowTex,transparent:true,opacity:.7,depthWrite:false});
 const mContactStrip=new T.MeshBasicMaterial({color:'#000',map:stripTex,transparent:true,opacity:.75,depthWrite:false,side:T.DoubleSide});
-const mPool=new T.MeshBasicMaterial({color:'#ff9a40',map:glowTex,transparent:true,opacity:.36,depthWrite:false,blending:T.AdditiveBlending});
+const mPool=new T.MeshBasicMaterial({color:'#ff9a40',map:glowTex,transparent:true,opacity:.26,depthWrite:false,blending:T.AdditiveBlending});
 const HALO=[],SHADE=[],POOLS=[],STRIPS=[],FLUTES=[],bottleM=new T.MeshStandardMaterial({roughness:.15,metalness:.1,envMapIntensity:.8});   // filled while the bar is built, turned into a handful of meshes after
 // fuse many small geometries (already placed in world space) into one
 function mergeGeos(parts){const P=[],N=[],U=[],I=[];let base=0;   // keeps indices, so the GPU reuses shared corners
@@ -774,7 +774,7 @@ const barTopA=box(GATE0-(BX-BW/2)+.1,.07,BW+.25,mBarTopA,(BX-BW/2+GATE0)/2,1.07,
 // lit cubby shelving along the right wall behind the bar, plus a bartender work counter
 const CUB=[1.0,1.5,2.0,2.5,3.0],CZ0=ARMZ+1.7,CZ1=ZF-.4,CL=CZ1-CZ0,CM=(CZ0+CZ1)/2;
 box(.7,.92,CL,mDark,XR-.45,.46,CM,true);box(.78,.05,CL,mHoney,XR-.45,.94,CM);
-{const zs=[];for(let z=CZ0;z<CZ1-.3;z+=.56)zs.push(z+.28);const im=new T.InstancedMesh(new T.PlaneGeometry(.5,.42),std({color:'#000',emissive:new T.Color('#f2c45a'),emissiveIntensity:1.1}),zs.length*CUB.length);const o=new T.Object3D();let i=0;for(const y of CUB)for(const z of zs){o.position.set(XR-.03,y+.22,z);o.rotation.set(0,-Math.PI/2,0);o.updateMatrix();im.setMatrixAt(i++,o.matrix)}scene.add(im);
+{const zs=[];for(let z=CZ0;z<CZ1-.3;z+=.56)zs.push(z+.28);const im=new T.InstancedMesh(new T.PlaneGeometry(.5,.42),std({color:'#000',emissive:new T.Color('#f2c45a'),emissiveIntensity:.7}),zs.length*CUB.length);const o=new T.Object3D();let i=0;for(const y of CUB)for(const z of zs){o.position.set(XR-.03,y+.22,z);o.rotation.set(0,-Math.PI/2,0);o.updateMatrix();im.setMatrixAt(i++,o.matrix)}scene.add(im);
  for(const y of[...CUB,3.45])box(.38,.05,CL,mHoneyDark,XR-.19,y,CM);for(const z of zs)box(.38,2.45,.05,mHoneyDark,XR-.19,2.22,z-.28);
  for(let k=0;k<18;k++){const l=new T.Mesh(new T.SphereGeometry(.12,6,5),std({color:'#2f5a2a',roughness:.9}));l.position.set(XR-.2,3.55,CZ0+k*(CL/18)+rnd(-.2,.2));l.scale.set(1,.7,1.6);scene.add(l)}
  // bottles in the cubbies and clustered along the bartender edge of the bar, as in the photos
@@ -1281,8 +1281,8 @@ for(const [x,z,c] of[[-.8,Q(420),'#6a4bff'],[2.2,Q(450),'#2a7bff'],[-.8,Q(900),'
 
 // ---- lights (kept few for phones)
 // soft, bright fill (warm sky, wood-brown bounce) so nothing sinks into black: a clean, toy-like 3D look
-scene.add(new T.AmbientLight('#ffe2c4',.42));
-scene.add(new T.HemisphereLight('#ffeedd','#6e4630',.8));
+scene.add(new T.AmbientLight('#ffe2c4',.36));
+scene.add(new T.HemisphereLight('#ffeedd','#6e4630',.68));
 const pl=(c,i,d,x,y,z)=>{const l=new T.PointLight(c,i,d,2);l.position.set(x,y,z);scene.add(l);return l};
 const warmA=pl('#ffb35c',4,7,BX-.3,2,Q(800)),warmB=pl('#ffb35c',4,7,BX-.3,2,Q(1300));
 pl('#ffb070',3.2,7,TX+.5,2.2,Q(420));pl('#ffb070',3.2,7,TX+.5,2.2,Q(1120));
