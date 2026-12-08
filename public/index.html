@@ -1242,7 +1242,10 @@ function buildFigure(root,lk,outfit,uniform){
  const boxG=(x,y,z)=>G('b'+x+'_'+y+'_'+z,()=>new T.BoxGeometry(x,y,z));
  const fig=new T.Group();fig.scale.set(B.w,B.h,B.d);root.add(fig);
  const s=L.s,dress=s===1,girl=s===3,bare=dress||girl,legTop=dress?.42:girl?.56:.6,legM=bare?skin:s===2?mJean:mTrou,legR=bare?.048:.068;
- for(const sx of[-1,1]){add(fig,cylG(legR,legR*.9,legTop),legM,sx*.085,legTop/2,0);add(fig,boxG(.09,.05,.17),mShoe,sx*.085,.025,.035)}
+ // legs bend: a hip pivot holds the thigh and a knee pivot holds the shin and shoe, so seated people fold properly
+ const legs=[],hl=legTop/2;
+ for(const sx of[-1,1]){const hip=new T.Group();hip.position.set(sx*.085,legTop,0);fig.add(hip);add(hip,cylG(legR,legR*.95,hl),legM,0,-hl/2,0);
+  const knee=new T.Group();knee.position.y=-hl;hip.add(knee);add(knee,sphG(legR*.95,10,8,Math.PI*2),legM,0,0,0);add(knee,cylG(legR*.95,legR*.9,hl),legM,0,-hl/2,0);add(knee,boxG(.09,.05,.17),mShoe,0,-hl+.025,.035);legs.push({hip,knee})}
  let torso=out;
  if(dress){add(fig,cylG(.15,.17,.3),out,0,1.07,0);add(fig,cylG(.17,.34,.62,18),out,0,.66,0)}
  else if(girl){add(fig,cylG(.17,.17,.38),out,0,1.03,0);add(fig,cylG(.18,.27,.34,18),std({color:new T.Color(oc).multiplyScalar(.45),roughness:.6}),0,.7,0)}
@@ -1278,12 +1281,12 @@ function buildFigure(root,lk,outfit,uniform){
  if(L.a===2)add(hd,boxG(.21,.055,.02),mShade,0,.028,.162);
  if(L.a===3)for(const sx of[-1,1])add(hd,boxG(.06,.022,.02),hair,sx*.028,-.028,.163,0,0,-sx*.25);
  if(L.a===6){add(hd,G('band',()=>new T.TorusGeometry(.19,.016,6,20,Math.PI)),mHatD,0,0,0);for(const sx of[-1,1])add(hd,cylG(.055,.055,.05),mHatD,sx*.18,0,0,0,0,Math.PI/2)}
- return{ly:hy+(.17+hatH)*B.hs+.22,badge,collar,badgeM}}
+ return{ly:hy+(.17+hatH)*B.hs+.22,badge,collar,badgeM,legs,hipH:legTop*B.h}}
 class Avatar{
  constructor(name,color,me,lk){this.g=new T.Group();this.g.rotation.order='YXZ';this.body=new T.Group();this.g.add(this.body);scene.add(this.g);
   this.el=document.createElement('div');this.el.className='tag';this.say=document.createElement('span');this.say.className='say';this.nm=document.createElement('b');this.rl=document.createElement('i');this.el.append(this.say,this.nm,this.rl);$('#labels').append(this.el);
   this.name=name;this.color=color;this.role='guest';this.lk=normLook(lk);this.setName(name);this.x=0;this.z=0;this.r=0;this.tx=0;this.tz=0;this.tr=0;this.sayUntil=0;this.me=me;this.bob=Math.random()*9;this.rebuild()}
- rebuild(){const staff=isStaffRole(this.role),f=buildFigure(this.body,this.lk,this.color,staff?(this.role==='owner'?'#1d1712':'#111010'):null);this.ly=f.ly;f.badge.visible=f.collar.visible=staff;f.badgeM.color.set(ROLE[this.role].c)}
+ rebuild(){const staff=isStaffRole(this.role),f=buildFigure(this.body,this.lk,this.color,staff?(this.role==='owner'?'#1d1712':'#111010'):null);this.ly=f.ly;this.legs=f.legs;this.hipH=f.hipH;f.badge.visible=f.collar.visible=staff;f.badgeM.color.set(ROLE[this.role].c)}
  setName(n){this.name=n;this.nm.textContent=n+(this.me?' (bạn)':'')}
  setLook(lk){const n=normLook(lk);if(JSON.stringify(n)===JSON.stringify(this.lk))return;this.lk=n;this.rebuild()}
  setColor(c){if(c===this.color)return;this.color=c;this.rebuild()}
@@ -1312,7 +1315,7 @@ function collide(a,staff){const zn=zoneOf(a.x,a.z);
  for(const c of colliders){if(c.staff&&staff)continue;if(c.zn&&c.zn!==zn)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn();
-if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),relay:()=>({need:relayNeed,sending:!!relayNode,sent:relaySent,sub:relaySubKey,inn:[...relayIn].map(([id,R])=>[id,+R.gain.gain.value.toFixed(2),Math.round(performance.now()-R.at)]),talking:[...others.values()].map(a=>[a.name,!!a.talking])}),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},batch:()=>BATCH,bench:n=>{const gl=renderer.getContext(),px=new Uint8Array(4);renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const t=performance.now();for(let i=0;i<n;i++){renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}return {ms:+((performance.now()-t)/n).toFixed(1),calls:renderer.info.render.calls,tris:renderer.info.render.triangles}},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
+if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),relay:()=>({need:relayNeed,sending:!!relayNode,sent:relaySent,sub:relaySubKey,inn:[...relayIn].map(([id,R])=>[id,+R.gain.gain.value.toFixed(2),Math.round(performance.now()-R.at)]),talking:[...others.values()].map(a=>[a.name,!!a.talking])}),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},batch:()=>BATCH,sit:id=>{const t=spotById(id);me.x=t.x;me.z=t.z;sit(t)},bench:n=>{const gl=renderer.getContext(),px=new Uint8Array(4);renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const t=performance.now();for(let i=0;i<n;i++){renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}return {ms:+((performance.now()-t)/n).toFixed(1),calls:renderer.info.render.calls,tris:renderer.info.render.triangles}},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // joystick (left) + look (anywhere else)
@@ -1632,7 +1635,9 @@ function emoteAnim(a,k,to){const E=EM.get(k);if(!E)return;const t0=performance.n
  if(fx){a.fx(fx[0],fx[1]);if(p&&k==='lean')p.fx('💞',2)}}
 // pose: seated, emotes, glass raise. Runs after the movement step every frame.
 function pose(a,now){const s=a===me?mySeat:(a.seat?spotById(a.seat):null);
- if(s){a.x=a.tx=s.x;a.z=a.tz=s.z;a.g.position.set(s.x,s.y-.33,s.z);a.g.rotation.y=s.ry}
+ // seated: hips rest on the cushion, a little back from its centre; thighs forward, shins down (feet on the rail on bar stools)
+ if(s){a.x=a.tx=s.x;a.z=a.tz=s.z;a.g.position.set(s.x-Math.sin(s.ry)*.07,s.y+.04-(a.hipH||.6),s.z-Math.cos(s.ry)*.07);a.g.rotation.y=s.ry}
+ if(a.legs){const hi=s&&s.y>.7,h=s?-Math.PI/2+(hi?.12:0):0,k=s?Math.PI/2-(hi?.35:0):0;for(const [i,L] of a.legs.entries()){L.hip.rotation.x+=(h+(s?(i?.04:-.04):0)-L.hip.rotation.x)*.35;L.knee.rotation.x+=(k-L.knee.rotation.x)*.35}}
  const sw=!s&&inWater(a.x,a.z);if(sw)a.g.position.y=-.86+Math.sin(now*.003+a.bob)*.05;
  if(sw&&!a.rip){a.rip=new T.Mesh(rippleGeo,new T.MeshBasicMaterial({color:'#dff8ff',transparent:true,opacity:.5,depthWrite:false}));scene.add(a.rip)}
  if(a.rip){a.rip.visible=sw;if(sw){const k=(now*.0012+a.bob)%1;a.rip.position.set(a.x,-.105,a.z);a.rip.scale.setScalar(1+k*1.6);a.rip.material.opacity=.5*(1-k)}}
