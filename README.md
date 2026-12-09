@@ -236,5 +236,5 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 
 ## Tiệm hoa Hẻm Hoa (158/7, cạnh Chowchow)
 - Kiểu container boutique theo ảnh Dino gửi: mặt tiền thép gân xanh navy, biển chữ vàng "Hẻm Hoa · Floristry & Gifts", dải gỗ sồi, khung kính đen với cửa kính mở toang, sàn gỗ trước cửa, giỏ hoa treo trên tay sắt, hồng leo trụ phải, thùng gỗ chậu hoa và bó hoa giấy kraft, bảng phấn.
-- Bên trong: kệ ba tầng xô kẽm cắm hoa, kệ gỗ bình lọ, quầy đá cẩm thạch với hai đèn chụp đồng, đèn ray, ghế băng (C14–C15).
+- Bên trong: kệ ba tầng xô kẽm cắm hoa, thêm dãy xô dưới sàn dọc kệ và tường sau, mọi bình trên kệ đều cắm hoa, quầy đá cẩm thạch phủ hoa, mây hoa treo kín trần, khung cửa kết hoa, 4 giỏ hoa treo, bồn hoa cửa sổ tầng trên, ghế băng (C14–C15).
 - Đã gỡ 158/7 khỏi danh sách cho thuê; đèn đường dời sang ranh 158/7–158/5; standee Chowchow dời sát cửa Chowchow.

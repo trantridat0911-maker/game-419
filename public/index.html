@@ -1763,6 +1763,36 @@ const SX0=-9,SX1=DX1+.4,SZ0=VF,SZ1=VF+7.7,SDX0=DX0-.35,SDX1=DX0+.65;   // street
    box(.4,.08,1.2,oak,x0+.3,.45,zf+1.25);for(const dz of[-.5,.5])box(.34,.42,.06,darkWood,x0+.3,.21,zf+1.25+dz);colliders.push({x0:x0,x1:x0+.52,z0:zf+.62,z1:zf+1.88,zn:'s'});
    SPOTS.push({id:'C14',x:x0+.32,z:zf+.98,ry:Math.PI/2,y:.49,place:'Hẻm Hoa'},{id:'C15',x:x0+.32,z:zf+1.55,ry:Math.PI/2,y:.49,place:'Hẻm Hoa'});
    const L=new T.PointLight('#ffdcb0',.55,6,2);L.position.set(cx,2.6,(zf+zb)/2);scene.add(L);const L2=new T.PointLight('#ffc98a',.5,3.5,2);L2.position.set(cx,2.4,zf-.4);scene.add(L2)}
+  // ---- more flowers, everywhere (Dino: "full cửa hàng")
+  {const ALL=[ROSE,PINK,WHITE,SUN,LIS,PEACH,HYD,VIOLET];let k=0;const nx=()=>ALL[(k++)%ALL.length];
+   // a row of floor buckets in front of the tiers, and along the back wall under the shelves
+   for(let z=zf+.55;z<zb-1.0;z+=.42){bucket(x1-.66,0,z,nx(),12,.048)}
+   colliders.push({x0:x1-.86,x1:x1,z0:zf+.35,z1:zb-.9,zn:'s'});
+   for(let x=x0+1.0;x<x1-.3;x+=.38){bucket(x,0,zb-.42,nx(),12,.048)}
+   colliders.push({x0:x0+.75,x1:x1,z0:zb-.65,z1:zb,zn:'s'});
+   // inside the door, by the glass; between the bench and the counter
+   for(const [x,z] of[[x0+.3,zf+.3],[x0+.62,zf+.3],[x0+.3,zf+2.25]])bucket(x,0,z,nx(),12,.048);
+   colliders.push({x0:x0,x1:x0+.82,z0:zf+.1,z1:zf+.5,zn:'s'},{x0:x0,x1:x0+.5,z0:zf+2.05,z1:zf+2.45,zn:'s'});
+   // every vase on the shelves gets its stems
+   for(let r=0;r<3;r++)for(let i=0;i<8;i++){if((i+r)%3===0)continue;const x=cx-1.15+i*.33,y=[1.32,1.77,2.22][r];bunch(x,y+.15,zb-.15,nx(),6,.045,.16,.03)}
+   // the counter, crowded
+   for(const z of[zb-1.95,zb-.75])bunch(x0+.4,.96,z,nx().concat(WHITE),12,.11,.32,.042);
+   // a cloud of blooms hung from the ceiling, front to back
+   const cloud=[...PINK,...WHITE,...PEACH,'#f7d9e3','#fbe9ef'];
+   for(let i=0;i<520;i++){const x=x0+.25+rr()*(x1-x0-.5),z=zf+.25+rr()*(zb-zf-.5),y=2.62+rr()*.42;put(rr()<.22?'#4f7d43':cloud[(rr()*cloud.length)|0],head,x,y,z,.05+rr()*.03,.04,.05+rr()*.03)}
+   for(let i=0;i<60;i++){const x=x0+.3+rr()*(x1-x0-.6),z=zf+.3+rr()*(zb-zf-.6),l=.2+rr()*.45;for(let j=0;j<5;j++)put(j%2?'#3f6e38':cloud[(i+j)%cloud.length],head,x,2.62-j*l/5,z,.028,.03,.028)}
+   // the door framed in flowers: across the oak band and down both posts
+   for(let i=0;i<70;i++){const x=x0+.05+rr()*(x1-x0-.1),y=2.5+rr()*.35;put(rr()<.3?'#3f6e38':nx()[i%2],head,x,y,zf-.22-rr()*.1,.05,.045,.05)}
+   for(const px of[x0+.07,x1-.07])for(let y=.2;y<2.6;y+=.09){put('#3f6e38',head,px+(rr()-.5)*.16,y,zf-.22,.06,.04,.05);if(rr()<.75)put(nx()[0],head,px+(rr()-.5)*.18,y+.03,zf-.28,.04,.035,.04)}
+   // outside: buckets against the glass, a second row of crates, two more hanging baskets
+   for(const x of[x0+.25,x0+.6])bucket(x,.04,zf-.32,nx(),12,.048);
+   colliders.push({x0:x0,x1:x0+.82,z0:zf-.52,z1:zf-.12,zn:'s'});
+   for(const [bx,cols] of[[cx-.55,PEACH.concat(WHITE)],[cx+.55,LIS.concat(PINK)]]){cyl(.004,.004,.5,iron,bx,4.2,zf-.5,4);
+    const bk=new T.Mesh(new T.SphereGeometry(.18,14,8,0,Math.PI*2,Math.PI/2,Math.PI/2),std({color:'#8a6238',roughness:.9}));bk.position.set(bx,3.95,zf-.5);scene.add(bk);mound(bx,3.97,zf-.5,cols,14,.15,.045);trail(bx,3.9,zf-.5,cols,.45)}
+   // upstairs: two window boxes spilling over
+   for(const sx of[-.75,.75]){pl(.7,.9,std({color:'#1c1a18',roughness:.4,emissive:new T.Color('#ffcf8a'),emissiveIntensity:.4}),cx+sx,5.6,zf-.01,Math.PI);box(.9,.2,.24,std({color:NAVY,roughness:.5}),cx+sx,5.05,zf-.12);
+    mound(cx+sx-.2,5.16,zf-.12,nx(),10,.12,.045);mound(cx+sx+.2,5.16,zf-.12,nx(),10,.12,.045);trail(cx+sx,5.1,zf-.2,nx(),.5)}
+  }
   for(const [col,parts] of FL){const m=new T.Mesh(mergeGeos(parts),std({color:col,roughness:.7}));scene.add(m)}
  }
  // a sodium street lamp on the far side
