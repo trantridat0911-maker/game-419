@@ -255,3 +255,9 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - 2 bộ bàn nhựa xanh + 6 ghế đỏ (ghế C19–C24, ngồi được như bàn cà phê vỉa hè).
 - Xe gỗ nâu sô-cô-la đậm, treo 4 dây bịch bánh tráng trên khung; kéo ra cách cửa cuốn ~0,8 m để có chỗ đứng bán.
 - Menu thật (Trộn không topping / Trộn cơ bản) trên xe và dán ở cửa cuốn phía sau, kèm mã QR Zalo đặt hàng (public/begin-menu.jpg, begin-qr.jpg).
+
+## Phòng Tiến Lên (cạnh Tour Hall)
+- Vào qua cửa ở tường đông của Tour Hall (biển "TIẾN LÊN →"), hoặc menu Đi tới → Phòng Tiến Lên.
+- 4 bàn × 4 ghế (L11–L44). Đủ 2–4 người ngồi là tự chia bài; mỗi lượt 25 giây.
+- Luật Tiến Lên miền Nam (tienlen.js): lẻ, đôi, sám, tứ quý, sảnh, đôi thông; chặt heo/đôi heo bằng 3–4 đôi thông, tứ quý; bỏ lượt mất quyền tới hết vòng; ván đầu lá nhỏ nhất đi trước, ván sau người nhất đi trước; tới trắng (tứ quý heo, sảnh rồng, 6 đôi, 5 đôi thông); cóng −2.
+- Điểm theo phiên: nhất +3, nhì +1, ba −1, bét −3. Chơi vui, không có giá trị quy đổi.

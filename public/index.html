@@ -130,6 +130,36 @@ button,input{font:inherit;color:inherit}
 #pk .pkPre button{min-height:40px;font-size:13.5px}
 #pk .pkNote{font-size:10.5px;opacity:.5;text-align:center}
 body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
+#tl{left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 76px);width:min(560px,calc(100vw - 12px));padding:9px 10px;border-radius:16px;background:rgba(10,22,17,.94);border:1px solid rgba(62,207,150,.45);z-index:6;display:grid;gap:7px}
+#tl[hidden]{display:none}
+#tl .tlOpp{display:flex;gap:5px;justify-content:space-between}
+#tl .op{flex:1;min-width:0;padding:4px 6px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid transparent;font-size:12px;line-height:1.25;text-align:center}
+#tl .op b{display:block;font-size:12.5px;color:#f3e6d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tl .op.turn{border-color:#e9a54a;background:rgba(233,165,74,.16)}
+#tl .op.pass{opacity:.45}
+#tl .op.e{opacity:.3}
+#tl .tlMid{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px}
+#tl .tlMid small{font-size:12px;opacity:.75}
+#tl .cs{display:flex}
+#tl .c{width:30px;height:43px;border-radius:5px;background:#fbf6ec;color:#141414;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 14px/1 "Be Vietnam Pro",sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.5);flex:none}
+#tl .c i{font-style:normal;font-size:15px;line-height:1;margin-top:2px}
+#tl .c.r{color:#c0262d}
+#tl .tlMid .c+.c{margin-left:-6px}
+#tl .th{display:flex;justify-content:center;padding-top:12px;min-height:72px}
+#tl .th .c{width:38px;height:56px;font-size:17px;cursor:pointer;transition:transform .12s;user-select:none;-webkit-user-select:none}
+#tl .th .c i{font-size:19px}
+#tl .th .c+.c{margin-left:-7px}
+#tl .th .c.sel{transform:translateY(-13px);box-shadow:0 0 0 2px #e9a54a,0 4px 10px rgba(0,0,0,.6)}
+#tl .tlBar{display:flex;align-items:center;gap:8px}
+#tl .tlBar small{flex:1;font-size:12.5px;line-height:1.3;opacity:.85}
+#tl .tlBar small.turn{color:var(--amber);opacity:1;font-weight:600}
+#tl .tlAct{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:6px}
+#tl .tlAct button{min-height:42px;border-radius:12px;border:1px solid rgba(243,230,211,.22);background:rgba(255,255,255,.06);color:#f3e6d3;font-size:14.5px;font-weight:600;cursor:pointer}
+#tl .tlAct button:disabled{opacity:.35;cursor:default}
+#tl #tlPlay{background:rgba(62,207,150,.22);border-color:rgba(62,207,150,.7)}
+body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn{display:none!important}
+@media(max-width:600px){#tl{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 140px)}#tl .th .c{width:30px;height:46px;font-size:14px}#tl .th .c i{font-size:15px}#tl .th .c+.c{margin-left:-5px}}
+
 @media(max-width:600px){#pk{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 150px)}}
 #pst{position:fixed;inset:0;z-index:27;display:flex;align-items:center;justify-content:center;gap:6px;padding:16px;background:rgba(6,4,3,.92)}
 #pst[hidden]{display:none}
@@ -236,6 +266,13 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 <div id="shot" hidden role="dialog" aria-label="Studio 419"><button id="shotX" aria-label="Đóng">×</button><div id="shotN" hidden></div><div id="shotFlash"></div><img id="shotImg" alt="Ảnh Studio 419" hidden><p id="shotCap"></p><div id="shotBtns" hidden><button id="shotSave">Lưu ảnh</button><button id="shotShare">Chia sẻ</button><button id="shotAgain" class="sec">Chụp lại</button></div></div>
 <div id="dart" hidden role="dialog" aria-label="Phi tiêu"><div class="dIn"><div class="gHead"><b>Phi tiêu</b><button id="dartX" aria-label="Đóng">×</button></div><canvas id="dartC" width="560" height="560"></canvas><p id="dartRes"></p><button id="dartGo">Ném</button></div></div>
 <div id="pst" hidden role="dialog" aria-label="Poster"><button id="pstX" aria-label="Đóng">×</button><button class="pstN" id="pstP" aria-label="Poster trước">‹</button><figure><img id="pstImg" alt=""><figcaption id="pstCap"></figcaption></figure><button class="pstN" id="pstNx" aria-label="Poster sau">›</button></div>
+<div class="hud" id="tl" hidden aria-label="Bàn Tiến Lên">
+  <div class="tlOpp" id="tlOpp"></div>
+  <div class="tlMid"><div id="tlTrick" class="cs"></div><small id="tlTrickBy"></small></div>
+  <div id="tlHand" class="th"></div>
+  <div class="tlBar"><small id="tlStatus"></small></div>
+  <div class="tlAct"><button id="tlPass">Bỏ lượt</button><button id="tlClear">Bỏ chọn</button><button id="tlPlay">Đánh</button><button id="tlLeave">Rời bàn</button></div>
+</div>
 <div class="hud" id="pk" hidden aria-label="Bàn poker">
   <div class="pkTour" id="pkTour" hidden></div>
   <div class="pkTop"><div id="pkBoard" class="pcs"></div><b id="pkPot"></b></div>
@@ -749,8 +786,10 @@ const RX0=-12.9,RX1=-.9,RZ0=-17.1,RH=3.3,DRX0=-2.35,DRX1=-1.05,DRC=(DRX0+DRX1)/2
 const WX0=-15,WZ0=-10.6,WZ1=0,GW0=-7.0,GW1=-5.6,WH=3.6,KD0=-7.55,KD1=-6.25,KZE=9;   // KD: karaoke door in the game room's south wall
 // the card room sits behind the DJ corner's back wall, through an arch on the left of that wall (must match PK in server.js)
 const PX0=-.7,PX1=6.4,PZ0=-19.8,PH=3.4,PDX0=-.7,PDX1=1.3,PDC=(PDX0+PDX1)/2,PIN=NZ2-.07,PTX=(PX0+PX1)/2,PTZ=-14.4;
+// the Tiến Lên room: east of the tour hall, through a door in the hall's east wall (must match TLR in server.js)
+const LX0=21.6,LX1=31.6,LZ0=-24,LZ1=-8.4,LH=3.6,LD0=-21.8,LD1=-19.4,TL_T=[[24.9,-19.8],[28.6,-19.8],[24.9,-12.6],[28.6,-12.6]];
 const HX0=-27,AZ0=VF+1.5,AZ1=VF+6.1,NS0=HX0-3.6,NR0=NS0-8,NF=NR0-3.2,NZ0=VF-12,NZ1=VF+19.7;   // hẻm 158 out to Nguyễn Công Trứ: alley band, sidewalk, road
-const zoneOf=(x,z)=>(x<HX0+.6||(z>=VF&&x<=DX1+.4))?'s':(x<XL&&z>=WZ1&&z<KZE)?'k':(x<XL&&z>WZ0&&z<WZ1)?'w':(x>POOL.x0&&z>POOL.z0)?'o':(x>DX1+.4&&z>ZF)?'g':(z<ZB&&x<RX1+.1)?'m':(x>PX1-.02&&z<NZ2&&z>-25)?'t':(x>NX&&(z<NZ2||(z<NZ&&x<NX2)))?'p':'b';
+const zoneOf=(x,z)=>(x<HX0+.6||(z>=VF&&x<=DX1+.4))?'s':(x<XL&&z>=WZ1&&z<KZE)?'k':(x<XL&&z>WZ0&&z<WZ1)?'w':(x>POOL.x0&&z>POOL.z0)?'o':(x>DX1+.4&&z>ZF)?'g':(z<ZB&&x<RX1+.1)?'m':(x>LX0-.02&&z<LZ1&&z>-25)?'l':(x>PX1-.02&&z<NZ2&&z>-25)?'t':(x>NX&&(z<NZ2||(z<NZ&&x<NX2)))?'p':'b';
 const brickTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#1b1411';g.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let c=-1;c<9;c++){const x=c*64+(r%2?32:0),y=r*32;g.fillStyle=`hsl(${16+Math.random()*10},${18+Math.random()*12}%,${17+Math.random()*9}%)`;g.fillRect(x+2,y+2,60,28)}for(let i=0;i<1600;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
 brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;
 const mBrick=std({map:brickTex,roughness:.95});
@@ -1103,6 +1142,8 @@ const TX0=PX1,TX1=21.6,TZ0=-24,TZ1=-8.4,TH=4.2,TD0=-15.2,TD1=-12.8;   // must ma
 const TT_TABLES=[[9.4,-11.3],[13.8,-11.3],[18.2,-11.3],[11.6,-15.6],[16.0,-15.6],[13.8,-20.4]];
 const TT_ANG=[...Array(6)].map((_,k)=>-Math.PI/2+(k+1)*Math.PI*2/7);   // the dealer sits at the back (−z)
 const ttFmt=n=>Number(n||0).toLocaleString('vi-VN'),mmss=ms=>{ms=Math.max(0,ms|0);const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+// the live mats on the Tiến Lên tables (painted by tlPaint)
+const TL_FELT=[0,1,2,3].map(t=>({tex:canvasTex(512,512,()=>{}),key:''}));
 const HB0=scene.children.length;
 {// the door from the card room
  const brassM=mBrass;box(.08,2.55,.1,brassM,PX1-.02,1.27,TD0-.05);box(.08,2.55,.1,brassM,PX1-.02,1.27,TD1+.05);box(.08,.1,TD1-TD0+.2,brassM,PX1-.02,2.55,(TD0+TD1)/2);
@@ -1118,7 +1159,7 @@ const HB0=scene.children.length;
  const hw=(x0,z0,x1,z1,y0=0,h=TH)=>{const len=Math.hypot(x1-x0,z1-z0),m=new T.Mesh(new T.PlaneGeometry(len,h),wallM);m.position.set((x0+x1)/2,y0+h/2,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0)-Math.PI/2;scene.add(m);
    if(y0===0){const w=new T.Mesh(new T.PlaneGeometry(len,1.05),wainM);w.position.set((x0+x1)/2,.525,(z0+z1)/2);w.rotation.y=m.rotation.y;w.translateZ(.012);scene.add(w);
     const r=new T.Mesh(new T.PlaneGeometry(len,.04),mBrass);r.position.set((x0+x1)/2,1.06,(z0+z1)/2);r.rotation.y=m.rotation.y;r.translateZ(.014);scene.add(r)}};
- hw(TX1,TZ1,TX0,TZ1);hw(TX0,TZ0,TX1,TZ0);hw(TX1,TZ0,TX1,TZ1);hw(TX0+.01,TZ1,TX0+.01,TD1);hw(TX0+.01,TD0,TX0+.01,TZ0);hw(TX0+.01,TD1,TX0+.01,TD0,2.55,TH-2.55);
+ hw(TX1,TZ1,TX0,TZ1);hw(TX0,TZ0,TX1,TZ0);hw(TX1,TZ0,TX1,LD0);hw(TX1,LD1,TX1,TZ1);hw(TX1,LD0,TX1,LD1,2.55,TH-2.55);hw(TX0+.01,TZ1,TX0+.01,TD1);hw(TX0+.01,TD0,TX0+.01,TZ0);hw(TX0+.01,TD1,TX0+.01,TD0,2.55,TH-2.55);
  // the qualifier tables and the final table: felt printed with the table's name, a leather rail, a pedestal
  const railM=std({color:'#1a0f0a',roughness:.45,metalness:.1}),pedM=mBlack,chairM=mOx;
  TT_TABLES.forEach(([cx,cz],t)=>{const fin=t===5,A=fin?1.45:1.12,B=fin?.8:.64;
@@ -1173,6 +1214,59 @@ const ttBoardTex=canvasTex(1024,512,()=>{}),ttLoungeTex=canvasTex(1024,576,()=>{
   g.fillStyle='rgba(233,201,138,.6)';g.font='italic 20px Georgia,serif';g.fillText('For One Night · 158/6 Nguyễn Công Trứ',w/2,h-60)});
  const m=new T.Mesh(new T.PlaneGeometry(1.45,2.05),std({map:t,roughness:.6,emissive:new T.Color('#fff'),emissiveMap:t,emissiveIntensity:.32}));m.position.set(PX0+.075,1.65,-13.6);m.rotation.y=Math.PI/2;scene.add(m);
  box(.05,2.15,1.55,mBrass,PX0+.025,1.65,-13.6)}
+// ---- the Tiến Lên room: a Saigon card room, gạch bông floor, green tiles to the waist, ceiling fans, four square
+// wooden tables with a green mat each (the mat is live: names, cards left, the cards on the table). Seats L11–L44,
+// seat 1 on each table's south side, then east, north, west (play goes round in that order).
+{const brassM=mBrass;box(.08,2.55,.1,brassM,TX1+.02,1.27,LD0-.05);box(.08,2.55,.1,brassM,TX1+.02,1.27,LD1+.05);box(.08,.1,LD1-LD0+.2,brassM,TX1+.02,2.55,(LD0+LD1)/2);
+ const sg=canvasTex(512,96,(g,w,h)=>{g.fillStyle='#0f2a1c';g.fillRect(0,0,w,h);g.strokeStyle='#d4a95c';g.lineWidth=4;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#f3e6d3';g.textAlign='center';g.textBaseline='middle';g.font='700 40px Arial';g.fillText('TIẾN LÊN  →',w/2,h/2+2)});
+ for(const [x,ry] of[[TX1-.07,-Math.PI/2],[TX1+.07,Math.PI/2]]){const m=new T.Mesh(new T.PlaneGeometry(1.3,.24),std({map:sg,emissive:new T.Color('#fff'),emissiveMap:sg,emissiveIntensity:.4,roughness:.5}));m.position.set(x,2.85,(LD0+LD1)/2);m.rotation.y=x<TX1?-Math.PI/2:Math.PI/2;scene.add(m)}
+ // gạch bông: a four-petal encaustic tile
+ const tile=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#e9dfc9';g.fillRect(0,0,w,h);g.fillStyle='#2f6a5a';for(const [x,y] of[[0,0],[w,0],[0,h],[w,h]]){g.beginPath();g.arc(x,y,62,0,7);g.fill()}
+   g.fillStyle='#b8462e';for(let k=0;k<4;k++){g.save();g.translate(w/2,h/2);g.rotate(k*Math.PI/2);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(34,-30,0,-86);g.quadraticCurveTo(-34,-30,0,0);g.fill();g.restore()}
+   g.fillStyle='#e9dfc9';g.beginPath();g.arc(w/2,h/2,14,0,7);g.fill();g.fillStyle='#2f6a5a';g.beginPath();g.arc(w/2,h/2,7,0,7);g.fill();
+   g.strokeStyle='rgba(60,40,20,.35)';g.lineWidth=2;g.strokeRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.08})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+ tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.repeat.set((LX1-LX0)/.6,(LZ1-LZ0)/.6);tile.anisotropy=4;
+ const f=new T.Mesh(new T.PlaneGeometry(LX1-LX0,LZ1-LZ0),std({map:tile,roughness:.55}));f.rotation.x=-Math.PI/2;f.position.set((LX0+LX1)/2,.006,(LZ0+LZ1)/2);scene.add(f);
+ const c=new T.Mesh(new T.PlaneGeometry(LX1-LX0,LZ1-LZ0),std({color:'#3a2618',roughness:.8}));c.rotation.x=Math.PI/2;c.position.set((LX0+LX1)/2,LH,(LZ0+LZ1)/2);scene.add(c);
+ for(let x=LX0+.8;x<LX1;x+=1.6)box(.12,.1,LZ1-LZ0,std({color:'#2a1a10',roughness:.7}),x,LH-.05,(LZ0+LZ1)/2);
+ const wallM=std({color:'#efe3c8',roughness:.92}),greenT=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#2e7a63';g.fillRect(0,0,w,h);g.strokeStyle='#e8efe6';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32,h);g.moveTo(0,i*32);g.lineTo(w,i*32);g.stroke()}
+   for(let i=0;i<16;i++){g.fillStyle=`rgba(255,255,255,${.04+Math.random()*.08})`;g.fillRect((i%4)*32+3,Math.floor(i/4)*32+3,26,26)}});greenT.wrapS=greenT.wrapT=T.RepeatWrapping;
+ const lw=(x0,z0,x1,z1,y0=0,h=LH)=>{const len=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(x1-x0,z1-z0)-Math.PI/2,m=new T.Mesh(new T.PlaneGeometry(len,h),wallM);m.position.set((x0+x1)/2,y0+h/2,(z0+z1)/2);m.rotation.y=ry;scene.add(m);
+   if(y0===0){const t=greenT.clone();t.needsUpdate=true;t.repeat.set(len/.5,2.4);const w=new T.Mesh(new T.PlaneGeometry(len,1.2),std({map:t,roughness:.25,envMap:roomEnv,envMapIntensity:.6}));w.position.set((x0+x1)/2,.6,(z0+z1)/2);w.rotation.y=ry;w.translateZ(.012);scene.add(w);
+    const r=new T.Mesh(new T.PlaneGeometry(len,.05),std({color:'#6a4a2a',roughness:.5}));r.position.set((x0+x1)/2,1.22,(z0+z1)/2);r.rotation.y=ry;r.translateZ(.016);scene.add(r)}};
+ lw(LX0+.01,LZ1,LX0+.01,LD1);lw(LX0+.01,LD0,LX0+.01,LZ0);lw(LX0+.01,LD1,LX0+.01,LD0,2.55,LH-2.55);lw(LX0,LZ0,LX1,LZ0);lw(LX1,LZ0,LX1,LZ1);lw(LX1,LZ1,LX0,LZ1);
+ // the tables: a wooden square, a green mat painted live, four wooden chairs with spindle backs, an enamel pendant
+ const wood=std({color:'#6b3f22',roughness:.5}),woodD=std({color:'#4a2a16',roughness:.55}),enam=std({color:'#1f5a46',roughness:.35,metalness:.2}),glowM=new T.MeshBasicMaterial({color:'#fff1cf'});
+ TL_T.forEach(([cx,cz],t)=>{box(1.3,.06,1.3,wood,cx,.76,cz);box(1.36,.04,1.36,woodD,cx,.72,cz);for(const [dx,dz] of[[-.58,-.58],[.58,-.58],[-.58,.58],[.58,.58]])box(.07,.7,.07,woodD,cx+dx,.35,cz+dz);
+  box(1.1,.04,.05,woodD,cx,.2,cz-.58);box(1.1,.04,.05,woodD,cx,.2,cz+.58);
+  const mat=new T.Mesh(new T.PlaneGeometry(1.12,1.12),new T.MeshBasicMaterial({map:TL_FELT[t].tex,color:'#d8d4c8'}));mat.rotation.x=-Math.PI/2;mat.position.set(cx,.795,cz);mat.userData.dyn=1;scene.add(mat);
+  colliders.push({x0:cx-.7,x1:cx+.7,z0:cz-.7,z1:cz+.7,zn:'l'});
+  for(let k=0;k<4;k++){const a=Math.PI/2-k*Math.PI/2,x=cx+Math.cos(a)*1.0,z=cz+Math.sin(a)*1.0,ry=Math.atan2(cx-x,cz-z);
+   SPOTS.push({id:'L'+(t+1)+(k+1),x,z,ry,y:.47,place:'Tiến Lên · bàn '+(t+1)});
+   const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const ad=(geo,m,px,py,pz,rx=0)=>{const q=new T.Mesh(geo,m);q.position.set(px,py,pz);q.rotation.x=rx;g.add(q)};
+   ad(new T.BoxGeometry(.46,.05,.44),wood,0,.45,0);for(const [lx,lz] of[[-.2,-.19],[.2,-.19],[-.2,.19],[.2,.19]])ad(new T.BoxGeometry(.04,.45,.04),woodD,lx,.225,lz);
+   for(const lx of[-.2,-.07,.07,.2])ad(new T.BoxGeometry(.03,.5,.03),woodD,lx,.72,-.2);ad(new T.BoxGeometry(.46,.06,.04),wood,0,.98,-.2)}
+  const ly=2.25;cyl(.006,.006,LH-ly,mBlack,cx,(LH+ly)/2,cz,4);const sh=new T.Mesh(new T.CylinderGeometry(.08,.34,.2,20,1,true),enam);sh.material.side=T.DoubleSide;sh.position.set(cx,ly,cz);scene.add(sh);
+  const bulb=new T.Mesh(new T.SphereGeometry(.07,10,8),glowM);bulb.position.set(cx,ly-.08,cz);scene.add(bulb);
+  const L=new T.PointLight('#ffdca8',1.5,5,2);L.position.set(cx,ly-.2,cz);scene.add(L)});
+ // two ceiling fans, a neon on the east wall, the rules on the north wall, a water cooler and a cabinet of cards
+ for(const z of[-16.2]){for(const x of[24.9,28.6]){const st=cyl(.02,.02,.5,mBlack,x,LH-.25,z,6);const hub=new T.Group();hub.position.set(x,LH-.55,z);scene.add(hub);
+   hub.add(new T.Mesh(new T.CylinderGeometry(.1,.1,.08,12),mBlack));for(let k=0;k<4;k++){const b=new T.Mesh(new T.BoxGeometry(.62,.012,.12),woodD);b.position.set(Math.cos(k*Math.PI/2)*.38,0,Math.sin(k*Math.PI/2)*.38);b.rotation.y=-k*Math.PI/2;hub.add(b)}hub.userData.dyn=1;hub.children.forEach(q=>q.userData.dyn=1);fans.push(hub)}}
+ {const t=canvasTex(1024,220,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.shadowColor='#2bff9a';g.shadowBlur=28;g.fillStyle='#d8ffe9';g.font='900 120px Arial';g.fillText('TIẾN LÊN',w/2,h/2)});
+  const m=new T.Mesh(new T.PlaneGeometry(4.4,.95),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.position.set(LX1-.04,2.6,-16.2);m.rotation.y=-Math.PI/2;m.userData.dyn=1;scene.add(m)}
+ {const t=canvasTex(768,1024,(g,w,h)=>{g.fillStyle='#f4ead6';g.fillRect(0,0,w,h);g.strokeStyle='#2e7a63';g.lineWidth=14;g.strokeRect(14,14,w-28,h-28);
+   g.fillStyle='#b8462e';g.textAlign='center';g.font='900 64px Arial';g.fillText('TIẾN LÊN',w/2,110);g.fillStyle='#2e7a63';g.font='700 30px Arial';g.fillText('MIỀN NAM · 4 NGƯỜI · 13 LÁ',w/2,156);
+   const L=[['Thứ tự','3 < 4 < … < K < A < 2 (heo)'],['Chất','♠ < ♣ < ♦ < ♥'],['Bộ','lẻ · đôi · sám · tứ quý'],['Sảnh','từ 3 lá liền, không có heo'],['Đôi thông','từ 3 đôi liền, không có heo'],
+    ['Chặt heo','3 đôi thông, tứ quý, 4 đôi thông'],['Chặt đôi heo','tứ quý, 4 đôi thông'],['Bỏ lượt','mất quyền tới hết vòng'],['Ván đầu','lá nhỏ nhất đi trước'],['Ván sau','người về nhất đi trước'],['Mỗi lượt','25 giây'],
+    ['Tới trắng','tứ quý heo · sảnh rồng · 6 đôi · 5 đôi thông'],['Điểm','nhất +3 · nhì +1 · ba −1 · bét −3'],['Cóng','chưa đánh lá nào khi có người về: −2']];
+   L.forEach(([k,v],i)=>{const y=232+i*52;g.textAlign='left';g.fillStyle='#3a2a1a';g.font='700 26px Arial';g.fillText(k,60,y);g.textAlign='right';g.fillStyle='#5a4a3a';g.font='400 24px Arial';g.fillText(v,w-60,y)});
+   g.textAlign='center';g.fillStyle='#8a7a6a';g.font='italic 22px Georgia,serif';g.fillText('Chơi vui, không ăn tiền · 419 Saigon',w/2,h-50)});
+  const m=new T.Mesh(new T.PlaneGeometry(1.5,2),std({map:t,roughness:.7,emissive:new T.Color('#fff'),emissiveMap:t,emissiveIntensity:.25}));m.position.set(26.75,1.75,LZ0+.06);scene.add(m);box(1.6,2.1,.04,woodD,26.75,1.75,LZ0+.02)}
+ box(.9,.9,.45,woodD,30.9,.45,LZ1-.4,true);for(let i=0;i<6;i++)box(.1,.14,.03,std({color:i%2?'#b8462e':'#2e5a9a',roughness:.4}),30.6+i*.12,.97,LZ1-.4);
+ cyl(.18,.18,.9,std({color:'#e8eef0',roughness:.3}),31.2,.45,-23.5);cyl(.16,.16,.42,std({color:'#7ab8e0',roughness:.1,transparent:true,opacity:.7}),31.2,1.11,-23.5);
+ colliders.push({x0:31,x1:31.6,z0:-24,z1:-23.2,zn:'l'});
+ for(const [x,z] of[[LX0+.35,LZ1-.35],[LX1-.35,LZ0+.35+.9],[LX0+.35,LZ0+.35]]){cyl(.18,.14,.36,std({color:'#b8462e',roughness:.6}),x,.18,z,14);for(let i=0;i<7;i++){const q=new T.Mesh(new T.IcosahedronGeometry(.16,0),std({color:i%2?'#2f7a3a':'#3e9a4a',roughness:.8}));q.position.set(x+(Math.random()-.5)*.25,.5+Math.random()*.35,z+(Math.random()-.5)*.25);scene.add(q)}}
+}
 const HALLB=batchStatic(scene.children.slice(HB0));
 
 // ---- cards and chips on the felt
@@ -2312,7 +2406,8 @@ function collide(a,staff){const zn=zoneOf(a.x,a.z);
  else if(zn==='w'){a.x=Math.max(WX0+R+.1,a.x);a.z=Math.max(WZ0+R+.1,Math.min(kDoorX?WZ1+1:WZ1-R-.1,a.z));if(!(a.z>GW0+.2&&a.z<GW1-.2))a.x=Math.min(a.x,XL-R-.1)}   // west wing, open to the bar at its door
  else if(zn==='o'){a.x=Math.min(POOL.x1-R-.3,a.x);a.z=Math.max(POOL.z0+R+.3,Math.min(POOL.z1-R-.3,a.z));if(!(a.z>PO0+.2&&a.z<PO1-.2))a.x=Math.max(a.x,POOL.x0+R+.1)}   // pool deck: hedges, open to the garden
  else if(zn==='g'){if(!(a.z>PO0+.2&&a.z<PO1-.2))a.x=Math.min(GX1-R-.1,a.x);a.z=Math.max(ZF+R+.1,Math.min(GZ1-R-.1,a.z));if(!(a.z>GD0+.2&&a.z<GD1-.2))a.x=Math.max(a.x,GX0+R+.1)}   // garden: fences, open to the hall at the side door
- else if(zn==='t'){const dr=a.z>TD0+.2&&a.z<TD1-.2;a.x=Math.max(dr?TX0-1:TX0+R+.1,Math.min(TX1-R-.1,a.x));a.z=Math.max(TZ0+R+.1,Math.min(TZ1-R-.1,a.z))}   // tour hall, open to the card room at its door
+ else if(zn==='l'){const dr=a.z>LD0+.2&&a.z<LD1-.2;a.x=Math.max(dr?LX0-1:LX0+R+.1,Math.min(LX1-R-.1,a.x));a.z=Math.max(LZ0+R+.1,Math.min(LZ1-R-.1,a.z))}   // Tiến Lên room, open to the hall at its door
+ else if(zn==='t'){const dr=a.z>TD0+.2&&a.z<TD1-.2,de=a.z>LD0+.2&&a.z<LD1-.2;a.x=Math.max(dr?TX0-1:TX0+R+.1,Math.min(de?TX1+1:TX1-R-.1,a.x));a.z=Math.max(TZ0+R+.1,Math.min(TZ1-R-.1,a.z))}   // tour hall, open to the card room at its door
  else if(zn==='p'){a.x=Math.max(PX0+R+.1,Math.min(a.z>-15.2+.2&&a.z<-12.8-.2?PX1+1:PX1-R-.1,a.x));a.z=Math.max(PZ0+R+.1,a.z);if(!(a.x>PDX0+.2&&a.x<PDX1-.2))a.z=Math.min(a.z,NZ2-R-.1)}   // card room: its front wall, open at the arch
  else{const inR=zn==='m';
   const sbX=a.x>SB0+.2&&a.x<SB1-.2&&bedOK();
@@ -2367,6 +2462,8 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('darts:round',d=>{const a=d.id===myId?me:others.get(d.id);if(a)a.speak('🎯 '+d.s+' điểm');if(d.id!==myId&&zoneOf(me.x,me.z)==='w')logLine('','','🎯 '+d.n+' ném được '+d.s+' điểm',1)});
  sock.on('pk:state',d=>onPk(d));
  sock.on('pk:hole',d=>{pkHole=d;renderPk()});
+ sock.on('tl:state',d=>onTl(d));sock.on('tl:hand',d=>{tlHands[d.t]=d;if(d.t===tlT())renderTl()});
+ sock.on('tl:show',d=>{if(d.t===tlT()){const x=TLS[d.t]&&TLS[d.t].seats[d.i];if(x&&x.id!==myId)logLine('','',x.n+' còn: '+d.cards.map(c=>tlRank(c)+TLS_[c&3]).join(' '),1)}});
  sock.on('tt:info',d=>{TT.info=d;TT.infoAt=performance.now()});sock.on('tt:me',d=>{TT.me=d||{}});
  sock.on('tt:seat',d=>{TT.me.seat=d.id;const s=spotById(d.id);if(s){sit(s);toast(d.final?'FINAL TABLE · chúc may mắn!':'Ghế của bạn · '+s.place)}});
  sock.on('tt:state',d=>onTt(d));sock.on('tt:hole',d=>{TT.hole=d;renderPk()});sock.on('tt:note',t=>ttNote(t));
@@ -2644,7 +2741,7 @@ const fnbLog=t=>{logLine('','',t,1);const L=$('#log');L.lastChild&&L.lastChild.c
 function spotFree(s){for(const a of others.values())if(a.seat===s.id)return false;return true}
 function nearestSpot(){let best=null,bd=1.25;for(const s of SPOTS){if(s.id[0]==='U'&&s.id!==TT.me.seat)continue;const d=Math.hypot(me.x-s.x,me.z-s.z);if(d<bd&&spotFree(s)){bd=d;best=s}}return best}
 const spotById=id=>SPOTS.find(s=>s.id===id);
-function sit(s){sock.emit('seat:take',s.id,r=>{if(r&&r.ok){mySeat=s;me.x=s.x;me.z=s.z;yaw=s.ry;toast('Đã ngồi · '+s.place);if(s.id[0]==='K'){sock.emit('pk:mine');renderPk()}if(s.id[0]==='U'){sock.emit('tt:mine');renderPk()}}else toast(r&&r.error||'Không ngồi được')})}
+function sit(s){sock.emit('seat:take',s.id,r=>{if(r&&r.ok){mySeat=s;me.x=s.x;me.z=s.z;yaw=s.ry;toast('Đã ngồi · '+s.place);if(s.id[0]==='K'){sock.emit('pk:mine');renderPk()}if(s.id[0]==='U'){sock.emit('tt:mine');renderPk()}if(s.id[0]==='L'){tlSel.clear();sock.emit('tl:mine');renderTl()}}else toast(r&&r.error||'Không ngồi được')})}
 function stand(){if(!mySeat)return;const s=mySeat;mySeat=null;me.x=s.x+Math.sin(s.ry)*.75;me.z=s.z+Math.cos(s.ry)*.75;collide(me,isStaffRole(myRole));sock.emit('seat:leave')}
 function openCode(){$('#codeM').textContent='';$('#codeI').value='';$('#codeP').hidden=false;setTimeout(()=>$('#codeI').focus(),50)}
 function myPlace(){if(mySeat)return mySeat.place;if(inRm(me))return me.z<RZ0?'Phòng ngủ':'Phòng họp';let best=null,bd=2.6;for(const s of SPOTS){const d=Math.hypot(me.x-s.x,me.z-s.z);if(d<bd){bd=d;best=s}}return best?best.place:(nearBar()?'Gần quầy':'Đang đứng')}
@@ -2835,7 +2932,7 @@ function fnbTick(now){
  $('#cheersBtn').hidden=!me.holdK;$('#boardBtn').hidden=!isCrew(myRole);
  if(!started){$('#act').hidden=true;return}
  const A=actions(),key=A.map(a=>a[0]).join('|');if(key!==actKey){actKey=key;const box=$('#act');box.textContent='';for(const [t,fn,sec] of A){const b=document.createElement('button');b.textContent=t;if(sec)b.className='sec';b.onclick=()=>{fn();actKey=''};box.append(b)}box.hidden=!A.length}
- if(atPoker()||!$('#pk').hidden)renderPk();if(!$('#menu').hidden)renderCart();if($('#board').classList.contains('open')&&now-(fnbTick.b||0)>1500){fnbTick.b=now;renderBoard()}}
+ if(atPoker()||!$('#pk').hidden)renderPk();if(atTL()||!$('#tl').hidden)renderTl();if(!$('#menu').hidden)renderCart();if($('#board').classList.contains('open')&&now-(fnbTick.b||0)>1500){fnbTick.b=now;renderBoard()}}
 $('#cheersBtn').onclick=()=>{sock.emit('emote',{k:'cheers'});emoteAnim(me,'cheers')};
 // emotes: buttons in the chat panel, number keys 1–9 / 0 / - / = on a keyboard
 const EMOTE=[['wave','👋','Vẫy tay',1.4],['dance','💃','Nhảy',4],['jump','🙌','Bật nhảy',1.3],['happy','😄','Vui',2],['laugh','😂','Cười',2],['clap','👏','Vỗ tay',2],
@@ -2851,6 +2948,56 @@ addEventListener('keydown',e=>{if(!started||/INPUT|SELECT|TEXTAREA/.test(documen
 $('#cartGo').onclick=sendOrder;
 
 // ---- poker table: what the server deals, drawn on the felt; the action bar when you sit at it
+
+// ---- Tiến Lên: the four tables in the room east of the tour hall. Cards are 0..51 = rank*4+suit, rank 3..2, suit ♠♣♦♥.
+const TLR_='3456789TJQKA2',TLS_=['♠','♣','♦','♥'],tlRank=c=>TLR_[c>>2]==='T'?'10':TLR_[c>>2];
+const TLS=[null,null,null,null],tlHands=[null,null,null,null];let tlSel=new Set(),tlDeadAt=0,tlSeqs=[0,0,0,0],tlTurnKey='';
+const atTL=()=>!!(mySeat&&mySeat.id[0]==='L'),tlT=()=>atTL()?+mySeat.id[1]-1:-1,tlI=()=>atTL()?+mySeat.id[2]-1:-1;
+const PLACE_N=['Nhất','Nhì','Ba','Bét'];
+function tlPaint(t){const d=TLS[t],F=TL_FELT[t];if(!d)return;const k=JSON.stringify([d.phase,d.turn,d.trick,d.seats,d.result&&d.result.list]);if(k===F.key)return;F.key=k;
+ const c=F.tex.image,g=c.getContext('2d'),W=512;g.fillStyle='#14523c';g.fillRect(0,0,W,W);const gr=g.createRadialGradient(W/2,W/2,30,W/2,W/2,W*.7);gr.addColorStop(0,'rgba(255,255,255,.1)');gr.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=gr;g.fillRect(0,0,W,W);
+ g.strokeStyle='rgba(233,215,160,.5)';g.lineWidth=4;g.strokeRect(14,14,W-28,W-28);g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='rgba(233,215,160,.35)';g.font='italic 700 26px Georgia,serif';if(!d.trick)g.fillText('BÀN '+(t+1)+' · TIẾN LÊN',W/2,W/2-(d.phase==='wait'?20:0));
+ if(d.phase==='wait'){g.font='600 20px Arial';g.fillText('Sắp chia bài…',W/2,W/2+18)}else if(d.phase==='idle'){g.font='600 18px Arial';g.fillText('Ngồi vào ghế để chơi · cần 2–4 người',W/2,W/2+26)}
+ if(d.trick){const n=d.trick.cards.length,cw=n>8?40:n>4?52:66,ch=cw*1.4,x0=W/2-(n*(cw-8)+8)/2;d.trick.cards.forEach((cd,i)=>{const x=x0+i*(cw-8),y=W/2-ch/2;g.fillStyle='#fbf6ec';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6;g.fillRect(x,y,cw,ch);g.shadowBlur=0;g.strokeStyle='#bbb';g.lineWidth=1;g.strokeRect(x,y,cw,ch);
+   g.fillStyle=(cd&3)>=2?'#c0262d':'#141414';g.font='700 '+Math.round(cw*.4)+'px Arial';g.fillText(tlRank(cd),x+cw/2,y+ch*.33);g.font=Math.round(cw*.46)+'px Arial';g.fillText(TLS_[cd&3],x+cw/2,y+ch*.7)})}
+ d.seats.forEach((x,k)=>{g.save();g.translate(W/2,W/2);g.rotate([0,-Math.PI/2,Math.PI,Math.PI/2][k]);g.translate(0,186);
+  const turn=d.phase==='play'&&d.turn===k;g.fillStyle=turn?'rgba(233,165,74,.85)':'rgba(0,0,0,.35)';g.fillRect(-120,-30,240,60);
+  g.fillStyle=turn?'#1a1008':'#f3e6d3';g.font='700 24px Arial';g.fillText(x?x.n.slice(0,14):'Trống',0,-9);g.font='500 18px Arial';
+  let sub='';if(x){if(d.phase==='done'&&d.result){const r=d.result.list.find(q=>q.i===k);sub=r?(PLACE_N[r.place]||'')+' '+(r.d>0?'+':'')+r.d+(r.cong?' · cóng':''):'chờ ván sau'}
+   else if(d.phase==='play'&&x.in)sub=x.rank!=null&&x.rank<9?'Về '+PLACE_N[x.rank].toLowerCase():x.passed?'Bỏ lượt · '+x.left+' lá':x.left+' lá';else sub=(x.pts>0?'+':'')+x.pts+' điểm'}
+  g.fillText(sub,0,15);g.restore()});
+ F.tex.needsUpdate=true}
+function tlCards(el,cards,sel){const k=(cards||[]).join(',')+'|'+(sel?[...sel].join(','):'');if(el.dataset.k===k)return;el.dataset.k=k;el.textContent='';
+ for(const c of cards||[]){const d=document.createElement('div');d.className='c'+((c&3)>=2?' r':'')+(sel&&sel.has(c)?' sel':'');d.textContent=tlRank(c);const i=document.createElement('i');i.textContent=TLS_[c&3];d.append(i);
+  if(sel)d.onclick=()=>{if(tlSel.has(c))tlSel.delete(c);else tlSel.add(c);renderTl()};el.append(d)}}
+function onTl(d){const t=d.t,prev=TLS[t];TLS[t]=d;if(t===tlT())tlDeadAt=performance.now()+(d.deadline||0);
+ if(d.act&&d.act.seq!==tlSeqs[t]){tlSeqs[t]=d.act.seq;if(prev){const x=d.seats[d.act.i],a=x&&avById(x.id);if(a)a.speak(d.act.text);if(t===tlT()){if(d.act.i<0||/Chặt|Về|Tới trắng|Rời bàn/.test(d.act.text))logLine('','',(x?x.n+': ':'')+d.act.text,1);blip('chip')}}}
+ if(d.phase==='done'&&d.result&&prev&&prev.phase!=='done'&&t===tlT()){logLine('','','🃏 Bàn '+(t+1)+': '+d.result.list.map(r=>PLACE_N[r.place]+' '+r.n+' ('+(r.d>0?'+':'')+r.d+(r.cong?', cóng':'')+')').join(' · ')+(d.result.white?' · tới trắng '+d.result.white:''),1);
+  const mine=d.result.list.find(r=>d.seats[r.i]&&d.seats[r.i].id===myId);if(mine&&!mine.place){toast('Bạn về nhất!');emoteAnim(me,'happy')}}
+ if(t===tlT()){const turn=d.phase==='play'&&d.turn===tlI(),tk=d.game+'.'+d.turn+'.'+(d.act&&d.act.seq);if(turn&&tk!==tlTurnKey){tlTurnKey=tk;blip('new');navigator.vibrate&&navigator.vibrate(30)}
+  if(d.phase!=='play'&&prev&&prev.phase==='play')tlSel.clear()}
+ tlPaint(t);if(t===tlT())renderTl()}
+function renderTl(){const on=started&&atTL();$('#tl').hidden=!on;document.body.classList.toggle('tlOn',on);if(!on)return;const t=tlT(),i=tlI(),d=TLS[t];if(!d)return;
+ const mine=d.seats[i]&&d.seats[i].id===myId?d.seats[i]:null,H=tlHands[t],hand=mine&&mine.in&&d.phase==='play'&&H&&H.game===d.game?H.cards:[];
+ for(const c of[...tlSel])if(!hand.includes(c))tlSel.delete(c);
+ const opp=$('#tlOpp');opp.textContent='';for(let k=1;k<4;k++){const j=(i+k)%4,x=d.seats[j],e=document.createElement('div');e.className='op'+(!x?' e':'')+(d.phase==='play'&&d.turn===j?' turn':'')+(x&&x.passed&&d.phase==='play'?' pass':'');
+  const b=document.createElement('b');b.textContent=x?x.n:'Ghế trống';e.append(b);let sub='';if(x){if(d.phase==='play'&&x.in)sub=x.rank!=null&&x.rank<9?'Về '+PLACE_N[x.rank].toLowerCase():(x.passed?'Bỏ · ':'')+x.left+' lá';else if(d.phase==='done'&&d.result){const r=d.result.list.find(q=>q.i===j);sub=r?PLACE_N[r.place]+' '+(r.d>0?'+':'')+r.d:''}else sub=(x.pts>0?'+':'')+x.pts+' điểm'}
+  e.append(document.createTextNode(sub));opp.append(e)}
+ tlCards($('#tlTrick'),d.trick?d.trick.cards:[],null);const by=d.trick&&d.seats[d.trick.by];$('#tlTrickBy').textContent=d.trick?(by?by.n+' · ':'')+d.trick.label:d.phase==='play'?'Đang cầm cái':'';
+ tlCards($('#tlHand'),hand,tlSel);
+ const myTurn=!!(mine&&d.phase==='play'&&d.turn===i),secs=Math.max(0,Math.ceil((tlDeadAt-performance.now())/1000)),st=$('#tlStatus');let s='';
+ if(!mine)s='Đang vào bàn…';else if(d.phase==='idle')s='Chờ thêm người ngồi (2–4 người). Điểm của bạn: '+(mine.pts>0?'+':'')+mine.pts;else if(d.phase==='wait')s='Chia bài sau '+secs+' giây…';
+ else if(d.phase==='done')s=(d.result?d.result.list.map(r=>PLACE_N[r.place]+' '+r.n).join(' · ')+'. ':'')+'Ván mới sắp bắt đầu.';
+ else if(!mine.in)s='Bạn vào từ ván sau.';else if(mine.rank!=null)s=mine.rank<9?'Bạn đã về '+PLACE_N[mine.rank].toLowerCase()+'. Chờ hết ván.':'Bạn đã rời ván này.';
+ else if(myTurn)s=(d.trick?'Đến lượt bạn · chặn '+d.trick.label+' hoặc bỏ lượt':'Bạn cầm cái · đánh bộ nào cũng được')+(d.need!=null?' (phải có '+tlRank(d.need)+TLS_[d.need&3]+')':'')+' · '+secs+'s';
+ else{const w=d.seats[d.turn];s=mine.passed?'Bạn đã bỏ lượt vòng này.':'Chờ '+(w?w.n:'…')+(secs?' · '+secs+'s':'')}
+ st.textContent=s;st.classList.toggle('turn',myTurn);
+ $('#tlPlay').disabled=!myTurn||!tlSel.size;$('#tlPass').disabled=!myTurn||!d.trick;$('#tlClear').disabled=!tlSel.size}
+$('#tlPlay').onclick=()=>{if(!tlSel.size)return;sock.emit('tl:play',{c:[...tlSel]},r=>{if(r&&r.ok)tlSel.clear();else toast(r&&r.error||'Không đánh được');renderTl()})};
+$('#tlPass').onclick=()=>sock.emit('tl:pass',null,r=>{if(!(r&&r.ok))toast(r&&r.error||'Không bỏ được')});
+$('#tlClear').onclick=()=>{tlSel.clear();renderTl()};
+$('#tlLeave').onclick=()=>{stand();renderTl()};
 let PKS=null,pkHole=null,pkDeadAt=0,pkActSeq=0,pkTurnKey='',pkLast={};
 const pkFmt=n=>Number(n||0).toLocaleString('vi-VN');
 const atPoker=()=>!!(mySeat&&(mySeat.id[0]==='K'||mySeat.id[0]==='U')),inTour=()=>!!(mySeat&&mySeat.id[0]==='U');
@@ -3064,7 +3211,7 @@ function throwDart(){if(!DT.on)return;if(DT.darts.length>=3){openDarts(DT.board)
 $('#dartGo').onclick=throwDart;$('#dartC').onclick=throwDart;$('#dartX').onclick=()=>{DT.on=false;$('#dart').hidden=true};
 
 // ---- go to: quick travel between the rooms (a short fade, then you're there)
-const GOTO=[['Ngoài hẻm',()=>-2.6,()=>VF+3.4,Math.PI],['Đường Nguyễn Công Trứ',()=>HX0-1.6,()=>AZ1+1.2,Math.PI],['Cửa vào',()=>(DX0+DX1)/2,()=>VF-1.4,Math.PI],['Quầy bar',()=>.2,()=>4,Math.PI/2],['Khu DJ',()=>3.3,()=>-4.9,Math.PI/2],['Phòng poker',()=>-.1,()=>-9.1,Math.PI],
+const GOTO=[['Ngoài hẻm',()=>-2.6,()=>VF+3.4,Math.PI],['Đường Nguyễn Công Trứ',()=>HX0-1.6,()=>AZ1+1.2,Math.PI],['Cửa vào',()=>(DX0+DX1)/2,()=>VF-1.4,Math.PI],['Quầy bar',()=>.2,()=>4,Math.PI/2],['Khu DJ',()=>3.3,()=>-4.9,Math.PI/2],['Phòng poker',()=>-.1,()=>-9.1,Math.PI],['Phòng Tiến Lên',()=>LX0+1.4,()=>(LD0+LD1)/2,Math.PI/2],
  ['Phòng game',()=>-9.6,()=>-6.6,-Math.PI/2-.35],['Studio 419',()=>STU.x,()=>STU.z,Math.PI],['Karaoke',()=>KX1-2.2,()=>KCZ-2.6,-Math.PI/2],['Khu vườn',()=>1.6,()=>12.6,Math.PI/2],['Hồ bơi',()=>10.6,()=>15.7,Math.PI/2],['Phòng họp',()=>DRC,()=>ZB-1.2,Math.PI,()=>roomOK()],['Phòng ngủ',()=>BDX,()=>BRZ0+4.6,Math.PI,()=>bedOK()]];
 function renderGoto(){const box=$('#gotoL');box.textContent='';for(const [n,fx,fz,yw,ok] of GOTO){if(ok&&!ok())continue;const b=document.createElement('button');b.textContent=n;b.onclick=()=>travel(fx(),fz(),yw,n);box.append(b)}$('#gotoMap').textContent=mapOn?'Ẩn sơ đồ nhỏ':'Hiện sơ đồ nhỏ'}
 async function travel(x,z,yw,n){$('#goto').hidden=true;if(mySeat)stand();const f=$('#fade');f.classList.add('on');await sleep(260);me.x=me.tx=x;me.z=me.tz=z;yaw=yw;me.r=yw;camInit=false;
@@ -3491,16 +3638,17 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  for(const a of[me,...others.values(),...(npc.g.visible?[npc]:[]),dealer])locomote(a,dt,now);
  fnbTick(now);qualityTick(now);smokeTick(now,dt);cricketTick(now);poolShowTick(now,dt);poolBeatTick();arcadeTick(now);if(mapOn&&now-mapT>250){mapT=now;drawMap()}
  const seated=!!mySeat,dist=(seated?2.4:(innerWidth<innerHeight?4.2:3.6))*(1+.08*runK),pt=pitch,cyw=seated?yaw+.6:yaw;let cx=me.x-Math.sin(cyw)*dist*Math.cos(pt),cz=me.z-Math.cos(cyw)*dist*Math.cos(pt),cy=seated?2.0:1.55+Math.sin(pt)*dist;
+ const atTlS=atTL(),tlC=atTlS?TL_T[+mySeat.id[1]-1]:null;if(atTlS){const dx=mySeat.x-tlC[0],dz=mySeat.z-tlC[1],L=Math.hypot(dx,dz)||1,tall=innerWidth<innerHeight;cx=mySeat.x+dx/L*(tall?.55:.35);cz=mySeat.z+dz/L*(tall?.55:.35);cy=tall?3.25:2.95}
  const atPk=atPoker();if(atPk){const dx=mySeat.x-PTX,dz=mySeat.z-PTZ,L=Math.hypot(dx,dz)||1,tall=innerWidth<innerHeight;cx=mySeat.x+dx/L*(tall?1.25:.9);cz=mySeat.z+dz/L*(tall?1.25:.9);cy=tall?3.9:2.7}
  if(zoneOf(me.x,me.z)==='s'){let bx=cx,bz=cz,bd=1e9,hi=6;const inShop=me.z>SZ1-.1&&me.x>SX0&&me.x<-3,inEco=me.z>AZ1+.1&&me.x>HX0&&me.x<-20;for(const [x0,x1,z0,z1,h] of inEco?[[HX0+.25,-20.25,AZ1-1.2,AZ1+4.8,2.8]]:inShop?[me.x<-6?[SX0+.25,-6.25,SZ1-1.2,SZ1+4.4,2.8]:[-5.75,-3.25,SZ1-1.2,SZ1+4.4,2.8]]:[[SX0+.3,SX1-.3,me.x>SDX0-.2&&me.x<SDX1+.2&&me.z<VF+1.2?VF-1.2:VF+.6,SZ1-.3,6],[HX0-1.3,SX0+1,AZ0+.25,AZ1-.25,5.5],[NF+1,HX0-.25,NZ0-8,NZ1+8,9],[SX0+.25,-6.25,SZ1-.5,SZ1+4.4,2.8]]){const x=Math.max(x0,Math.min(x1,cx)),z=Math.max(z0,Math.min(z1,cz)),d=(x-cx)**2+(z-cz)**2;if(d<bd){bd=d;bx=x;bz=z;hi=h}}cx=bx;cz=bz;cy=Math.min(hi,cy)}
- else if(zoneOf(me.x,me.z)==='k'){cx=Math.max(WX0+.25,Math.min(XL-.25,cx));cz=Math.max(me.x>KD0-.3&&me.x<KD1+.3&&me.z<WZ1+1.2?WZ1-1.5:WZ1+.25,Math.min(KZE-.25,cz));cy=Math.min(WH-.2,cy)}else if(zoneOf(me.x,me.z)==='w'){cx=Math.max(WX0+.25,Math.min(me.x>XL-1.2&&me.z>GW0-.3&&me.z<GW1+.3?XL+1.5:XL-.25,cx));cz=Math.max(WZ0+.25,Math.min(WZ1-.25,cz));cy=Math.min(WH-.2,cy)}else if(zoneOf(me.x,me.z)==='o'){cx=Math.max(cz>PO0-.4&&cz<PO1+.4?GX1-3:POOL.x0+.3,Math.min(POOL.x1-.5,cx));cz=Math.max(POOL.z0+.4,Math.min(POOL.z1-.4,cz));cy=Math.max(inWater(me.x,me.z)?.9:.6,Math.min(7,cy))}else if(zoneOf(me.x,me.z)==='g'){cx=Math.max(GX0+.2,Math.min(GX1-.2,cx));cz=Math.max(ZF+.3,Math.min(GZ1-.2,cz));cy=Math.min(5,cy)}else if(zoneOf(me.x,me.z)==='t'){cx=Math.max(me.z>TD0-.3&&me.z<TD1+.3&&me.x<TX0+1.2?TX0-1.2:TX0+.25,Math.min(TX1-.25,cx));cz=Math.max(TZ0+.25,Math.min(TZ1-.25,cz));cy=Math.min(TH-.2,cy)}else if(inPk(me)){cx=Math.max(PX0+.25,Math.min(me.z>TD0-.3&&me.z<TD1+.3&&me.x>PX1-1.2?PX1+1.2:PX1-.25,cx));cz=Math.max(PZ0+.25,Math.min(me.z>NZ2-.3?NZ:NZ2-.3,cz));cy=Math.min(PH-.2,cy)}else if(inRm(me)&&me.z<RZ0){cx=Math.max(BRX0+.25,Math.min(BRX1-.25,cx));cz=Math.max(BRZ0+.25,Math.min(me.x>SB0-.2&&me.x<SB1+.2&&me.z>RZ0-1.2?RZ0+.8:RZ0-.25,cz));cy=Math.min(BH-.25,cy)}else if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(me.x>SB0-.2&&me.x<SB1+.2&&me.z<RZ0+1.2?RZ0-.8:RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else if(me.z>ZF){cx=Math.max(DX0-.4+.2,Math.min(GX0-.2,cx));if(!(cx>DX0+.1&&cx<DX1-.1))cz=Math.max(ZF+.2,cz);cz=Math.min(VF-.2,cz);cy=Math.min(H*.8-.15,cy)}   // entrance hall
+ else if(zoneOf(me.x,me.z)==='k'){cx=Math.max(WX0+.25,Math.min(XL-.25,cx));cz=Math.max(me.x>KD0-.3&&me.x<KD1+.3&&me.z<WZ1+1.2?WZ1-1.5:WZ1+.25,Math.min(KZE-.25,cz));cy=Math.min(WH-.2,cy)}else if(zoneOf(me.x,me.z)==='w'){cx=Math.max(WX0+.25,Math.min(me.x>XL-1.2&&me.z>GW0-.3&&me.z<GW1+.3?XL+1.5:XL-.25,cx));cz=Math.max(WZ0+.25,Math.min(WZ1-.25,cz));cy=Math.min(WH-.2,cy)}else if(zoneOf(me.x,me.z)==='o'){cx=Math.max(cz>PO0-.4&&cz<PO1+.4?GX1-3:POOL.x0+.3,Math.min(POOL.x1-.5,cx));cz=Math.max(POOL.z0+.4,Math.min(POOL.z1-.4,cz));cy=Math.max(inWater(me.x,me.z)?.9:.6,Math.min(7,cy))}else if(zoneOf(me.x,me.z)==='g'){cx=Math.max(GX0+.2,Math.min(GX1-.2,cx));cz=Math.max(ZF+.3,Math.min(GZ1-.2,cz));cy=Math.min(5,cy)}else if(zoneOf(me.x,me.z)==='l'){cx=Math.max(me.z>LD0-.3&&me.z<LD1+.3&&me.x<LX0+1.2?LX0-1.2:LX0+.25,Math.min(LX1-.25,cx));cz=Math.max(LZ0+.25,Math.min(LZ1-.25,cz));cy=Math.min(LH-.2,cy)}else if(zoneOf(me.x,me.z)==='t'){cx=Math.max(me.z>TD0-.3&&me.z<TD1+.3&&me.x<TX0+1.2?TX0-1.2:TX0+.25,Math.min(me.z>LD0-.3&&me.z<LD1+.3&&me.x>TX1-1.2?TX1+1.2:TX1-.25,cx));cz=Math.max(TZ0+.25,Math.min(TZ1-.25,cz));cy=Math.min(TH-.2,cy)}else if(inPk(me)){cx=Math.max(PX0+.25,Math.min(me.z>TD0-.3&&me.z<TD1+.3&&me.x>PX1-1.2?PX1+1.2:PX1-.25,cx));cz=Math.max(PZ0+.25,Math.min(me.z>NZ2-.3?NZ:NZ2-.3,cz));cy=Math.min(PH-.2,cy)}else if(inRm(me)&&me.z<RZ0){cx=Math.max(BRX0+.25,Math.min(BRX1-.25,cx));cz=Math.max(BRZ0+.25,Math.min(me.x>SB0-.2&&me.x<SB1+.2&&me.z>RZ0-1.2?RZ0+.8:RZ0-.25,cz));cy=Math.min(BH-.25,cy)}else if(inRm(me)){cx=Math.max(RX0+.25,Math.min(RX1-.25,cx));cz=Math.max(me.x>SB0-.2&&me.x<SB1+.2&&me.z<RZ0+1.2?RZ0-.8:RZ0+.25,Math.min(ZB-.7,cz));cy=Math.min(RH-.25,cy)}else if(me.z>ZF){cx=Math.max(DX0-.4+.2,Math.min(GX0-.2,cx));if(!(cx>DX0+.1&&cx<DX1-.1))cz=Math.max(ZF+.2,cz);cz=Math.min(VF-.2,cz);cy=Math.min(H*.8-.15,cy)}   // entrance hall
  else{cx=Math.max(XL+.25,Math.min(XR-.25,cx));cz=Math.max(ZB+.25,Math.min(VF-.25,cz));cy=Math.min(H-.2,cy);
   if(cx>NX){if(cx<NX2)cz=Math.max(cz,NZ+.25);else cz=Math.max(cz,NZ2+.25)}                     // don't look through the back walls of the DJ corner
   if(cz>ZF-.2&&!(cx>DX0+.1&&cx<DX1-.1))cz=ZF-.2}
  roomTick(now,dt);
  if(!camInit){cam.position.set(cx,cy,cz);LT.set(me.x,1.3,me.z);camInit=true}else{const kh=damp(9,dt);cam.position.x+=(cx-cam.position.x)*kh;cam.position.z+=(cz-cam.position.z)*kh;cam.position.y+=(cy-cam.position.y)*damp(6,dt)}
  {const kl=damp(10,dt);LT.x+=(me.x+(me.vx||0)*.16-LT.x)*kl;LT.z+=(me.z+(me.vz||0)*.16-LT.z)*kl;LT.y=1.3}
- {const f=baseFov+runK*5;if(Math.abs(cam.fov-f)>.02){cam.fov+=(f-cam.fov)*damp(4,dt);cam.updateProjectionMatrix()}}(atPk?(innerWidth<innerHeight?cam.lookAt(PTX+(mySeat.x-PTX)*.25,-1.1,PTZ+(mySeat.z-PTZ)*.25):cam.lookAt(PTX+(mySeat.x-PTX)*.3,.2,PTZ+(mySeat.z-PTZ)*.3)):mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(LT.x,LT.y,LT.z));
+ {const f=baseFov+runK*5;if(Math.abs(cam.fov-f)>.02){cam.fov+=(f-cam.fov)*damp(4,dt);cam.updateProjectionMatrix()}}(atTlS?cam.lookAt(tlC[0]-(mySeat.x-tlC[0])*.12,-.2,tlC[1]-(mySeat.z-tlC[1])*.12):atPk?(innerWidth<innerHeight?cam.lookAt(PTX+(mySeat.x-PTX)*.25,-1.1,PTZ+(mySeat.z-PTZ)*.25):cam.lookAt(PTX+(mySeat.x-PTX)*.3,.2,PTZ+(mySeat.z-PTZ)*.3)):mySeat?cam.lookAt(me.x+Math.sin(yaw)*.7,1.1,me.z+Math.cos(yaw)*.7):cam.lookAt(LT.x,LT.y,LT.z));
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
  voiceTick(now);djTick(now);lightTick(now);nctTick(now);ttTick(now);gfxTick(now);xmasTick(now);karaTick(now);
