@@ -19,6 +19,12 @@ const HISTORY = 40, CHAT_GAP_MS = 800, TICK_MS = 66;
 const BOUNDS = { x0: -5.8, x1: 5.8, z0: -11.2, z1: 14.4 };
 // Hẻm 158 trước mặt tiền 419: nơi khách mới xuất hiện, vào quán qua cửa vòm.
 const STREET = { x0: -9, x1: 0.05, z0: 14.3, z1: 22 };
+// hẻm 158 runs west from the lane (ALLEY) and comes out on Nguyễn Công Trứ's sidewalk (NCT); mirrors the client's bounds
+const ALLEY = { x0: -28, x1: -8, z0: 15.8, z1: 20.4 }, NCT = { x0: -30.6, x1: -27, z0: 2.3, z1: 34 };
+const inStreetAll = (x, z) => x < NCT.x1 + .6 || (x < STREET.x1 && z >= STREET.z0);
+function streetClamp(x, z) { let bx = x, bz = z, bd = Infinity;
+  for (const r of [STREET, ALLEY, NCT]) { const cx = clamp(x, r.x0, r.x1), cz = clamp(z, r.z0, r.z1), d = (cx - x) ** 2 + (cz - z) ** 2; if (d < bd) { bd = d; bx = cx; bz = cz } }
+  return { x: bx, z: bz } }
 // Phòng họp riêng của chủ quán, sau bức tường cuối quán (sau bàn 18). Cửa ở đoạn x d0..d1.
 const ROOM = { x0: -6.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05 };
 // Phòng ngủ riêng sau kệ sách bí mật ở tường sau phòng họp; cùng quyền vào và cùng cách âm như phòng họp.
@@ -57,7 +63,7 @@ const roomPass = new Set();  // khách được chủ quán mời vào phòng h�
 const inRoom = p => !!p && p.z < ROOM.z1 && p.x < ROOM.x1 + .1;
 const inPool = p => !!p && p.x > POOL.x0 && p.z > POOL.z0;
 const inWest = p => !!p && p.x < WEST.x1 && p.z > WEST.z0 && p.z < WEST.z1;
-const inStreet = p => !!p && p.x < STREET.x1 && p.z >= STREET.z0;
+const inStreet = p => !!p && inStreetAll(p.x, p.z);
 const inKara = p => !!p && p.x < KARA.x1 && p.z >= KARA.z0 && p.z < KARA.z1;
 // Vùng âm thanh: phòng họp, phòng karaoke, còn lại là quán. Giọng nói không đi qua tường giữa các vùng.
 const az = p => inRoom(p) ? 'm' : inKara(p) ? 'k' : 'o';
@@ -94,10 +100,12 @@ const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, 
 
 // Vị trí hợp lệ: trong quán, hoặc trong phòng họp nếu được phép. Người không được mời bị đưa ra trước cửa.
 function place(p, x, z) {
-  z = clamp(z, BED.z0 + .3, POOL.z1); x = Number(x) || 0;
+  x = Number(x) || 0; z = Number(z) || 0;
+  if (inStreetAll(x, z)) return streetClamp(x, z);
+  z = clamp(z, BED.z0 + .3, POOL.z1);
   if (x > POOL.x0 && z > POOL.z0) return { x: Math.min(x, POOL.x1), z };
   if (x > GARDEN.x0 && z > GARDEN.z0) return { x: Math.min(x, GARDEN.x1), z: Math.min(z, GARDEN.z1) };
-  if (x < STREET.x1 && z >= STREET.z0) return { x: clamp(x, STREET.x0, STREET.x1), z: Math.min(z, STREET.z1) };
+  if (inStreetAll(x, z)) return streetClamp(x, z);
   z = Math.min(z, BOUNDS.z1);
   if (x < KARA.x1 && z >= KARA.z0 && z < KARA.z1) return { x: Math.max(x, KARA.x0), z };
   if (x < WEST.x1 && z > WEST.z0 && z < WEST.z1) return { x: Math.max(x, WEST.x0), z };

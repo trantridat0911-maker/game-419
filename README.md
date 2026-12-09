@@ -193,3 +193,10 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Trong phòng họp riêng, kệ sách ở góc trái tường sau là cửa bí mật: chủ quán và khách được mời đến gần thì kệ tự xoay mở.
 - Phòng ngủ: tường gấm đỏ trên ốp gỗ óc chó, trần ô cờ kem viền vàng, giường bốn cột đồng với màn voan, đầu giường nhung xanh ngọc, cánh hồng, đèn chùm pha lê, cửa sổ nhìn thành phố đêm, ghế dài, bàn trang điểm, xô champagne.
 - 5 chỗ ngồi S1–S5. Cách âm giống phòng họp. Mục "Đi tới → Phòng ngủ" chỉ hiện với người có quyền.
+
+## Hẻm 158 ra đường Nguyễn Công Trứ
+- Từ ngoài nhìn vào 419, đi về bên trái: hẻm hẹp giữa hai dãy nhà ống (158/10–158/19, đều treo bảng cho thuê), dây điện chằng chịt, phơi đồ, chậu cây, bàn thờ ông địa, xe máy dựng sát tường, đèn tuýp và lồng đèn.
+- Đầu hẻm có cổng "Khu phố văn hóa · Hẻm 158", bảng tên đường xanh "Nguyễn Công Trứ · Quận 1".
+- Đường Nguyễn Công Trứ: vỉa hè lát gạch, cây cổ thụ, đèn đường, mặt tiền hàng quán sáng đèn, xe máy và taxi chạy một chiều, ngã tư có vạch kẻ và đèn giao thông.
+- Cột chỉ đường: Bam Bam (41–43 Nam Kỳ Khởi Nghĩa) và Zion Sky Lounge (87A Hàm Nghi), đứng gần bấm "Chỉ đường tới club" để mở Google Maps. Cuối đường thấy tòa nhà có ánh đèn sân thượng.
+- Toàn bộ khu đường chỉ vẽ khi người chơi đang ở ngoài phố, nên không làm nặng phần trong quán.
