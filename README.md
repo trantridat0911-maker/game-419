@@ -234,7 +234,7 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Bấm "N người trong quán" ở góc trên để mở danh sách (nhân viên có nhãn vai trò); bấm "Thu gọn" hoặc bấm lại để ẩn. Máy nhớ trạng thái mở/đóng.
 - Nút "Nhắn" cạnh tên: ô chat chuyển sang nhắn riêng (hiện "→ Tên", bấm × để quay lại chat chung). Tin nhắn riêng nằm chung khung chat nhưng màu tím; bấm vào tin để trả lời. Chỉ người gửi và người nhận thấy, server không lưu.
 
-## Tiệm hoa (158/7, cạnh Chowchow)
-- Mặt tiền quét vôi trắng, cửa chớp xanh xám, bồn hoa cửa sổ, mái bạt sọc kem–xanh, biển "Hoa · flowers · 158/7".
-- Kệ bậc thang với xô kẽm hoa hồng, hướng dương, cát tường, hoa trắng; bên trong sàn gỗ, quầy gói giấy kraft, kệ bình, hoa khô treo, dãy xô hoa, ghế băng (C14–C15).
-- Đã gỡ 158/7 khỏi danh sách cho thuê; đèn đường dời sang ranh 158/7–158/5.
+## Tiệm hoa Hẻm Hoa (158/7, cạnh Chowchow)
+- Kiểu container boutique theo ảnh Dino gửi: mặt tiền thép gân xanh navy, biển chữ vàng "Hẻm Hoa · Floristry & Gifts", dải gỗ sồi, khung kính đen với cửa kính mở toang, sàn gỗ trước cửa, giỏ hoa treo trên tay sắt, hồng leo trụ phải, thùng gỗ chậu hoa và bó hoa giấy kraft, bảng phấn.
+- Bên trong: kệ ba tầng xô kẽm cắm hoa, kệ gỗ bình lọ, quầy đá cẩm thạch với hai đèn chụp đồng, đèn ray, ghế băng (C14–C15).
+- Đã gỡ 158/7 khỏi danh sách cho thuê; đèn đường dời sang ranh 158/7–158/5; standee Chowchow dời sát cửa Chowchow.
