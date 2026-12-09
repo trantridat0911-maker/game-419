@@ -224,6 +224,17 @@ io.on('connection', socket => {
     io.emit('chat', msg);
   });
 
+  // Nhắn riêng: chỉ người gửi và người nhận thấy, không lưu lịch sử.
+  socket.on('dm', d => {
+    const p = players.get(socket.id); if (!p || !d) return;
+    if (muted.has(socket.id)) return socket.emit('sys', 'Chủ quán đã tạm tắt chat của bạn.');
+    const q = players.get(String(d.to || '')); if (!q || q.id === p.id) return socket.emit('sys', 'Người này đã rời quán.');
+    const now = Date.now(); if (now - lastChat < CHAT_GAP_MS) return; lastChat = now;
+    const text = clean(d.t, 120); if (!text) return;
+    const msg = { from: p.id, n: p.n, c: p.c, role: p.role, to: q.id, toN: q.n, t: text, ts: now };
+    io.to(q.id).emit('dm', msg); socket.emit('dm', msg);
+  });
+
   // ---------- chỉ chủ quán ----------
   socket.on('own:setRole', ({ id, role } = {}) => {
     if (!isOwner(socket) || !ROLES.includes(role)) return;

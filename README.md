@@ -229,3 +229,7 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Vô địch nhận mã 6 ký tự để đổi giải tại 419 (server log ghi lại mã). Đổi nội dung giải: biến môi trường TOUR_PRIZE trên Render.
 - Người chơi được nhận diện bằng mã lưu trong trình duyệt, tải lại trang vẫn giữ chỗ. Dữ liệu giải nằm trong bộ nhớ server: Render khởi động lại giữa giải thì giải mất.
 - Kiểm thử: TOUR_CLOCK=60 chạy đồng hồ nhanh 60 lần; bot mô phỏng 30 người (xem /tmp/sio/bots.js khi phát triển).
+
+## Danh sách người trong quán và nhắn riêng
+- Bấm "N người trong quán" ở góc trên để mở danh sách (nhân viên có nhãn vai trò); bấm "Thu gọn" hoặc bấm lại để ẩn. Máy nhớ trạng thái mở/đóng.
+- Nút "Nhắn" cạnh tên: ô chat chuyển sang nhắn riêng (hiện "→ Tên", bấm × để quay lại chat chung). Tin nhắn riêng nằm chung khung chat nhưng màu tím; bấm vào tin để trả lời. Chỉ người gửi và người nhận thấy, server không lưu.

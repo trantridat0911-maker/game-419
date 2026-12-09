@@ -57,7 +57,13 @@ button,input{font:inherit;color:inherit}
 #brand{display:flex;align-items:center;gap:10px;font-family:"Playfair Display",serif;font-size:21px;font-weight:700;letter-spacing:.02em}
 #brand img{width:30px;height:30px;opacity:.95}
 #brand i{font-weight:500;font-style:italic;color:var(--amber);font-size:16px}
-#net{font-size:13px;padding:5px 11px;border-radius:99px;background:var(--glass);border:1px solid rgba(243,230,211,.15)}
+#net{pointer-events:auto;font-size:13px;padding:5px 11px;border-radius:99px;background:var(--glass);border:1px solid rgba(243,230,211,.15);color:inherit;font-family:inherit;cursor:pointer}#net::after{content:' ▾';opacity:.6}#net[aria-expanded=true]::after{content:' ▴'}
+#who{right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 50px);width:min(270px,calc(100vw - 24px));max-height:min(52vh,420px);display:flex;flex-direction:column;z-index:12;padding:10px 10px 8px;border-radius:16px;background:rgba(12,8,6,.92);border:1px solid rgba(243,230,211,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#who[hidden]{display:none}
+.whoH{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px}.whoH b{font:600 14px/1 var(--serif,Georgia),serif;color:#e9c98a}#whoL{overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.whoR{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:10px;font-size:13.5px}.whoR:hover{background:rgba(243,230,211,.06)}.whoR i{width:9px;height:9px;border-radius:50%;flex:none}.whoR span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whoR small{opacity:.55;font-size:11.5px;margin-left:4px}
+.whoR button{flex:none;font:600 12px/1 inherit;padding:6px 9px;border-radius:99px;border:1px solid rgba(214,160,255,.45);background:rgba(160,90,220,.16);color:#e6ccff;cursor:pointer}
+#log .dm{background:rgba(70,28,96,.78);border:1px solid rgba(214,160,255,.35);color:#f1e2ff;cursor:pointer}#log .dm em{font-style:normal;font-size:11.5px;color:#d6a0ff;margin-right:6px}
+#dmTo{display:flex;align-items:center;gap:4px;flex:none;max-width:42%;padding:0 4px 0 10px;border-radius:99px;background:rgba(160,90,220,.22);border:1px solid rgba(214,160,255,.4);color:#e6ccff;font-size:12.5px}#dmTo[hidden]{display:none}#dmToN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dmTo button{background:none;border:0;color:inherit;font-size:18px;line-height:1;padding:2px 4px;cursor:pointer}
 #mapBtn{pointer-events:auto;height:30px;padding:0 12px;border-radius:99px;border:1px solid rgba(243,230,211,.18);background:var(--glass);font-size:13px;cursor:pointer}
 #mapBtn[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
 #map{left:12px;bottom:max(14px,env(safe-area-inset-bottom));width:108px;height:235px;border-radius:12px;background:rgba(10,7,6,.82);border:1px solid rgba(243,230,211,.14);pointer-events:none}
@@ -209,7 +215,8 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 #hint{left:172px;bottom:max(16px,env(safe-area-inset-bottom));font-size:12px;opacity:.6;pointer-events:none;max-width:40vw}
 @media(max-width:700px){#hint{display:none}}
 </style>
-<div class="hud" id="top"><div id="brand"><img src="/logo.png" alt="">419 Saigon<i>For One Night</i></div><div style="display:flex;gap:6px;align-items:center"><button id="mapBtn" aria-haspopup="dialog">Đi tới</button><div id="net">Đang kết nối…</div></div></div>
+<div class="hud" id="top"><div id="brand"><img src="/logo.png" alt="">419 Saigon<i>For One Night</i></div><div style="display:flex;gap:6px;align-items:center"><button id="mapBtn" aria-haspopup="dialog">Đi tới</button><button id="net" aria-haspopup="true" aria-expanded="false" aria-controls="who">Đang kết nối…</button></div></div>
+<div class="hud" id="who" hidden aria-label="Người trong quán"><div class="whoH"><b id="whoT">Trong quán</b><button id="whoX" class="mini" aria-label="Thu gọn">Thu gọn</button></div><div id="whoL"></div></div>
 <canvas class="hud" id="map" width="216" height="470" hidden aria-label="Sơ đồ quán"></canvas>
 <div class="hud" id="log" aria-live="polite"></div>
 <div class="hud" id="joy"></div>
@@ -242,7 +249,7 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
   <div class="row"><button class="em" id="lookBtn2">Đổi nhân vật</button><button class="em" id="shareBtn">Mời bạn vào quán</button></div>
   <div class="emg" id="emg" aria-label="Biểu cảm"></div>
   <div class="row"><button class="q">Chào mọi người</button><button class="q">Ra quầy làm ly không?</button><button class="q">Bài này hay quá</button><button class="q">Cho mình xem menu</button></div>
-  <form id="say"><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
+  <form id="say"><span id="dmTo" hidden><span id="dmToN"></span><button type="button" id="dmX" aria-label="Thôi nhắn riêng">×</button></span><input id="sayIn" maxlength="120" placeholder="Nói gì đó…" autocomplete="off"><button class="btn">Gửi</button></form>
 </div>
 <nav class="hud" id="dock" aria-label="Điều khiển">
   <button class="ic" id="ownBtn" hidden><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Quản lý</span></button>
@@ -2080,8 +2087,8 @@ const others=new Map();let myId=null,started=false,lastSent=0,sentKey='';
 const okColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#e8e0d0';
 const sock=window.io?io({transports:['websocket','polling']}):null;
 function logLine(n,c,text,sys,role){const d=document.createElement('div');if(sys){d.className='sys';d.textContent=text}else{const b=document.createElement('b');b.textContent=n;b.style.color=isStaffRole(role)?ROLE[role].c:okColor(c);d.append(b);if(isStaffRole(role)){const t=document.createElement('small');t.textContent=ROLE[role].t;d.append(t)}d.append(document.createTextNode(text))}const L=$('#log');L.append(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight}
-function upsert(p){if(!p)return;if(p.id===myId){myPass=!!p.rp;me.setSmoke(!!p.smk);me.setRole(p.role);me.setHold(p.hold);if(!p.seat&&mySeat&&!upsert.pending)mySeat=null;return}let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false,p.lk);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setLook(p.lk);a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.seat=p.seat||null;a.rm=!!p.rm;a.rp=!!p.rp;a.setSmoke(!!p.smk);a.setHold(p.hold||null);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();return a}
-function drop(id){const a=others.get(id);if(a){a.remove();others.delete(id);renderPeople()}}
+function upsert(p){if(!p)return;if(p.id===myId){myPass=!!p.rp;me.setSmoke(!!p.smk);me.setRole(p.role);me.setHold(p.hold);if(!p.seat&&mySeat&&!upsert.pending)mySeat=null;return}WHO.set(p.id,{n:p.n,c:p.c,role:p.role});let a=others.get(p.id);if(!a){a=new Avatar(p.n,okColor(p.c),false,p.lk);a.x=a.tx=p.x;a.z=a.tz=p.z;a.r=a.tr=p.r;others.set(p.id,a)}a.setName(String(p.n).slice(0,18));a.setLook(p.lk);a.setColor(okColor(p.c));a.setRole(p.role);a.mic=!!p.mic;a.vm=!!p.vm;a.pa=!!p.pa;a.seat=p.seat||null;a.rm=!!p.rm;a.rp=!!p.rp;a.setSmoke(!!p.smk);a.setHold(p.hold||null);a.tx=p.x;a.tz=p.z;a.tr=p.r;renderPeople();renderWho();return a}
+function drop(id){WHO.delete(id);const a=others.get(id);if(a){a.remove();others.delete(id);renderPeople()}}
 const setNet=(txt,on)=>{$('#net').textContent=txt;$('#net').classList.toggle('on',!!on)};
 function tourTk(){try{let t=localStorage.getItem('t419tk');if(!t||t.length<16){t=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('t419tk',t)}return t}catch(e){return tourTk.v||(tourTk.v=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''))}}
 function join(){sock.emit('join',{tk:tourTk(),from:FROM,n:myName,c:myColor,lk:myLook,x:me.x,z:me.z,r:me.r,ownerKey:ownerKey||undefined,staffCode:staffCode||undefined})}
@@ -2119,8 +2126,9 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('pos',b=>{const t=performance.now();for(const [id,x,z,r] of b){const a=others.get(id);if(!a)continue;a.tx=x;a.tz=z;a.tr=r;const S=a.snap||(a.snap=[]);
   // after a pause, pretend the previous spot was one tick ago so the first step starts smoothly instead of jumping
   if(!S.length||t-S[S.length-1][0]>250)S.push([t-66,a.x,a.z,a.r]);S.push([t,x,z,r]);if(S.length>12)S.splice(0,S.length-12)}});
- sock.on('left',id=>{closePeer(id,false);const a=others.get(id);if(a&&started)logLine('','',a.name+' đã rời quán',1);drop(id)});
- sock.on('count',n=>setNet(n+' người trong quán',1));
+ sock.on('dm',m=>dmLine(m));
+ sock.on('left',id=>{WHO.delete(id);renderWho();if(dmTo&&dmTo.id===id){logLine('','',dmTo.n+' đã rời quán · thôi nhắn riêng.',1);setDm(null)}closePeer(id,false);const a=others.get(id);if(a&&started)logLine('','',a.name+' đã rời quán',1);drop(id)});
+ sock.on('count',n=>{setNet(n+' người trong quán',1);renderWho()});
  sock.on('chat',m=>{logLine(m.n,m.c,(m.room?'🔒 ':'')+m.t,0,m.role);if(m.id===myId&&asksMenu(m.t)){logLine('','','Thực đơn hiện tại của 419 đây. Giá tính bằng nghìn đồng, chưa gồm VAT.',1);openMenu('drinks')}if(m.id===myId)me.speak(m.t);else{const a=others.get(m.id);if(a)a.speak(m.t)}});
  sock.on('sys',t=>logLine('','',t,1));
  sock.on('room:out',d=>{me.x=me.tx=d.x;me.z=me.tz=d.z;if(mySeat){mySeat=null}camInit=false;toast('Phòng họp chỉ dành cho khách được chủ quán mời.')});
@@ -2134,7 +2142,23 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
 
 // ---- chat
 $('#chatBtn').onclick=()=>{$('#quick').classList.toggle('open');if($('#quick').classList.contains('open'))setTimeout(()=>$('#sayIn').focus(),50)};
-function say(t){t=String(t).trim().slice(0,120);if(!t||!started)return;if(sock&&sock.connected)sock.emit('chat',t);else me.speak(t);$('#quick').classList.remove('open')}
+function say(t){t=String(t).trim().slice(0,120);if(!t||!started)return;if(dmTo&&sock&&sock.connected){sock.emit('dm',{to:dmTo.id,t});$('#quick').classList.remove('open');return}if(sock&&sock.connected)sock.emit('chat',t);else me.speak(t);$('#quick').classList.remove('open')}
+// ---- who's in the bar, and private messages (shown in the same log, in violet)
+const WHO=new Map();let dmTo=null,whoT=null;
+function setDm(id,n){if(!id||id===myId){dmTo=null}else dmTo={id,n};$('#dmTo').hidden=!dmTo;$('#dmToN').textContent=dmTo?'→ '+dmTo.n:'';$('#sayIn').placeholder=dmTo?'Nhắn riêng cho '+dmTo.n+'…':'Nói gì đó…';
+ if(dmTo){$('#quick').classList.add('open');setTimeout(()=>$('#sayIn').focus(),50)}}
+$('#dmX').onclick=()=>setDm(null);
+function whoOpen(on){const o=on===undefined?$('#who').hidden:on;$('#who').hidden=!o;$('#net').setAttribute('aria-expanded',o?'true':'false');try{localStorage.setItem('419who',o?'1':'0')}catch(e){}if(o)renderWho()}
+$('#net').onclick=()=>whoOpen();$('#whoX').onclick=()=>whoOpen(false);
+function renderWho(){if($('#who').hidden){return}clearTimeout(whoT);whoT=setTimeout(()=>{const L=$('#whoL');L.textContent='';
+ const rows=[{id:myId,n:myName,c:myColor,role:myRole,me:1},...[...WHO.entries()].map(([id,w])=>({id,...w}))].sort((a,b)=>(b.me||0)-(a.me||0)||(isStaffRole(b.role)?1:0)-(isStaffRole(a.role)?1:0)||String(a.n).localeCompare(String(b.n),'vi'));
+ $('#whoT').textContent='Trong quán · '+rows.length;
+ for(const w of rows){const r=document.createElement('div');r.className='whoR';const dot=document.createElement('i');dot.style.background=isStaffRole(w.role)?ROLE[w.role].c:okColor(w.c);const nm=document.createElement('span');nm.textContent=String(w.n||'Khách').slice(0,18);
+  if(w.me){const s=document.createElement('small');s.textContent='bạn';nm.append(s)}else if(isStaffRole(w.role)){const s=document.createElement('small');s.textContent=ROLE[w.role].t;nm.append(s)}
+  r.append(dot,nm);if(!w.me){const b=document.createElement('button');b.textContent='Nhắn';b.setAttribute('aria-label','Nhắn riêng cho '+w.n);b.onclick=()=>setDm(w.id,w.n);r.append(b)}L.append(r)}},120)}
+function dmLine(m){const mine=m.from===myId,d=document.createElement('div');d.className='dm';const tag=document.createElement('em');tag.textContent=mine?'Bạn → '+m.toN:m.n+' → bạn';d.append(tag,document.createTextNode(m.t));
+ d.title=mine?'':'Bấm để trả lời';d.onclick=()=>setDm(mine?m.to:m.from,mine?m.toN:m.n);const L=$('#log');L.append(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight;
+ if(!mine){blip('new');toast('✉ '+m.n+': '+m.t.slice(0,60));if(document.hidden)titleFlash&&titleFlash('✉ '+m.n)}}
 document.querySelectorAll('.q').forEach(b=>b.onclick=()=>say(b.textContent));
 $('#say').onsubmit=e=>{e.preventDefault();say($('#sayIn').value);$('#sayIn').value='';$('#sayIn').blur()};
 addEventListener('keydown',e=>{if(e.key==='Enter'&&started&&!/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)){$('#quick').classList.add('open');$('#sayIn').focus();e.preventDefault()}});
@@ -2908,7 +2932,7 @@ addEventListener('resize',()=>PV.r&&pvSize());
 $('#lookSum').textContent=lookSum();requestAnimationFrame(()=>pvMount($('#pvSlot')));
 // ---- gate
 $('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);store.set('419look',JSON.stringify(myLook));
- me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;spawn();camInit=false;
+ me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;try{if(localStorage.getItem('419who')==='1')whoOpen(true)}catch(e){}spawn();camInit=false;
  if(sock&&sock.connected)join()};
 
 // ---- Karaoke: song search and queue, the song playing big on your screen while you're in the room
