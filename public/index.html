@@ -1585,9 +1585,10 @@ cyl(.3,.3,.03,tableM,tx,.46,tz,18);cyl(.03,.03,.44,steel,tx,.22,tz,6);colliders.
   {const t=canvasTex(256,384,(g,w,h)=>{g.fillStyle='#1d241f';g.fillRect(0,0,w,h);g.strokeStyle='#8a6a42';g.lineWidth=14;g.strokeRect(0,0,w,h);g.textAlign='center';g.fillStyle='#bff5dc';g.font='900 46px "Arial Black",Arial';g.fillText('CHOWCHOW',w/2,70);g.fillStyle='#f3ead8';g.font='italic 26px Georgia,serif';g.fillText('phin · matcha · tea',w/2,112);
     g.strokeStyle='rgba(243,234,216,.6)';g.lineWidth=2;g.beginPath();g.moveTo(40,150);g.lineTo(w-40,150);g.stroke();g.fillStyle='#ffd23c';g.font='800 25px Arial';g.fillText('Matcha · Hojicha',w/2,196);g.fillText('Cacao latte · 100k',w/2,230);g.fillStyle='#f3ead8';g.font='italic 22px Georgia,serif';g.fillText('+ bánh quy miễn phí',w/2,266);
     g.fillStyle='rgba(243,234,216,.85)';g.font='22px Arial';g.fillText('Nhà số 158/9 →',w/2,310);g.fillText('@chowchowmatcha',w/2,342)});
-   const e=new T.Group();e.position.set(cx+.4,0,SZ0+2.9);e.rotation.y=Math.PI-.35;scene.add(e);const bd=new T.Mesh(new T.PlaneGeometry(.62,.93),std({map:t,roughness:.9}));bd.position.set(0,.78,0);bd.rotation.x=-.12;e.add(bd);
+   const e=new T.Group();e.position.set(-6.32,0,SZ1-.42);e.rotation.y=Math.PI;   // snug against Chowchow's front, by the flower shop
+  scene.add(e);const bd=new T.Mesh(new T.PlaneGeometry(.62,.93),std({map:t,roughness:.9}));bd.position.set(0,.78,0);bd.rotation.x=-.12;e.add(bd);
    for(const dx of[-.28,.28]){const l=new T.Mesh(new T.BoxGeometry(.03,1.2,.03),std({color:'#6a4a2c'}));l.position.set(dx,.6,-.02);l.rotation.x=-.12;e.add(l)}const bl=new T.Mesh(new T.BoxGeometry(.03,1.1,.03),std({color:'#6a4a2c'}));bl.position.set(0,.55,-.3);bl.rotation.x=.28;e.add(bl);
-   colliders.push({x0:cx+.1,x1:cx+.7,z0:SZ0+2.6,z1:SZ0+3.2,zn:'s'})}
+   colliders.push({x0:-6.62,x1:-6.0,z0:SZ1-.72,z1:SZ1-.1,zn:'s'})}
   // a sagging string of bulbs from 158/9's balcony to a pole
   {cyl(.025,.025,3,steel,cx+2.3,1.5,SZ1-2.9,6);const P=[];const a=new T.Vector3(SX0+.3,3.6,SZ1-.7),b=new T.Vector3(cx+2.3,3.0,SZ1-2.9);for(let i=0;i<=20;i++){const t=i/20;P.push(new T.Vector3().lerpVectors(a,b,t).add(new T.Vector3(0,-Math.sin(t*Math.PI)*.45,0)))}
    const c=new T.CatmullRomCurve3(P);scene.add(new T.Mesh(new T.TubeGeometry(c,30,.008,4,false),mBlack));const bm=new T.MeshBasicMaterial({color:'#ffd9a0'});for(let i=1;i<12;i++){const q=c.getPointAt(i/12);const bb=new T.Mesh(new T.SphereGeometry(.045,8,6),bm);bb.position.copy(q).add(new T.Vector3(0,-.06,0));scene.add(bb)}
@@ -1678,9 +1679,10 @@ cyl(.3,.3,.03,tableM,tx,.46,tz,18);cyl(.03,.03,.44,steel,tx,.22,tz,6);colliders.
      g.fillStyle=CCD;g.textAlign='center';g.font='900 34px Arial';g.fillText('CHOWCHOW',w/2,56);g.fillText('MATCHA',w/2,94);g.fillStyle='#ffe14a';g.strokeStyle='#7a1a4a';g.lineWidth=6;g.font='900 64px "Arial Black",Arial';
      g.font='900 46px "Arial Black",Arial';g.strokeText('TẶNG',w/2,186);g.fillText('TẶNG',w/2,186);g.strokeText('BÁNH QUY',w/2,244);g.fillText('BÁNH QUY',w/2,244);g.font='800 22px Arial';g.lineWidth=4;g.strokeText('miễn phí mỗi ly',w/2,282);g.fillText('miễn phí mỗi ly',w/2,282);
      for(const dx of[-46,40]){g.fillStyle='#bfe8a6';g.fillRect(w/2+dx-24,310,48,120);g.fillStyle='#6cc24a';g.fillRect(w/2+dx-24,350,48,80)}g.fillStyle='#fff';g.font='700 17px Arial';g.fillText('@chowchowmatcha',w/2,h-28)});
-   const A=new T.Group();A.position.set(x1-.25,0,zf-.85);A.rotation.y=Math.PI+.35;scene.add(A);const ap=new T.Mesh(new T.PlaneGeometry(.55,1.1),std({map:af,roughness:.6,emissive:new T.Color('#fff'),emissiveMap:af,emissiveIntensity:.25}));ap.position.set(0,.58,0);ap.rotation.x=-.14;A.add(ap);
+   const A=new T.Group();A.position.set(x1-.4,0,zf+.45);A.scale.setScalar(.92);A.rotation.y=Math.PI;   // the pink standee stands just inside the door
+scene.add(A);const ap=new T.Mesh(new T.PlaneGeometry(.55,1.1),std({map:af,roughness:.6,emissive:new T.Color('#fff'),emissiveMap:af,emissiveIntensity:.25}));ap.position.set(0,.58,0);ap.rotation.x=-.14;A.add(ap);
    const ab=new T.Mesh(new T.BoxGeometry(.58,1.14,.02),mBlack);ab.position.set(0,.58,.025);ab.rotation.x=-.14;A.add(ab);const bk=new T.Mesh(new T.BoxGeometry(.03,1.15,.03),mBlack);bk.position.set(0,.55,.3);bk.rotation.x=.3;A.add(bk);
-   colliders.push({x0:x1-.55,x1:x1+.05,z0:zf-1.15,z1:zf-.55,zn:'s'})}
+   colliders.push({x0:x1-.68,x1:x1,z0:zf+.2,z1:zf+.7,zn:'s'})}
  }
  // ---- 158/7: Hẻm Hoa, a florist next door to Chowchow, styled like a container boutique: a ribbed navy front with a
  // gold sign over an oak band, black-framed glass doors thrown open onto an oak deck, hanging baskets on iron brackets,
