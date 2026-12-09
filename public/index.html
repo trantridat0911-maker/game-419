@@ -428,6 +428,9 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
  <div class="tvUp"><label class="btn" for="tvFile">Chiếu ảnh quán lên TV</label><input id="tvFile" type="file" accept="image/*" multiple hidden></div>
  <p class="muted" id="tvUpS" style="font-size:12px;margin:6px 0 0"></p>
  <div class="row" style="margin-top:8px"><button class="btn" id="tvClr" type="button" hidden>Xóa ảnh</button><button class="btn" id="tvOff" type="button">Tắt TV</button></div><p class="muted" style="font-size:12px;margin:8px 0 0">Cả quán xem cùng lúc trên TV sau bàn DJ. Tiếng TV mặc định tắt, mỗi khách tự bật nếu muốn nghe.</p></div></div>
+<div id="codeP" hidden role="dialog" aria-label="Mã phòng họp"><form class="lkCard" id="codeF" autocomplete="off"><button type="button" class="lkX" id="codeX" aria-label="Đóng">×</button><small class="lkKick">Phòng họp riêng · 419</small><h2>Nhập mã cửa</h2>
+ <input id="codeI" type="password" inputmode="numeric" maxlength="32" placeholder="••••••" aria-label="Mã cửa" style="width:100%;margin:14px 0 8px;padding:12px 14px;font-size:22px;letter-spacing:.35em;text-align:center;background:#120c08;color:#f3e6d3;border:1px solid rgba(212,169,92,.5);border-radius:12px">
+ <p class="lkRule" id="codeM" style="min-height:1.4em;opacity:.85"></p><button class="lkJoin" id="codeGo" type="submit">Mở cửa</button></form></div>
 <div id="wayP" hidden role="dialog" aria-label="Chỉ đường"><div class="lkCard"><button class="lkX" id="wayX" aria-label="Đóng">×</button><small class="lkKick">Từ hẻm 158 Nguyễn Công Trứ</small><h2>Đi tiếp đêm nay</h2>
  <p class="lkBy" style="margin:10px 0 14px;line-height:1.7;text-align:left"><b>Bam Bam</b> · 41–43 Nam Kỳ Khởi Nghĩa, Q.1<br><a href="https://www.google.com/maps/search/?api=1&query=Bam+Bam+41-43+Nam+K%E1%BB%B3+Kh%E1%BB%9Fi+Ngh%C4%A9a+Qu%E1%BA%ADn+1" target="_blank" rel="noopener">Mở Google Maps →</a><br><br><b>Zion Sky Lounge</b> · 87A Hàm Nghi, Q.1 · tầng thượng<br><a href="https://www.google.com/maps/search/?api=1&query=Zion+Sky+Lounge+87A+H%C3%A0m+Nghi+Qu%E1%BA%ADn+1" target="_blank" rel="noopener">Mở Google Maps →</a></p>
  <p class="lkRule" style="opacity:.85">Uống có trách nhiệm · đã uống rượu bia thì không lái xe</p></div></div>
@@ -508,6 +511,7 @@ body.pkOn #act,body.pkOn #map,body.pkOn #mapBtn{display:none!important}
 #lk[hidden]{display:none}#lk img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#f3ead8}#lk img[src=""]{display:none}
 #lk span{display:flex;flex-direction:column;text-align:left;min-width:0}#lk b{font-family:"Playfair Display",serif;font-size:14px;color:#e9c77a;white-space:nowrap}#lk small{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 #lk em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;letter-spacing:.5px;padding-left:10px;border-left:1px solid rgba(217,178,90,.3)}
+#codeP{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(6,4,3,.8)}#codeP[hidden]{display:none}
 #wayP{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(6,4,3,.8)}#wayP[hidden]{display:none}#wayP a{color:#e9c98a}
 #rentP{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(6,4,3,.8)}#rentP[hidden]{display:none}
 #lkM,#lkS{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:radial-gradient(70% 55% at 50% 42%,rgba(110,18,24,.55),rgba(6,4,3,0) 72%),rgba(7,5,4,.97)}
@@ -1858,7 +1862,7 @@ function spawn(){me.x=me.tx=-2.6+(Math.random()-.5)*1.2;me.z=me.tz=VF+3.4+Math.r
 
 // ---- movement + collision
 const R=.3;
-let myPass=false;const roomOK=()=>myRole==='owner'||myPass,inRm=a=>a.z<ZB&&a.x<RX1+.1,inPk=a=>zoneOf(a.x,a.z)==='p';
+let myPass=false,myBed=false;const roomOK=()=>myRole==='owner'||myPass,bedOK=()=>myRole==='owner'||myBed,inRm=a=>a.z<ZB&&a.x<RX1+.1,inPk=a=>zoneOf(a.x,a.z)==='p';
 function collide(a,staff){const zn=zoneOf(a.x,a.z);
  const kDoorX=a.x>KD0+.2&&a.x<KD1-.2,sDoorX=a.x>SDX0+.2&&a.x<SDX1-.2;
  if(zn==='s'){const r=R+.1;let bx=a.x,bz=a.z,bd=1e9;   // the lane, the alley, the sidewalk: walk anywhere in their union
@@ -1869,7 +1873,7 @@ function collide(a,staff){const zn=zoneOf(a.x,a.z);
  else if(zn==='g'){if(!(a.z>PO0+.2&&a.z<PO1-.2))a.x=Math.min(GX1-R-.1,a.x);a.z=Math.max(ZF+R+.1,Math.min(GZ1-R-.1,a.z));if(!(a.z>GD0+.2&&a.z<GD1-.2))a.x=Math.max(a.x,GX0+R+.1)}   // garden: fences, open to the hall at the side door
  else if(zn==='p'){a.x=Math.max(PX0+R+.1,Math.min(PX1-R-.1,a.x));a.z=Math.max(PZ0+R+.1,a.z);if(!(a.x>PDX0+.2&&a.x<PDX1-.2))a.z=Math.min(a.z,NZ2-R-.1)}   // card room: its front wall, open at the arch
  else{const inR=zn==='m';
-  const sbX=a.x>SB0+.2&&a.x<SB1-.2&&roomOK();
+  const sbX=a.x>SB0+.2&&a.x<SB1-.2&&bedOK();
   if(inR&&a.z<RZ0){a.x=Math.max(BRX0+R+.1,Math.min(BRX1-R-.1,a.x));a.z=Math.max(BRZ0+R+.1,Math.min(sbX?RZ0+1:RZ0-R-.1,a.z))}   // bedroom: back through the bookcase only
   else if(inR){a.x=Math.max(RX0+R+.1,Math.min(RX1-R-.1,a.x));a.z=Math.max(sbX?RZ0-1:RZ0+R+.1,a.z)}else{a.x=Math.max(a.z>GW0+.2&&a.z<GW1-.2?WX0:XL+R+.1,Math.min(XR-R-.1,a.x));a.z=Math.min(a.x>SDX0+.2&&a.x<SDX1-.2?VF+1:VF-R-.1,a.z)}
   if(!(a.x>DRX0+.2&&a.x<DRX1-.2&&roomOK())){if(inR)a.z=Math.min(a.z,ZB-R-.1);else a.z=Math.max(a.z,ZB+R+.1)}}   // the meeting-room wall, or its door if you're allowed through
@@ -1944,7 +1948,9 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('chat',m=>{logLine(m.n,m.c,(m.room?'🔒 ':'')+m.t,0,m.role);if(m.id===myId&&asksMenu(m.t)){logLine('','','Thực đơn hiện tại của 419 đây. Giá tính bằng nghìn đồng, chưa gồm VAT.',1);openMenu('drinks')}if(m.id===myId)me.speak(m.t);else{const a=others.get(m.id);if(a)a.speak(m.t)}});
  sock.on('sys',t=>logLine('','',t,1));
  sock.on('room:out',d=>{me.x=me.tx=d.x;me.z=me.tz=d.z;if(mySeat){mySeat=null}camInit=false;toast('Phòng họp chỉ dành cho khách được chủ quán mời.')});
- sock.on('room:pass',on=>{myPass=!!on;if(on){logLine('','','Chủ quán mời bạn vào phòng họp riêng. Cửa ở cuối quán, ngay sau bàn 18.',1);toast('🔑 Bạn được mời vào phòng họp')}else logLine('','','Lời mời vào phòng họp đã kết thúc.',1)});
+ sock.on('room:pass',d=>{const o=typeof d==='object'&&d?d:{on:!!d,by:'owner',bed:!!d};myPass=!!o.on;myBed=!!(o.on&&o.bed);
+  if(!o.on)logLine('','','Quyền vào phòng họp đã kết thúc.',1);else if(o.by==='code'){logLine('','','Đúng mã. Cửa phòng họp đã mở cho bạn.',1);toast('🔓 Cửa phòng họp đã mở')}
+  else{logLine('','','Chủ quán mời bạn vào phòng họp riêng. Cửa ở cuối quán, ngay sau bàn 18.',1);toast('🔑 Bạn được mời vào phòng họp')}});
  sock.on('state',applyState);
  sock.on('announce',t=>{announce(t);logLine('','','Chủ quán: '+t,1)});
  sock.on('own:ok',t=>{$('#pMsg').textContent=t});
@@ -2175,6 +2181,7 @@ function nearestSpot(){let best=null,bd=1.25;for(const s of SPOTS){const d=Math.
 const spotById=id=>SPOTS.find(s=>s.id===id);
 function sit(s){sock.emit('seat:take',s.id,r=>{if(r&&r.ok){mySeat=s;me.x=s.x;me.z=s.z;yaw=s.ry;toast('Đã ngồi · '+s.place);if(s.id[0]==='K'){sock.emit('pk:mine');renderPk()}}else toast(r&&r.error||'Không ngồi được')})}
 function stand(){if(!mySeat)return;const s=mySeat;mySeat=null;me.x=s.x+Math.sin(s.ry)*.75;me.z=s.z+Math.cos(s.ry)*.75;collide(me,isStaffRole(myRole));sock.emit('seat:leave')}
+function openCode(){$('#codeM').textContent='';$('#codeI').value='';$('#codeP').hidden=false;setTimeout(()=>$('#codeI').focus(),50)}
 function myPlace(){if(mySeat)return mySeat.place;if(inRm(me))return me.z<RZ0?'Phòng ngủ':'Phòng họp';let best=null,bd=2.6;for(const s of SPOTS){const d=Math.hypot(me.x-s.x,me.z-s.z);if(d<bd){bd=d;best=s}}return best?best.place:(nearBar()?'Gần quầy':'Đang đứng')}
 
 // ---- glasses: one mesh per drink style, liquid in the drink's colour
@@ -2340,7 +2347,7 @@ function actions(){const A=[],r=myRole,L=ORD.list;
  if(Math.hypot(WAY.x-me.x,WAY.z-me.z)<2.4)A.push(['Chỉ đường tới club',()=>{$('#wayP').hidden=false},1])
  if(zoneOf(me.x,me.z)==='k')A.push([KR.s&&KR.s.cur?'Chọn bài · '+(KR.s.queue.length+1)+' bài':'Chọn bài hát',openKara,1]);
  const atDoor=Math.hypot(me.x-DRC,me.z-ZB)<1.6;
- if(atDoor&&!inRm(me)&&!roomOK())A.push(['Phòng họp riêng',()=>toast('Phòng họp riêng của chủ quán. Chỉ khách được chủ quán mời mới vào được.'),1]);
+ if(atDoor&&!inRm(me)&&!roomOK())A.push(['Nhập mã phòng họp',openCode,1]);
  if(myRole==='owner'&&(inRm(me)||atDoor)&&!mySeat)A.push(['Mời khách vào phòng',()=>{$('#own').classList.add('open');renderPeople();$('#pPeople').scrollIntoView({block:'center'})},1]);
  if(zoneOf(me.x,me.z)==='g')A.push([me.smk?'Dập thuốc':'Hút thuốc',toggleSmoke,1]);
  if(nearStudio()&&!mySeat)A.unshift(['📸 Chụp ảnh 419',takePhoto]);
@@ -2550,7 +2557,7 @@ $('#dartGo').onclick=throwDart;$('#dartC').onclick=throwDart;$('#dartX').onclick
 
 // ---- go to: quick travel between the rooms (a short fade, then you're there)
 const GOTO=[['Ngoài hẻm',()=>-2.6,()=>VF+3.4,Math.PI],['Đường Nguyễn Công Trứ',()=>HX0-1.6,()=>AZ1+1.2,Math.PI],['Cửa vào',()=>(DX0+DX1)/2,()=>VF-1.4,Math.PI],['Quầy bar',()=>.2,()=>4,Math.PI/2],['Khu DJ',()=>3.3,()=>-4.9,Math.PI/2],['Phòng poker',()=>-.1,()=>-9.1,Math.PI],
- ['Phòng game',()=>-9.6,()=>-6.6,-Math.PI/2-.35],['Studio 419',()=>STU.x,()=>STU.z,Math.PI],['Karaoke',()=>KX1-2.2,()=>KCZ-2.6,-Math.PI/2],['Khu vườn',()=>1.6,()=>12.6,Math.PI/2],['Hồ bơi',()=>10.6,()=>15.7,Math.PI/2],['Phòng họp',()=>DRC,()=>ZB-1.2,Math.PI,()=>roomOK()],['Phòng ngủ',()=>BDX,()=>BRZ0+4.6,Math.PI,()=>roomOK()]];
+ ['Phòng game',()=>-9.6,()=>-6.6,-Math.PI/2-.35],['Studio 419',()=>STU.x,()=>STU.z,Math.PI],['Karaoke',()=>KX1-2.2,()=>KCZ-2.6,-Math.PI/2],['Khu vườn',()=>1.6,()=>12.6,Math.PI/2],['Hồ bơi',()=>10.6,()=>15.7,Math.PI/2],['Phòng họp',()=>DRC,()=>ZB-1.2,Math.PI,()=>roomOK()],['Phòng ngủ',()=>BDX,()=>BRZ0+4.6,Math.PI,()=>bedOK()]];
 function renderGoto(){const box=$('#gotoL');box.textContent='';for(const [n,fx,fz,yw,ok] of GOTO){if(ok&&!ok())continue;const b=document.createElement('button');b.textContent=n;b.onclick=()=>travel(fx(),fz(),yw,n);box.append(b)}$('#gotoMap').textContent=mapOn?'Ẩn sơ đồ nhỏ':'Hiện sơ đồ nhỏ'}
 async function travel(x,z,yw,n){$('#goto').hidden=true;if(mySeat)stand();const f=$('#fade');f.classList.add('on');await sleep(260);me.x=me.tx=x;me.z=me.tz=z;yaw=yw;me.r=yw;camInit=false;
  if(me.smk&&zoneOf(x,z)!=='g'){me.setSmoke(false);sock.emit('smoke',false)}sock.emit('move',{x:+x.toFixed(2),z:+z.toFixed(2),r:+yw.toFixed(2)});await sleep(120);f.classList.remove('on');toast(n)}
@@ -2603,7 +2610,7 @@ function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(POOL.x1-WX0),
 let doorX=DRC,wasIn=false;
 function roomTick(now,dt){let open=false;for(const a of [me,...others.values()]){const ok=a===me?roomOK():(a.role==='owner'||a.rp);if(ok&&Math.hypot(a.x-DRC,a.z-ZB)<1.8){open=true;break}}
  doorX+=((open?DRC-(DRX1-DRX0)-.04:DRC)-doorX)*Math.min(1,dt*5);roomDoor.position.x=doorX;
- {let sb=false;for(const a of [me,...others.values()]){const ok=a===me?roomOK():(a.role==='owner'||a.rp);if(ok&&Math.abs(a.x-(SB0+SB1)/2)<1.2&&Math.abs(a.z-RZ0)<1.4){sb=true;break}}bookcase.rotation.y+=((sb?1.3:0)-bookcase.rotation.y)*Math.min(1,dt*3)}
+ {let sb=false;for(const a of [me,...others.values()]){const ok=a===me?bedOK():(a.role==='owner'||a.bp);if(ok&&Math.abs(a.x-(SB0+SB1)/2)<1.2&&Math.abs(a.z-RZ0)<1.4){sb=true;break}}bookcase.rotation.y+=((sb?1.3:0)-bookcase.rotation.y)*Math.min(1,dt*3)}
  roomLamp.material.color.set(roomOK()?'#3ecf6e':'#c0392b');fireLight.intensity=1.8+Math.sin(now*.011)*.25+Math.sin(now*.027)*.15;gardenFire.intensity=2+Math.sin(now*.013)*.35+Math.sin(now*.031)*.2;for(let i=0;i<fireQ.length;i++)fireQ[i].scale.y=1+Math.sin(now*.009+i*2)*.12;
  const inside=inRm(me);if(inside!==wasIn){wasIn=inside;if(started&&inside)toast('Phòng họp riêng · Bên ngoài không nghe được bên trong')}
  const inBed=inside&&me.z<RZ0;if(inBed!==roomTick.bed){roomTick.bed=inBed;if(started&&inBed)toast('Phòng ngủ riêng · lối vào sau kệ sách')}}
@@ -2787,7 +2794,10 @@ tvDraw();
 
 // ---- houses for rent in the lane
 function openRent(r){$('#rentL').textContent=(r.cafe?'Quán cà phê vỉa hè · nhà số ':'Nhà số ')+r.label+' · Hẻm 158 Nguyễn Công Trứ';$('#rentP').hidden=false}
-$('#rentX').onclick=()=>$('#rentP').hidden=true;$('#wayX').onclick=()=>$('#wayP').hidden=true;
+$('#rentX').onclick=()=>$('#rentP').hidden=true;$('#wayX').onclick=()=>$('#wayP').hidden=true;$('#codeX').onclick=()=>$('#codeP').hidden=true;
+$('#codeF').onsubmit=e=>{e.preventDefault();const v=$('#codeI').value.trim();if(!v)return;$('#codeGo').disabled=true;
+ sock.emit('room:code',v,r=>{$('#codeGo').disabled=false;$('#codeI').value='';if(r&&r.ok){$('#codeP').hidden=true;return}
+  $('#codeM').textContent=r&&r.wait?'Sai nhiều lần. Thử lại sau '+r.wait+' giây.':'Sai mã'+(r&&r.left!==undefined?' · còn '+r.left+' lần thử':'')})};
 // ---- lucky wheel: sponsor countdown pill at the top, a details card, the spinning wheel synced to the server's draw
 const LK={s:null,joined:false,img:null,shown:0};
 function lkFmt(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s2=Math.floor(ms%6e4/1e3),p=v=>String(v).padStart(2,'0');return (h?p(h)+':':'')+p(m)+':'+p(s2)}

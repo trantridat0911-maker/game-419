@@ -59,7 +59,11 @@ const history = [];
 const dirty = new Set();
 const state = { open: true, party: false, ambVol: 60 };
 const muted = new Set();
-const roomPass = new Set();  // khách được chủ quán mời vào phòng họp
+const roomPass = new Set();  // vào được phòng họp: nhập đúng mã cửa, hoặc được chủ quán mời
+const bedPass = new Set();   // vào được phòng ngủ sau kệ sách: chỉ khách chủ quán mời
+// Mã cửa phòng họp. Đổi được mà không sửa code: đặt biến môi trường ROOM_CODE trên Render.
+const ROOM_CODE = String(process.env.ROOM_CODE || '419419');
+const codeTries = new Map();  // socket id -> mốc thời gian các lần nhập sai gần đây
 const inRoom = p => !!p && p.z < ROOM.z1 && p.x < ROOM.x1 + .1;
 const inPool = p => !!p && p.x > POOL.x0 && p.z > POOL.z0;
 const inWest = p => !!p && p.x < WEST.x1 && p.z > WEST.z0 && p.z < WEST.z1;
@@ -70,6 +74,7 @@ const az = p => inRoom(p) ? 'm' : inKara(p) ? 'k' : 'o';
 const inGarden = p => !!p && p.x > GARDEN.x0 && p.x <= GARDEN.x1 && p.z > GARDEN.z0;
 const inPoker = p => !!p && p.x > PK.nx && (p.z < PK.z1 || (p.z < PK.nz && p.x < PK.nx2));
 const mayEnter = p => p.role === 'owner' || roomPass.has(p.id);
+const mayBed = p => p.role === 'owner' || bedPass.has(p.id);
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0));
 const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').trim().slice(0, max);
@@ -91,12 +96,12 @@ function readCode(code) {
   try { const d = JSON.parse(Buffer.from(body, 'base64url').toString()); return ROLES.includes(d.r) && d.r !== 'guest' ? { n: clean(d.n, 18), role: d.r, sig } : null; }
   catch { return null; }
 }
-const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null, lk: p.lk, smk: !!p.smk, rm: inRoom(p), rp: p.role === 'owner' || roomPass.has(p.id) });
+const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null, lk: p.lk, smk: !!p.smk, rm: inRoom(p), rp: p.role === 'owner' || roomPass.has(p.id), bp: mayBed(p) });
 const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
 const poker = require('./poker')(io, { players, clean, inPoker });
 const lucky = require('./lucky')(io, { players, clean, isOwner });
-const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, inStreet, onSeat: () => poker.sync() });
+const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, inStreet, mayBed, onSeat: () => poker.sync() });
 
 // Vị trí hợp lệ: trong quán, hoặc trong phòng họp nếu được phép. Người không được mời bị đưa ra trước cửa.
 function place(p, x, z) {
@@ -112,7 +117,7 @@ function place(p, x, z) {
   if (x > PK.nx && (z < PK.z1 || (z < PK.nz && x < PK.nx2))) return { x: clamp(x, PK.x0, PK.x1), z: Math.max(z, PK.z0) };
   if (z < ROOM.z1) {
     if (!mayEnter(p)) return { x: clamp(x, ROOM.d0 + .35, ROOM.d1 - .35), z: ROOM.z1 + .45, out: true };
-    if (z < ROOM.z0) return { x: clamp(x, BED.x0, BED.x1), z };
+    if (z < ROOM.z0) return mayBed(p) ? { x: clamp(x, BED.x0, BED.x1), z } : { x: clamp(x, ROOM.x0, ROOM.x1), z: ROOM.z0 + .3 };
     return { x: clamp(x, ROOM.x0, ROOM.x1), z };
   }
   return { x: clamp(x, BOUNDS.x0, BOUNDS.x1), z };
@@ -246,13 +251,23 @@ io.on('connection', socket => {
   socket.on('own:room', ({ id, on } = {}) => {
     if (!isOwner(socket)) return;
     const p = players.get(id); if (!p || p.role === 'owner') return;
-    if (on) { roomPass.add(id); io.to(id).emit('room:pass', true); socket.emit('own:ok', 'Đã mời ' + p.n + ' vào phòng họp'); }
+    if (on) { roomPass.add(id); bedPass.add(id); io.to(id).emit('room:pass', { on: true, by: 'owner', bed: true }); socket.emit('own:ok', 'Đã mời ' + p.n + ' vào phòng họp và phòng ngủ'); }
     else {
-      roomPass.delete(id); io.to(id).emit('room:pass', false);
+      roomPass.delete(id); bedPass.delete(id); io.to(id).emit('room:pass', { on: false });
       if (inRoom(p)) { if (p.seat) { fnb.leave(null, { seat: p.seat }); p.seat = null; } bounce(p, place(p, p.x, p.z)); zoneCheck(p, 'm'); dirty.add(id); }
       socket.emit('own:ok', 'Đã thu quyền vào phòng họp của ' + p.n);
     }
     io.emit('player', pub(p));
+  });
+  // Khách tự mở cửa phòng họp bằng mã. Sai quá 5 lần trong 1 phút thì phải chờ.
+  socket.on('room:code', (c, ack) => {
+    const p = players.get(socket.id); if (!p || typeof ack !== 'function') return;
+    if (mayEnter(p)) return ack({ ok: true });
+    const now = Date.now(), t = (codeTries.get(socket.id) || []).filter(x => now - x < 60000);
+    if (t.length >= 5) return ack({ ok: false, wait: Math.ceil((60000 - (now - t[0])) / 1000) });
+    if (!safeEq(String(c || '').trim().slice(0, 32), ROOM_CODE)) { t.push(now); codeTries.set(socket.id, t); return ack({ ok: false, left: 5 - t.length }); }
+    codeTries.delete(socket.id); roomPass.add(socket.id);
+    socket.emit('room:pass', { on: true, by: 'code' }); io.emit('player', pub(p)); ack({ ok: true });
   });
   socket.on('own:announce', t => { if (isOwner(socket)) { const text = clean(t, 140); if (text) io.emit('announce', text); } });
   socket.on('own:mute', ({ id, on } = {}) => {
@@ -348,7 +363,7 @@ io.on('connection', socket => {
   });
 
   socket.on('disconnect', () => {
-    muted.delete(socket.id); dirty.delete(socket.id); roomPass.delete(socket.id);
+    muted.delete(socket.id); dirty.delete(socket.id); roomPass.delete(socket.id); bedPass.delete(socket.id); codeTries.delete(socket.id);
     vrSubs.delete(socket.id); vrOn.delete(socket.id); for (const set of vrSubs.values()) set.delete(socket.id); vrNeed();
     fnb.leave(socket.id, players.get(socket.id));
     if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); fnb.push(); poker.sync(); poker.leave(socket.id); lucky.leave(socket.id); kara.leave(socket.id); }

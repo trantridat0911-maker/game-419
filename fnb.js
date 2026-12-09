@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, inStreet, onSeat }) {
+module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, inStreet, mayBed, onSeat }) {
   const MENU = JSON.parse(fs.readFileSync(path.join(__dirname, 'public/menu.json'), 'utf8'));
   const ITEMS = new Map();
   for (const [type, secs] of [['drink', MENU.drinks], ['food', MENU.food]])
@@ -133,7 +133,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker,
     socket.on('seat:take', (id, cb) => {
       cb = ack(cb); const p = me(); if (!p || !SEAT_RE.test(String(id))) return cb({ error: 'Ghế không hợp lệ.' });
       if (String(id)[0] === 'P' && !inRoom?.(p)) return cb({ error: 'Ghế này ở trong phòng họp.' });
-      if (String(id)[0] === 'S' && !inRoom?.(p)) return cb({ error: 'Chỗ này ở phòng ngủ riêng.' });
+      if (String(id)[0] === 'S' && !(inRoom?.(p) && (!mayBed || mayBed(p)))) return cb({ error: 'Chỗ này ở phòng ngủ riêng.' });
       if (String(id)[0] === 'K' && !inPoker?.(p)) return cb({ error: 'Ghế này ở bàn poker.' });
       if (String(id)[0] === 'G' && !inGarden?.(p)) return cb({ error: 'Ghế này ở khu vườn.' });
       if (String(id)[0] === 'V' && !inWest?.(p)) return cb({ error: 'Ghế này ở phòng game.' });

@@ -206,3 +206,9 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Bàn họp gỗ óc chó dài 6,6 m, 16 ghế da (7 mỗi bên + 2 đầu bàn), cộng 2 ghế bành trước lò sưởi: tổng 18 chỗ (P1–P18).
 - Màn hình trình chiếu trên tường tây, kệ gỗ bên dưới; hai đèn chùm đồng dọc bàn.
 - Đồ trong phòng được gộp mesh để không nặng thêm.
+
+## Mã cửa phòng họp
+- Khách đứng trước cửa phòng họp bấm "Nhập mã phòng họp", gõ mã đúng là cửa mở. Mã được kiểm tra trên server, không nằm trong code trình duyệt.
+- Mã mặc định 419419. Đổi mã: đặt biến môi trường ROOM_CODE trên Render (Environment), không cần sửa code.
+- Sai 5 lần trong 1 phút thì phải chờ.
+- Phòng ngủ sau kệ sách vẫn chỉ dành cho chủ quán và khách được chủ quán mời (mời từ bảng Quản lý). Mã cửa không mở phòng ngủ.
