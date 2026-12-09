@@ -2168,7 +2168,7 @@ const me=new Avatar('Khách',myColor,true,myLook);
 // the house dealer stands at the back of the table
 const dealer=new Avatar('Dealer 419','#141210',false,{s:0,b:0,h:1,hc:1,t:0,a:4,k:2});{const p={x:PTX,z:PTZ-PB-.55};dealer.x=dealer.tx=p.x;dealer.z=dealer.tz=p.z;dealer.r=dealer.tr=0;dealer.g.position.set(p.x,0,p.z);dealer.setRole('dealer')}
 
-function spawn(){me.x=me.tx=-2.6+(Math.random()-.5)*1.2;me.z=me.tz=VF+3.4+Math.random()*.5;me.r=Math.PI;yaw=Math.PI-.12;pitch=.14}   // out in the lane, looking at the front of 419
+function spawn(){me.x=me.tx=(DX0+DX1)/2+(Math.random()-.5)*.8;me.z=me.tz=ZF-2.8-Math.random()*.4;me.r=Math.PI;yaw=Math.PI;pitch=.22}   // just inside the front door, looking into the bar (the lane is a step back out)
 
 // ---- movement + collision
 const R=.3;

@@ -240,3 +240,6 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Đã gỡ 158/7 khỏi danh sách cho thuê; đèn đường dời sang ranh 158/7–158/5; standee Chowchow dời sát cửa Chowchow.
 - Vỉa hè trước Hẻm Hoa: chậu đất nung cắm hoa hai bên lối vào (kệ bậc bên phải cửa nhìn từ hẻm, cụm chậu trước thùng gỗ lan sang 158/5); bảng phấn dời qua bên trái (nhìn từ hẻm, phía 158/5). Bỏ hai bàn cà phê trước tiệm hoa; Chowchow còn một bàn (C1–C3) trước xe bán nước.
 - Bảng phấn Chowchow (menu 100k) dời từ giữa hẻm vào sát mép trái mặt tiền Chowchow (phía tiệm hoa); standee hồng "Tặng bánh quy" đứng ngay trong cửa Chowchow.
+
+## Điểm xuất phát
+- Người chơi vào game đứng ngay trong cửa quán, nhìn vào quầy bar (Dino đổi lại 09/12/2026). Ra hẻm bằng cửa chính hoặc "Đi tới → Ngoài hẻm".
