@@ -1490,7 +1490,7 @@ const SX0=-9,SX1=DX1+.4,SZ0=VF,SZ1=VF+7.7,SDX0=DX0-.35,SDX1=DX0+.65;   // street
    for(let k=0;k<3;k++){const a=k*Math.PI*2/3+.4,sx=tx+Math.cos(a)*.55,sz=tz+Math.sin(a)*.55,m=(n+k)%2?blue:red;cyl(.14,.12,.26,m,sx,.13,sz,12);SPOTS.push({id:'C'+(++n),x:sx,z:sz,ry:Math.atan2(tx-sx,tz-sz),y:.27,place:'Chowchow · vỉa hè'})}}
   // chalk easel: for rent
   {const t=canvasTex(256,384,(g,w,h)=>{g.fillStyle='#1d241f';g.fillRect(0,0,w,h);g.strokeStyle='#8a6a42';g.lineWidth=14;g.strokeRect(0,0,w,h);g.textAlign='center';g.fillStyle='#bff5dc';g.font='900 46px "Arial Black",Arial';g.fillText('CHOWCHOW',w/2,70);g.fillStyle='#f3ead8';g.font='italic 26px Georgia,serif';g.fillText('phin · matcha · tea',w/2,112);
-    g.strokeStyle='rgba(243,234,216,.6)';g.lineWidth=2;g.beginPath();g.moveTo(40,150);g.lineTo(w-40,150);g.stroke();g.fillStyle='#ffd23c';g.font='900 44px Arial';g.fillText('MUA 1',w/2,212);g.fillText('TẶNG 1',w/2,262);
+    g.strokeStyle='rgba(243,234,216,.6)';g.lineWidth=2;g.beginPath();g.moveTo(40,150);g.lineTo(w-40,150);g.stroke();g.fillStyle='#ffd23c';g.font='800 25px Arial';g.fillText('Matcha · Hojicha',w/2,196);g.fillText('Cacao latte · 100k',w/2,230);g.fillStyle='#f3ead8';g.font='italic 22px Georgia,serif';g.fillText('+ bánh quy miễn phí',w/2,266);
     g.fillStyle='rgba(243,234,216,.85)';g.font='22px Arial';g.fillText('Nhà số 158/9 →',w/2,310);g.fillText('@chowchowmatcha',w/2,342)});
    const e=new T.Group();e.position.set(cx+.4,0,SZ0+2.9);e.rotation.y=Math.PI-.35;scene.add(e);const bd=new T.Mesh(new T.PlaneGeometry(.62,.93),std({map:t,roughness:.9}));bd.position.set(0,.78,0);bd.rotation.x=-.12;e.add(bd);
    for(const dx of[-.28,.28]){const l=new T.Mesh(new T.BoxGeometry(.03,1.2,.03),std({color:'#6a4a2c'}));l.position.set(dx,.6,-.02);l.rotation.x=-.12;e.add(l)}const bl=new T.Mesh(new T.BoxGeometry(.03,1.1,.03),std({color:'#6a4a2c'}));bl.position.set(0,.55,-.3);bl.rotation.x=.28;e.add(bl);
@@ -1503,6 +1503,7 @@ const SX0=-9,SX1=DX1+.4,SZ0=VF,SZ1=VF+7.7,SDX0=DX0-.35,SDX1=DX0+.65;   // street
  // ---- 158/9 is CHOWCHOW (phin · matcha · tea), rented with the sidewalk café out front. Ground floor opened up under a
  // teal-and-white striped awning with their banner, the shutter-gate folded back, breeze-block lattice upstairs as on
  // their street; the stainless cart with its glowing logo box out front, and a small shop inside to sit in.
+ const MENU_CC=[['Matcha latte','100k'],['Hojicha latte','100k'],['Cacao latte','100k']];   // Chowchow's menu, one place to change it
  {const x0=SX0,x1=-6.0,cxs=(x0+x1)/2,zf=SZ1,zb=SZ1+4.6,dx0=x0+.3,dx1=x1-.3,CCG='#2fb84a',CCD='#2e5f30',MINT='#7ff5cf';
   const pl=(w,h,m,x,y,z,ry)=>{const k=new T.Mesh(new T.PlaneGeometry(w,h),m);k.position.set(x,y,z);k.rotation.y=ry;scene.add(k);return k};
   // the logo, loaded once and painted into every sign that carries it
@@ -1548,8 +1549,8 @@ const SX0=-9,SX1=DX1+.4,SZ0=VF,SZ1=VF+7.7,SDX0=DX0-.35,SDX1=DX0+.65;   // street
    cyl(.1,.06,.08,std({color:'#e9e4da',roughness:.3}),cxs-.3,1.0,zb-.45,16);cyl(.06,.06,.17,std({color:'#e9e1cf',roughness:.4}),cxs+.2,1.04,zb-.45,10);cyl(.045,.055,.2,std({color:'#b8bcc2',roughness:.2,metalness:.9}),cxs+.65,1.06,zb-.45,12);
    // the menu, lit: their three things
    const mn=canvasTex(512,320,(g,w,h)=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,w,h);g.fillStyle='#bdf3df';g.fillRect(0,0,w,70);g.fillStyle=CCD;g.textAlign='center';g.font='900 40px "Arial Black",Arial';g.fillText('DRINK MENU',w/2,48);
-     g.textAlign='left';const col=(x,t,it)=>{g.fillStyle=CCD;g.font='800 24px Arial';g.fillText(t,x,110);g.fillStyle='#333';g.font='20px Arial';it.forEach((s,i)=>g.fillText('· '+s,x,145+i*30))};
-     col(30,'PHIN',['Phin đen','Phin sữa','Bạc xỉu','Cà phê muối']);col(270,'MATCHA · TEA',['Matcha latte','Matcha muối','Trà đào','Trà vải']);g.fillStyle='rgba(0,0,0,.45)';g.font='18px Arial';g.textAlign='center';g.fillText('@chowchowmatcha',w/2,h-18)});
+     MENU_CC.forEach(([n,p],i)=>{const y=126+i*50;g.textAlign='left';g.fillStyle='#222';g.font='700 28px Arial';g.fillText(n,40,y);g.textAlign='right';g.fillStyle=CCD;g.font='900 28px Arial';g.fillText(p,w-40,y);g.strokeStyle='rgba(0,0,0,.12)';g.beginPath();g.moveTo(40,y+14);g.lineTo(w-40,y+14);g.stroke()});
+     g.textAlign='center';g.fillStyle='#e8692b';g.font='800 24px Arial';g.fillText('Tặng bánh quy miễn phí',w/2,h-46);g.fillStyle='rgba(0,0,0,.45)';g.font='18px Arial';g.fillText('@chowchowmatcha',w/2,h-16)});
    pl(1.25,.78,std({map:mn,roughness:.5,emissive:new T.Color('#fff'),emissiveMap:mn,emissiveIntensity:.45}),cxs+.15,2.6,zb-.04,Math.PI);
    // their logo on the side wall, mint-lit, with the TikTok handle under it
    const lw=logoTex(1024,400,(g,W,H,img)=>{g.clearRect(0,0,W,H);g.shadowColor='#ffffff';g.shadowBlur=22;drawLogo(g,img,62,40,900,'#1f8a3c');g.shadowBlur=10;g.fillStyle='#14532a';g.textAlign='center';g.font='600 44px Arial';g.fillText('♪ @chowchowmatcha',W/2,H-50)});
@@ -1573,7 +1574,8 @@ const SX0=-9,SX1=DX1+.4,SZ0=VF,SZ1=VF+7.7,SDX0=DX0-.35,SDX1=DX0+.65;   // street
    const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:MINT,transparent:true,opacity:.35,depthWrite:false,blending:T.AdditiveBlending}));glow.position.set(cxC,.62,czC-.45);glow.scale.set(1.8,1,1);scene.add(glow);
    // on the cart: a lit menu stand, oat-milk cartons, a dispenser
    const ms=canvasTex(256,320,(g,w,h)=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,w,h);g.fillStyle='#7ee36b';g.fillRect(0,0,w,46);g.fillStyle=CCD;g.textAlign='center';g.font='900 26px Arial';g.fillText('CHOWCHOW',w/2,31);g.fillStyle='#e8692b';g.font='800 22px Arial';g.fillText('DRINK MENU',w/2,74);
-     g.fillStyle='#444';g.font='15px Arial';['Phin sữa','Bạc xỉu','Matcha latte','Matcha muối','Trà đào','Trà vải'].forEach((s,i)=>{g.textAlign='left';g.fillText(s,24,112+i*28)});g.fillStyle=CCD;g.font='600 14px Arial';g.textAlign='center';g.fillText('@chowchowmatcha',w/2,h-14)});
+     MENU_CC.forEach(([n,p],i)=>{const y=120+i*40;g.textAlign='left';g.fillStyle='#333';g.font='700 18px Arial';g.fillText(n,18,y);g.textAlign='right';g.fillStyle=CCD;g.font='900 18px Arial';g.fillText(p,w-18,y)});
+     g.textAlign='center';g.fillStyle='#e8692b';g.font='800 16px Arial';g.fillText('Tặng bánh quy miễn phí',w/2,262);g.fillStyle=CCD;g.font='600 14px Arial';g.fillText('@chowchowmatcha',w/2,h-14)});
    const st=new T.Group();st.position.set(cxC+.3,1.04,czC-.05);st.rotation.set(-.2,Math.PI,0);scene.add(st);const sp=new T.Mesh(new T.PlaneGeometry(.32,.42),std({map:ms,emissive:new T.Color('#fff'),emissiveMap:ms,emissiveIntensity:.6}));sp.position.y=.22;st.add(sp);
    const fr=new T.Mesh(new T.BoxGeometry(.36,.46,.02),mBlack);fr.position.set(0,.22,.012);st.add(fr);
    for(let i=0;i<4;i++)box(.08,.2,.07,std({color:'#f6f6f0',roughness:.6}),cxC-.55+i*.1,1.14,czC+.12);cyl(.05,.05,.18,std({color:'#e8f4ff',roughness:.1,transparent:true,opacity:.6}),cxC-.12,1.13,czC,10);
@@ -1581,7 +1583,7 @@ const SX0=-9,SX1=DX1+.4,SZ0=VF,SZ1=VF+7.7,SDX0=DX0-.35,SDX1=DX0+.65;   // street
    // the pink A-frame: buy one, get one
    const af=canvasTex(256,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#f06fb0');gr.addColorStop(1,'#d4469a');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(14,14,w-28,92);
      g.fillStyle=CCD;g.textAlign='center';g.font='900 34px Arial';g.fillText('CHOWCHOW',w/2,56);g.fillText('MATCHA',w/2,94);g.fillStyle='#ffe14a';g.strokeStyle='#7a1a4a';g.lineWidth=6;g.font='900 64px "Arial Black",Arial';
-     g.strokeText('MUA 1',w/2,200);g.fillText('MUA 1',w/2,200);g.strokeText('TẶNG 1',w/2,272);g.fillText('TẶNG 1',w/2,272);
+     g.font='900 46px "Arial Black",Arial';g.strokeText('TẶNG',w/2,186);g.fillText('TẶNG',w/2,186);g.strokeText('BÁNH QUY',w/2,244);g.fillText('BÁNH QUY',w/2,244);g.font='800 22px Arial';g.lineWidth=4;g.strokeText('miễn phí mỗi ly',w/2,282);g.fillText('miễn phí mỗi ly',w/2,282);
      for(const dx of[-46,40]){g.fillStyle='#bfe8a6';g.fillRect(w/2+dx-24,310,48,120);g.fillStyle='#6cc24a';g.fillRect(w/2+dx-24,350,48,80)}g.fillStyle='#fff';g.font='700 17px Arial';g.fillText('@chowchowmatcha',w/2,h-28)});
    const A=new T.Group();A.position.set(x1+.35,0,zf-.75);A.rotation.y=Math.PI+.35;scene.add(A);const ap=new T.Mesh(new T.PlaneGeometry(.55,1.1),std({map:af,roughness:.6,emissive:new T.Color('#fff'),emissiveMap:af,emissiveIntensity:.25}));ap.position.set(0,.58,0);ap.rotation.x=-.14;A.add(ap);
    const ab=new T.Mesh(new T.BoxGeometry(.58,1.14,.02),mBlack);ab.position.set(0,.58,.025);ab.rotation.x=-.14;A.add(ab);const bk=new T.Mesh(new T.BoxGeometry(.03,1.15,.03),mBlack);bk.position.set(0,.55,.3);bk.rotation.x=.3;A.add(bk);

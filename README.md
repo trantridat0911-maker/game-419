@@ -218,4 +218,4 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Mặt tiền: tầng trệt mở, cửa xếp kéo sang hai bên, mái hiên sọc xanh ngọc và băng rôn "CHOWCHOW MATCHA Ở ĐÂY NHA KHÁCH IU DẤU ƠIII", tầng trên có dải bông gió đỏ gạch.
 - Xe bán nước inox phía trước với hộp đèn logo (public/chowchow-logo.png, cắt từ file logo hộp đèn) kèm TikTok, menu đèn, standee hồng "Mua 1 tặng 1".
 - Bên trong: tường xanh bạc hà, quầy inox, tủ lạnh, kệ sữa yến mạch và hũ matcha, menu đèn, logo trên tường; 2 bàn 4 ghế nhựa (C10–C13). Bàn ghế vỉa hè C1–C9 đổi sang màu Chowchow.
-- Menu trong game đang là món mẫu, chưa có giá: thay khi Chowchow gửi menu thật.
+- Menu: Matcha latte, Hojicha latte, Cacao latte, mỗi ly 100k, tặng bánh quy miễn phí. Sửa ở một chỗ: MENU_CC trong public/index.html.
