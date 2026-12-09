@@ -31,7 +31,7 @@ const ROOM = { x0: -12.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05
 // Phòng ngủ riêng sau kệ sách bí mật ở tường sau phòng họp; cùng quyền vào và cùng cách âm như phòng họp.
 const BED = { x0: -7.4, x1: -0.9, z0: -23.8 };
 // Phòng poker sau bức tường khu DJ: cửa vòm ở x d0..d1 (tường z = NZ), phòng từ z0 tới tường trước z1.
-const PK = { x0: -0.7, x1: 6.4, z0: -15.8, z1: -8.224, nz: -7.456, nx: -0.864, nx2: 4.128, d0: -0.7, d1: 0.5 };
+const PK = { x0: -0.7, x1: 6.4, z0: -19.8, z1: -8.224, nz: -7.456, nx: -0.864, nx2: 4.128, d0: -0.7, d1: 1.3 };
 const HALL = { x0: 6.4, x1: 21.6, z0: -24, z1: -8.4 };   // tour hall, through the door in the card room's east wall (mirrors the client)
 // Khu vườn ngoài trời bên phải sảnh vào (cửa hông ở tường phải của sảnh). Chỉ ở đây mới được hút thuốc.
 const GARDEN = { x0: 0.05, x1: 9.5, z0: 11.104, z1: 20 };

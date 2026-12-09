@@ -736,7 +736,7 @@ const NX=P(565),NX2=P(877),NZ=Q(355),NZ2=Q(307); // the notch at the back (alcov
 const RX0=-12.9,RX1=-.9,RZ0=-17.1,RH=3.3,DRX0=-2.35,DRX1=-1.05,DRC=(DRX0+DRX1)/2,RIN=ZB-.07;
 const WX0=-15,WZ0=-10.6,WZ1=0,GW0=-7.0,GW1=-5.6,WH=3.6,KD0=-7.55,KD1=-6.25,KZE=9;   // KD: karaoke door in the game room's south wall
 // the card room sits behind the DJ corner's back wall, through an arch on the left of that wall (must match PK in server.js)
-const PX0=-.7,PX1=6.4,PZ0=-15.8,PH=3.4,PDX0=-.7,PDX1=.5,PDC=(PDX0+PDX1)/2,PIN=NZ2-.07,PTX=(PX0+PX1)/2,PTZ=-12.0;
+const PX0=-.7,PX1=6.4,PZ0=-19.8,PH=3.4,PDX0=-.7,PDX1=1.3,PDC=(PDX0+PDX1)/2,PIN=NZ2-.07,PTX=(PX0+PX1)/2,PTZ=-14.4;
 const HX0=-27,AZ0=VF+1.5,AZ1=VF+6.1,NS0=HX0-3.6,NR0=NS0-8,NF=NR0-3.2,NZ0=VF-12,NZ1=VF+19.7;   // hẻm 158 out to Nguyễn Công Trứ: alley band, sidewalk, road
 const zoneOf=(x,z)=>(x<HX0+.6||(z>=VF&&x<=DX1+.4))?'s':(x<XL&&z>=WZ1&&z<KZE)?'k':(x<XL&&z>WZ0&&z<WZ1)?'w':(x>POOL.x0&&z>POOL.z0)?'o':(x>DX1+.4&&z>ZF)?'g':(z<ZB&&x<RX1+.1)?'m':(x>PX1-.02&&z<NZ2&&z>-25)?'t':(x>NX&&(z<NZ2||(z<NZ&&x<NX2)))?'p':'b';
 const brickTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#1b1411';g.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let c=-1;c<9;c++){const x=c*64+(r%2?32:0),y=r*32;g.fillStyle=`hsl(${16+Math.random()*10},${18+Math.random()*12}%,${17+Math.random()*9}%)`;g.fillRect(x+2,y+2,60,28)}for(let i=0;i<1600;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
@@ -1049,7 +1049,7 @@ function pwall(x0,z0,x1,z1,y0=0,h=PH){const len=Math.hypot(x1-x0,z1-z0),t=damask
 const PCX=(PX0+PX1)/2,PCZ=(PZ0+NZ2)/2;
 {const f=new T.Mesh(new T.PlaneGeometry(PX1-PX0,NZ2-PZ0),std({map:hbTex,roughness:.5,metalness:.02}));f.rotation.x=-Math.PI/2;f.position.set(PCX,.006,PCZ);scene.add(f);
  const c=new T.Mesh(new T.PlaneGeometry(PX1-PX0,NZ2-PZ0),std({color:'#0a0806',roughness:.9}));c.rotation.x=Math.PI/2;c.position.set(PCX,PH,PCZ);scene.add(c)}
-pwall(PX0,PIN,PDX0,PIN);pwall(PDX1,PIN,PX1,PIN);pwall(PDX0,PIN,PDX1,PIN,2.5,PH-2.5);pwall(PX0,PZ0,PX1,PZ0);pwall(PX0,PZ0,PX0,PIN);pwall(PX1,PZ0,PX1,-13.9);pwall(PX1,-12.7,PX1,PIN);pwall(PX1,-13.9,PX1,-12.7,2.55,PH-2.55);
+pwall(PX0,PIN,PDX0,PIN);pwall(PDX1,PIN,PX1,PIN);pwall(PDX0,PIN,PDX1,PIN,2.5,PH-2.5);pwall(PX0,PZ0,PX1,PZ0);pwall(PX0,PZ0,PX0,PIN);pwall(PX1,PZ0,PX1,-15.2);pwall(PX1,-12.8,PX1,PIN);pwall(PX1,-15.2,PX1,-12.8,2.55,PH-2.55);
 // the short passage through the old wall, panelled in walnut, with a lit arch sign on the bar side
 for(const x of[PDX0,PDX1])rwall(x,NZ2,x,NZ,0,2.5);{const c=new T.Mesh(new T.PlaneGeometry(PDX1-PDX0,NZ-NZ2),std({color:'#0e0805'}));c.rotation.x=Math.PI/2;c.position.set(PDC,2.5,(NZ+NZ2)/2);scene.add(c)}
 for(const x of[PDX0-.04,PDX1+.04])box(.08,2.55,.16,mBrass,x,1.275,NZ+.02);box(PDX1-PDX0+.16,.08,.16,mBrass,PDC,2.54,NZ+.02);
@@ -1082,12 +1082,12 @@ for(const [x,z,ry] of[[PX1-.04,-11.0,-Math.PI/2]]){const g=new T.Group();g.posit
 box(1.8,.8,.45,mWalTop,PX1-1.4,.4,PZ0+.26,true);box(1.84,.03,.48,mBrass,PX1-1.4,.815,PZ0+.26);
 for(const dx of[-.5,-.15,.25]){cyl(.06,.07,.24,mGlass,PX1-1.4+dx,.95,PZ0+.26,12);cyl(.05,.06,.1,std({color:'#b8661e',roughness:.1,transparent:true,opacity:.85}),PX1-1.4+dx,.88,PZ0+.26,12)}
 for(const [x,z] of[[PX0+.45,PZ0+.45],[PX1-.45,PIN-.45]]){box(.4,.5,.4,mDark,x,.25,z,true);for(let i=0;i<5;i++){const lf=new T.Mesh(new T.ConeGeometry(.1,.85,5),std({color:'#1f3a22'}));lf.position.set(x+rnd(-.1,.1),.85,z+rnd(-.1,.1));lf.rotation.set(rnd(-.3,.3),0,rnd(-.3,.3));scene.add(lf)}}
-for(const z of[-14.2,-9.8])for(const x of[PX0+.05,PX1-.05]){const s=new T.Mesh(new T.SphereGeometry(.06,10,8),bulbM);s.position.set(x+(x<PCX?.08:-.08),2.2,z);scene.add(s)}
+for(const z of[-17.6,-9.8])for(const x of[PX0+.05,PX1-.05]){const s=new T.Mesh(new T.SphereGeometry(.06,10,8),bulbM);s.position.set(x+(x<PCX?.08:-.08),2.2,z);scene.add(s)}
 
 // ---- 419 POKER TOUR. The card room is now the tour's lounge: the poster on the west wall, the live board on the back
 // wall, and a door in the east wall into the tour hall: five 6-max qualifier tables, the final table on a dais under a
 // spotlight, a big board with the level, the clock and the chip counts. Seats U11–U56 qualifiers, U61–U66 final table.
-const TX0=PX1,TX1=21.6,TZ0=-24,TZ1=-8.4,TH=4.2,TD0=-13.9,TD1=-12.7;   // must match HALL in server.js
+const TX0=PX1,TX1=21.6,TZ0=-24,TZ1=-8.4,TH=4.2,TD0=-15.2,TD1=-12.8;   // must match HALL in server.js
 const TT_TABLES=[[9.4,-11.3],[13.8,-11.3],[18.2,-11.3],[11.6,-15.6],[16.0,-15.6],[13.8,-20.4]];
 const TT_ANG=[...Array(6)].map((_,k)=>-Math.PI/2+(k+1)*Math.PI*2/7);   // the dealer sits at the back (−z)
 const ttFmt=n=>Number(n||0).toLocaleString('vi-VN'),mmss=ms=>{ms=Math.max(0,ms|0);const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -1143,8 +1143,8 @@ const HB0=scene.children.length;
 const ttBoardTex=canvasTex(1024,512,()=>{}),ttLoungeTex=canvasTex(1024,576,()=>{});
 {const m=new T.Mesh(new T.PlaneGeometry(4.6,2.3),new T.MeshBasicMaterial({map:ttBoardTex,color:'#e8e2d6'}));m.position.set(TT_TABLES[5][0],2.95,TZ0+.075);m.userData.dyn=1;scene.add(m);
  box(4.8,2.5,.08,mBlack,TT_TABLES[5][0],2.95,TZ0+.01).userData.dyn=1;
- const m2=new T.Mesh(new T.PlaneGeometry(2.4,1.35),new T.MeshBasicMaterial({map:ttLoungeTex,color:'#e8e2d6'}));m2.position.set(1.7,1.95,PZ0+.065);m2.userData.dyn=1;scene.add(m2);
- box(2.52,1.47,.06,mBrass,1.7,1.95,PZ0+.012).userData.dyn=1}
+ const m2=new T.Mesh(new T.PlaneGeometry(2.4,1.35),new T.MeshBasicMaterial({map:ttLoungeTex,color:'#e8e2d6'}));m2.position.set(4.95,1.95,PZ0+.065);m2.userData.dyn=1;scene.add(m2);
+ box(2.52,1.47,.06,mBrass,4.95,1.95,PZ0+.012).userData.dyn=1}
 // the poster on the lounge's west wall: how the tour works
 {const t=canvasTex(768,1088,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#160d08');gr.addColorStop(1,'#2a120c');g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.strokeStyle='#d4a95c';g.lineWidth=6;g.strokeRect(22,22,w-44,h-44);g.lineWidth=1.5;g.strokeRect(36,36,w-72,h-72);
@@ -1159,8 +1159,8 @@ const ttBoardTex=canvasTex(1024,512,()=>{}),ttLoungeTex=canvasTex(1024,576,()=>{
   g.fillStyle='rgba(243,230,211,.72)';g.font='400 21px Arial';
   ['Đăng ký tại phòng này · đứng gần poster hoặc bảng điện tử.','Giải nhận tại 419 trong 30 ngày, kèm mã nhận giải. Chỉ từ 18 tuổi.','Chip trong game không có giá trị quy đổi. Mỗi người một tài khoản.'].forEach((s,i)=>g.fillText(s,w/2,930+i*34));
   g.fillStyle='rgba(233,201,138,.6)';g.font='italic 20px Georgia,serif';g.fillText('For One Night · 158/6 Nguyễn Công Trứ',w/2,h-60)});
- const m=new T.Mesh(new T.PlaneGeometry(1.45,2.05),std({map:t,roughness:.6,emissive:new T.Color('#fff'),emissiveMap:t,emissiveIntensity:.32}));m.position.set(PX0+.05,1.65,-11.9);m.rotation.y=Math.PI/2;scene.add(m);
- box(.05,2.15,1.55,mBrass,PX0+.025,1.65,-11.9)}
+ const m=new T.Mesh(new T.PlaneGeometry(1.45,2.05),std({map:t,roughness:.6,emissive:new T.Color('#fff'),emissiveMap:t,emissiveIntensity:.32}));m.position.set(PX0+.075,1.65,-13.6);m.rotation.y=Math.PI/2;scene.add(m);
+ box(.05,2.15,1.55,mBrass,PX0+.025,1.65,-13.6)}
 const HALLB=batchStatic(scene.children.slice(HB0));
 
 // ---- cards and chips on the felt
@@ -2041,7 +2041,7 @@ function collide(a,staff){const zn=zoneOf(a.x,a.z);
  else if(zn==='o'){a.x=Math.min(POOL.x1-R-.3,a.x);a.z=Math.max(POOL.z0+R+.3,Math.min(POOL.z1-R-.3,a.z));if(!(a.z>PO0+.2&&a.z<PO1-.2))a.x=Math.max(a.x,POOL.x0+R+.1)}   // pool deck: hedges, open to the garden
  else if(zn==='g'){if(!(a.z>PO0+.2&&a.z<PO1-.2))a.x=Math.min(GX1-R-.1,a.x);a.z=Math.max(ZF+R+.1,Math.min(GZ1-R-.1,a.z));if(!(a.z>GD0+.2&&a.z<GD1-.2))a.x=Math.max(a.x,GX0+R+.1)}   // garden: fences, open to the hall at the side door
  else if(zn==='t'){const dr=a.z>TD0+.2&&a.z<TD1-.2;a.x=Math.max(dr?TX0-1:TX0+R+.1,Math.min(TX1-R-.1,a.x));a.z=Math.max(TZ0+R+.1,Math.min(TZ1-R-.1,a.z))}   // tour hall, open to the card room at its door
- else if(zn==='p'){a.x=Math.max(PX0+R+.1,Math.min(a.z>-13.9+.2&&a.z<-12.7-.2?PX1+1:PX1-R-.1,a.x));a.z=Math.max(PZ0+R+.1,a.z);if(!(a.x>PDX0+.2&&a.x<PDX1-.2))a.z=Math.min(a.z,NZ2-R-.1)}   // card room: its front wall, open at the arch
+ else if(zn==='p'){a.x=Math.max(PX0+R+.1,Math.min(a.z>-15.2+.2&&a.z<-12.8-.2?PX1+1:PX1-R-.1,a.x));a.z=Math.max(PZ0+R+.1,a.z);if(!(a.x>PDX0+.2&&a.x<PDX1-.2))a.z=Math.min(a.z,NZ2-R-.1)}   // card room: its front wall, open at the arch
  else{const inR=zn==='m';
   const sbX=a.x>SB0+.2&&a.x<SB1-.2&&bedOK();
   if(inR&&a.z<RZ0){a.x=Math.max(BRX0+R+.1,Math.min(BRX1-R-.1,a.x));a.z=Math.max(BRZ0+R+.1,Math.min(sbX?RZ0+1:RZ0-R-.1,a.z))}   // bedroom: back through the bookcase only
