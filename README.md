@@ -253,5 +253,5 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 ## Xe Bánh Tráng Bé Gin (đầu hẻm 158)
 - Xe bánh tráng gỗ có hộp đèn logo Bé Gin, 2 bảng menu, đèn lồng mây — đặt ở đầu hẻm 158, phía bắc, đối diện ECO Pet Hotel.
 - 2 bộ bàn nhựa xanh + 6 ghế đỏ (ghế C19–C24, ngồi được như bàn cà phê vỉa hè).
-- Xe gỗ nâu đậm, kéo ra cách cửa cuốn ~0,8 m để có chỗ đứng bán.
+- Xe gỗ nâu sô-cô-la đậm, treo 4 dây bịch bánh tráng trên khung; kéo ra cách cửa cuốn ~0,8 m để có chỗ đứng bán.
 - Menu thật (Trộn không topping / Trộn cơ bản) trên xe và dán ở cửa cuốn phía sau, kèm mã QR Zalo đặt hàng (public/begin-menu.jpg, begin-qr.jpg).

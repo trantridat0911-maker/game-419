@@ -1984,7 +1984,7 @@ scene.add(A);const ap=new T.Mesh(new T.PlaneGeometry(.55,1.1),std({map:af,roughn
   // lightbox with Bé Gin on the front, fold-out side shelves, jars of snacks, a bowl of herbs and a basket of quail eggs,
   // menus in orange checks, a wooden gallows frame with two rattan lanterns; a red cooler; two low tables with red
   // plastic stools (C19–C24) along the wall so the alley stays open.
-  {const cx=-24.55,cz=AZ0+1.3,ORG='#f27a30',walnut=std({color:'#2e1a0e',roughness:.5}),walnut2=std({color:'#43281a',roughness:.5}),red=std({color:'#c8262c',roughness:.45}),steelB=std({color:'#c9ccd0',roughness:.25,metalness:.85});
+  {const cx=-24.55,cz=AZ0+1.3,ORG='#f27a30',walnut=std({color:'#170b05',roughness:.6}),walnut2=std({color:'#221109',roughness:.6}),red=std({color:'#c8262c',roughness:.45}),steelB=std({color:'#c9ccd0',roughness:.25,metalness:.85});
    const LG=new Image();LG.src='/begin-logo.jpg';const L2=[];const lt=(w,h,paint)=>{const t=canvasTex(w,h,(g,W,H)=>paint(g,W,H,null));L2.push([t,paint]);return t};
    LG.onload=()=>{for(const [t,paint] of L2){paint(t.image.getContext('2d'),t.image.width,t.image.height,LG);t.needsUpdate=true}};
    const circ=(g,img,x,y,r)=>{if(!img)return;g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();g.drawImage(img,x-r,y-r,2*r,2*r);g.restore()};
@@ -2007,6 +2007,13 @@ scene.add(A);const ap=new T.Mesh(new T.PlaneGeometry(.55,1.1),std({map:af,roughn
    a(new T.BoxGeometry(.08,2.3,.08),walnut2,-.6,1.15,-.28);a(new T.BoxGeometry(1.35,.09,.09),walnut2,.05,2.3,-.28);a(new T.BoxGeometry(.06,.45,.06),walnut2,-.45,2.1,-.28,0,0,-.8);
    const rat=std({color:'#d9a46a',roughness:.8,transparent:true,opacity:.92,emissive:new T.Color('#ffb36b'),emissiveIntensity:.35});
    for(const x of[.0,.45]){a(new T.CylinderGeometry(.004,.004,.2,4),std({color:'#222'}),x,2.15,-.28);a(new T.SphereGeometry(.17,12,8),rat,x,1.95,-.28).scale.set(1,.85,1);a(new T.CylinderGeometry(.09,.11,.2,12,1,true),rat,x,1.73,-.28)}
+   // strings of bagged bánh tráng hanging off the frame, the way the carts sell them: each bag a clear pouch of rice-paper
+   // strips with chilli, shallots and a little orange Bé Gin sticker
+   {const bag=canvasTex(64,96,(g,W,H)=>{g.fillStyle='#efe4cc';g.fillRect(0,0,W,H);for(let i=0;i<60;i++){g.fillStyle=['#e9cf9a','#d8b070','#c83a1a','#e07a2a','#f2e3c0'][i%5];g.fillRect(Math.random()*W,14+Math.random()*(H-18),3+Math.random()*12,2+Math.random()*3)}
+      g.fillStyle='rgba(255,255,255,.35)';g.fillRect(6,0,8,H);g.fillStyle='#d9d2c2';g.fillRect(0,0,W,10);g.fillStyle=ORG;g.beginPath();g.arc(W/2,H*.56,13,0,7);g.fill();g.fillStyle='#fff';g.font='900 9px Arial';g.textAlign='center';g.fillText('BÉ GIN',W/2,H*.56+3)}),
+     bm=std({map:bag,roughness:.25,metalness:.05}),cord=std({color:'#d8c8a8',roughness:.9});
+    for(const [x,z] of[[-.47,-.28],[-.29,-.28],[.225,-.14],[.67,-.28]]){a(new T.CylinderGeometry(.006,.006,.95,4),cord,x,1.82,z);
+     for(let k=0;k<5;k++){a(new T.BoxGeometry(.13,.17,.035),bm,x,2.17-k*.19,z+.02,0,(k%2?.25:-.2),(k%2?.06:-.05))}}}
    // on top: jars of snacks, chilli salt, herbs in a steel bowl, quail eggs in a basket, a stack of bags
    const jar=std({color:'#ffffff',roughness:.05,transparent:true,opacity:.35}),snack=std({color:'#e08a2e',roughness:.8}),chili=std({color:'#d8401c',roughness:.8});
    for(const [x,z,c] of[[-.05,.12,snack],[.15,.12,chili],[.42,-.08,snack],[.58,-.08,snack]]){a(new T.CylinderGeometry(.07,.07,.2,12),jar,x,1.1,z);a(new T.CylinderGeometry(.06,.06,.16,12),c,x,1.08,z);a(new T.CylinderGeometry(.072,.072,.04,12),std({color:'#fff',roughness:.4}),x,1.22,z)}
