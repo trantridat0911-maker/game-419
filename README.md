@@ -219,3 +219,13 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Xe bán nước inox phía trước với hộp đèn logo (public/chowchow-logo.png, cắt từ file logo hộp đèn) kèm TikTok, menu đèn, standee hồng "Mua 1 tặng 1".
 - Bên trong: tường xanh bạc hà, quầy inox, tủ lạnh, kệ sữa yến mạch và hũ matcha, menu đèn, logo trên tường; 2 bàn 4 ghế nhựa (C10–C13). Bàn ghế vỉa hè C1–C9 đổi sang màu Chowchow.
 - Menu: Matcha latte, Hojicha latte, Cacao latte, mỗi ly 100k, tặng bánh quy miễn phí. Sửa ở một chỗ: MENU_CC trong public/index.html.
+
+## 419 Poker Tour (tour.js)
+- Phòng poker là phòng chờ: poster luật giải (tường trái) và bảng điện tử (tường sau). Đứng trong phòng bấm "Đăng ký tour".
+- Mở đăng ký lúc 10:00 và 20:00 (giờ VN). Đủ 30 người là đếm ngược 2 phút rồi bắt đầu; sau 2 tiếng chưa đủ thì hủy lượt. Chủ quán có nút "Mở tour ngay" / "Hủy lượt tour".
+- Cửa ở tường phải phòng poker dẫn vào Tour Hall: 5 bàn vòng loại 6 người (ghế U11–U56) và Final Table trên bục (U61–U66), bảng lớn hiện level, đồng hồ, chip dẫn đầu.
+- Cấu trúc: 10.000 chip, level 10 phút, ante big blind từ level 4, nghỉ 5 phút sau level 6. Blind: 50/100, 75/150, 100/200, 150/300, 200/400, 300/600, nghỉ, 400/800, 600/1.200, 800/1.600, 1.000/2.000, 1.500/3.000, 2.000/4.000, 3.000/6.000…
+- Luật: 20 giây mỗi lượt + 60 giây dự phòng cả giải; vắng mặt vẫn bị trừ blind/ante và tự bỏ bài; gộp bàn khi còn 24/18/12, cân bàn giữa các ván; còn 6 người vào Final Table; cùng bị loại một ván thì ai nhiều chip đầu ván xếp trên.
+- Vô địch nhận mã 6 ký tự để đổi giải tại 419 (server log ghi lại mã). Đổi nội dung giải: biến môi trường TOUR_PRIZE trên Render.
+- Người chơi được nhận diện bằng mã lưu trong trình duyệt, tải lại trang vẫn giữ chỗ. Dữ liệu giải nằm trong bộ nhớ server: Render khởi động lại giữa giải thì giải mất.
+- Kiểm thử: TOUR_CLOCK=60 chạy đồng hồ nhanh 60 lần; bot mô phỏng 30 người (xem /tmp/sio/bots.js khi phát triển).

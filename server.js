@@ -32,6 +32,7 @@ const ROOM = { x0: -12.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05
 const BED = { x0: -7.4, x1: -0.9, z0: -23.8 };
 // Phòng poker sau bức tường khu DJ: cửa vòm ở x d0..d1 (tường z = NZ), phòng từ z0 tới tường trước z1.
 const PK = { x0: -0.7, x1: 6.4, z0: -15.8, z1: -8.224, nz: -7.456, nx: -0.864, nx2: 4.128, d0: -0.7, d1: 0.5 };
+const HALL = { x0: 6.4, x1: 21.6, z0: -24, z1: -8.4 };   // tour hall, through the door in the card room's east wall (mirrors the client)
 // Khu vườn ngoài trời bên phải sảnh vào (cửa hông ở tường phải của sảnh). Chỉ ở đây mới được hút thuốc.
 const GARDEN = { x0: 0.05, x1: 9.5, z0: 11.104, z1: 20 };
 // Hồ bơi phía đông khu vườn, qua lối mở ở hàng rào phía đông của vườn.
@@ -102,7 +103,10 @@ const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
 const poker = require('./poker')(io, { players, clean, inPoker });
 const lucky = require('./lucky')(io, { players, clean, isOwner });
-const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, inStreet, mayBed, onSeat: () => poker.sync() });
+let tour = null;
+const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, inStreet, mayBed, tourSeat: (p, id) => !!tour && tour.seatAllowed(p, id), onSeat: () => poker.sync() });
+tour = require('./tour')(io, { players, ev: poker._eval, inLounge: inPoker,
+  unseat: id => { const p = players.get(id); if (p && p.seat && p.seat[0] === 'U') { fnb.leave(null, { seat: p.seat }); p.seat = null; io.emit('player', pub(p)); } } });
 
 // Vị trí hợp lệ: trong quán, hoặc trong phòng họp nếu được phép. Người không được mời bị đưa ra trước cửa.
 function place(p, x, z) {
@@ -115,6 +119,7 @@ function place(p, x, z) {
   z = Math.min(z, BOUNDS.z1);
   if (x < KARA.x1 && z >= KARA.z0 && z < KARA.z1) return { x: Math.max(x, KARA.x0), z };
   if (x < WEST.x1 && z > WEST.z0 && z < WEST.z1) return { x: Math.max(x, WEST.x0), z };
+  if (x > PK.x1 - .05 && z < PK.z1 && z > HALL.z0 - 1) return { x: clamp(x, HALL.x0, HALL.x1), z: clamp(z, HALL.z0, HALL.z1) };
   if (x > PK.nx && (z < PK.z1 || (z < PK.nz && x < PK.nx2))) return { x: clamp(x, PK.x0, PK.x1), z: Math.max(z, PK.z0) };
   if (z < ROOM.z1) {
     if (!mayEnter(p)) return { x: clamp(x, ROOM.d0 + .35, ROOM.d1 - .35), z: ROOM.z1 + .45, out: true };
@@ -167,7 +172,7 @@ if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL.split(','), user
 
 io.on('connection', socket => {
   let lastChat = 0;
-  fnb.connection(socket); poker.connection(socket); lucky.connection(socket); kara.connection(socket); tv.connection(socket);
+  fnb.connection(socket); poker.connection(socket); tour.connection(socket); lucky.connection(socket); kara.connection(socket); tv.connection(socket);
   socket.emit('init', { players: [...players.values()].map(pub), history, state, ice: ICE, music: musicOut() });
   dartsDay(); socket.emit('darts:top', dartsTop());
 
@@ -178,10 +183,12 @@ io.on('connection', socket => {
     else if (d?.staffCode) { const s = readCode(d.staffCode); if (s) { role = s.role; n = s.n; sig = s.sig; } else socket.emit('badcode'); }
     if (role === 'guest' && !state.open) return socket.emit('closed');
     if (role === 'guest' && players.size >= MAX_PLAYERS) return socket.emit('full');
-    const p = { id: socket.id, n, c: color(d?.c), lk: look(d?.lk), role, sig,
+    const tk = String(d?.tk || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 40);
+    const p = { id: socket.id, n, c: color(d?.c), lk: look(d?.lk), role, sig, tk: tk.length >= 16 ? tk : null,
       x: 0, z: 0, r: clamp(d?.r, -7, 7) };
     const pos = place(p, d?.x, d?.z); p.x = pos.x; p.z = pos.z;
     players.set(socket.id, p);
+    tour.joined(p);
     if (pos.out) socket.emit('room:out', { x: p.x, z: p.z });
     socket.emit('joined', { id: socket.id, role, n });
     fnb.track(d?.from);
@@ -367,7 +374,7 @@ io.on('connection', socket => {
     muted.delete(socket.id); dirty.delete(socket.id); roomPass.delete(socket.id); bedPass.delete(socket.id); codeTries.delete(socket.id);
     vrSubs.delete(socket.id); vrOn.delete(socket.id); for (const set of vrSubs.values()) set.delete(socket.id); vrNeed();
     fnb.leave(socket.id, players.get(socket.id));
-    if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); fnb.push(); poker.sync(); poker.leave(socket.id); lucky.leave(socket.id); kara.leave(socket.id); }
+    if (players.delete(socket.id)) { io.emit('left', socket.id); io.emit('count', players.size); fnb.push(); poker.sync(); poker.leave(socket.id); tour.leave(socket.id); lucky.leave(socket.id); kara.leave(socket.id); }
   });
 });
 
