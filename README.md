@@ -249,3 +249,8 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Vào được sảnh: tường logo và quầy lễ tân, cửa "Phòng khám" và "Spa & Grooming", ghế chờ (C16–C18), kệ đồ thú cưng, hai chú chó và một chú mèo.
 - Nút "Vào ECO Pet Hotel" (trước cửa hoặc ở quầy) mở thẻ ECO, bấm "Vào ECO" đi tới /eco. Server chuyển /eco tới biến môi trường ECO_URL (đặt trên Render khi ECO có link chạy thật, phải là https); chưa đặt thì hiện trang "ECO sắp mở".
 - ECO là thế giới 3D riêng của họ (server, đăng nhập, dữ liệu riêng); game 419 chỉ dẫn khách sang, không trao đổi dữ liệu.
+
+## Xe Bánh Tráng Bé Gin (đầu hẻm 158)
+- Xe bánh tráng gỗ có hộp đèn logo Bé Gin, 2 bảng menu, đèn lồng mây — đặt ở đầu hẻm 158, phía bắc, đối diện ECO Pet Hotel.
+- 2 bộ bàn nhựa xanh + 6 ghế đỏ (ghế C19–C24, ngồi được như bàn cà phê vỉa hè).
+- Menu trên xe đang là tạm, thay khi có menu thật.
