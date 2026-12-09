@@ -20,7 +20,7 @@ module.exports = function fnb(io, { players, pub, clean, clamp, inRoom, inPoker,
   const inStaffArea = p => p.x > 2.3 && p.z > -2.4;       // inside the L of the bar
   const nearBar = p => p.x > -0.6 && p.z > -4.8;          // anywhere along the bar, either side
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-  const SEAT_RE = /^(0[1-9]|1[0-3]|1[4-6]-[12]|1[78]-[1-4]|P(1[0-8]|[1-9])|K[1-9]|G(1[0-4]|[1-9])|W[1-8]|V[1-3]|R(1[0-2]|[1-9])|C[1-9]|S[1-5])$/;   // S1–S5: phòng ngủ riêng   // C1–C9: cà phê vỉa hè ngoài hẻm   // R1–R12: phòng karaoke   // P1–P9: phòng họp · K1–K9: bàn poker
+  const SEAT_RE = /^(0[1-9]|1[0-3]|1[4-6]-[12]|1[78]-[1-4]|P(1[0-8]|[1-9])|K[1-9]|G(1[0-4]|[1-9])|W[1-8]|V[1-3]|R(1[0-2]|[1-9])|C(1[0-3]|[1-9])|S[1-5])$/;   // S1–S5: phòng ngủ riêng   // C1–C9: cà phê vỉa hè ngoài hẻm   // R1–R12: phòng karaoke   // P1–P9: phòng họp · K1–K9: bàn poker
 
   const stats = { since: Date.now(), orders: 0, served: 0, value: 0, items: {}, sources: {}, visits: 0 };   // in-game F&B since the server started
   const orders = new Map();

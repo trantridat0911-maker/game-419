@@ -21,9 +21,10 @@ const BOUNDS = { x0: -5.8, x1: 5.8, z0: -11.2, z1: 14.4 };
 const STREET = { x0: -9, x1: 0.05, z0: 14.3, z1: 22 };
 // hẻm 158 runs west from the lane (ALLEY) and comes out on Nguyễn Công Trứ's sidewalk (NCT); mirrors the client's bounds
 const ALLEY = { x0: -28, x1: -8, z0: 15.8, z1: 20.4 }, NCT = { x0: -30.6, x1: -27, z0: 2.3, z1: 34 };
+const CHOW = { x0: -8.7, x1: -6.3, z0: 21, z1: 26.6 };   // Chowchow (158/9): the shop behind the open front
 const inStreetAll = (x, z) => x < NCT.x1 + .6 || (x < STREET.x1 && z >= STREET.z0);
 function streetClamp(x, z) { let bx = x, bz = z, bd = Infinity;
-  for (const r of [STREET, ALLEY, NCT]) { const cx = clamp(x, r.x0, r.x1), cz = clamp(z, r.z0, r.z1), d = (cx - x) ** 2 + (cz - z) ** 2; if (d < bd) { bd = d; bx = cx; bz = cz } }
+  for (const r of [STREET, ALLEY, NCT, CHOW]) { const cx = clamp(x, r.x0, r.x1), cz = clamp(z, r.z0, r.z1), d = (cx - x) ** 2 + (cz - z) ** 2; if (d < bd) { bd = d; bx = cx; bz = cz } }
   return { x: bx, z: bz } }
 // Phòng họp riêng của chủ quán, sau bức tường cuối quán (sau bàn 18). Cửa ở đoạn x d0..d1.
 const ROOM = { x0: -12.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05 };

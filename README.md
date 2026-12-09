@@ -212,3 +212,10 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Mã mặc định 419419. Đổi mã: đặt biến môi trường ROOM_CODE trên Render (Environment), không cần sửa code.
 - Sai 5 lần trong 1 phút thì phải chờ.
 - Phòng ngủ sau kệ sách vẫn chỉ dành cho chủ quán và khách được chủ quán mời (mời từ bảng Quản lý). Mã cửa không mở phòng ngủ.
+
+## Chowchow (158/9 + cà phê vỉa hè)
+- Nhà 158/9 và cà phê vỉa hè đã cho Chowchow thuê (phin · matcha · tea, TikTok @chowchowmatcha). Gỡ khỏi danh sách nhà cho thuê.
+- Mặt tiền: tầng trệt mở, cửa xếp kéo sang hai bên, mái hiên sọc xanh ngọc và băng rôn "CHOWCHOW MATCHA Ở ĐÂY NHA KHÁCH IU DẤU ƠIII", tầng trên có dải bông gió đỏ gạch.
+- Xe bán nước inox phía trước với hộp đèn logo (public/chowchow-logo.png, cắt từ file logo hộp đèn) kèm TikTok, menu đèn, standee hồng "Mua 1 tặng 1".
+- Bên trong: tường xanh bạc hà, quầy inox, tủ lạnh, kệ sữa yến mạch và hũ matcha, menu đèn, logo trên tường; 2 bàn 4 ghế nhựa (C10–C13). Bàn ghế vỉa hè C1–C9 đổi sang màu Chowchow.
+- Menu trong game đang là món mẫu, chưa có giá: thay khi Chowchow gửi menu thật.
