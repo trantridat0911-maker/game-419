@@ -723,7 +723,7 @@ const S=.016,P=(px)=>(px-619)*S,Q=(py)=>(py-821)*S;
 const ZB=Q(128),ZF=Q(1515),VF=ZF+3.2;           // back wall, front wall, end of entrance vestibule
 const NX=P(565),NX2=P(877),NZ=Q(355),NZ2=Q(307); // the notch at the back (alcove for table 18 on the left, DJ corner on the right)
 // the owner's private meeting room sits behind the back wall, its door just past table 18 (must match ROOM in server.js)
-const RX0=-6.9,RX1=-.9,RZ0=-17.1,RH=3.3,DRX0=-2.35,DRX1=-1.05,DRC=(DRX0+DRX1)/2,RIN=ZB-.07;
+const RX0=-12.9,RX1=-.9,RZ0=-17.1,RH=3.3,DRX0=-2.35,DRX1=-1.05,DRC=(DRX0+DRX1)/2,RIN=ZB-.07;
 const WX0=-15,WZ0=-10.6,WZ1=0,GW0=-7.0,GW1=-5.6,WH=3.6,KD0=-7.55,KD1=-6.25,KZE=9;   // KD: karaoke door in the game room's south wall
 // the card room sits behind the DJ corner's back wall, through an arch on the left of that wall (must match PK in server.js)
 const PX0=-.7,PX1=6.4,PZ0=-15.8,PH=3.4,PDX0=-.7,PDX1=.5,PDC=(PDX0+PDX1)/2,PIN=NZ2-.07,PTX=(PX0+PX1)/2,PTZ=-12.0;
@@ -957,7 +957,7 @@ const mWal=std({map:walnutTex,roughness:.42}),mWalTop=std({color:'#3a1d0f',rough
 const mCove=std({color:'#000',emissive:new T.Color('#ffb766'),emissiveIntensity:1.5}),mFireGlow=std({color:'#000',emissive:new T.Color('#ff6a28'),emissiveIntensity:2.2});
 function rwall(x0,z0,x1,z1,y0=0,h=RH){const len=Math.hypot(x1-x0,z1-z0),t=walnutTex.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(len/1.15,h/RH);
  const m=new T.Mesh(new T.PlaneGeometry(len,h),std({map:t,roughness:.42,side:T.DoubleSide}));m.position.set((x0+x1)/2,y0+h/2,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0)-Math.PI/2;scene.add(m)}
-const RCX=(RX0+RX1)/2,RCZ=(RZ0+ZB)/2;
+const RCX=(RX0+RX1)/2,RCZ=(RZ0+ZB)/2,RB0=scene.children.length;
 {const f=new T.Mesh(new T.PlaneGeometry(RX1-RX0,ZB-RZ0),std({map:hbTex,roughness:.5,metalness:.02}));f.rotation.x=-Math.PI/2;f.position.set(RCX,.002,RCZ);scene.add(f);
  const c=new T.Mesh(new T.PlaneGeometry(RX1-RX0,ZB-RZ0),std({color:'#100804',roughness:.9}));c.rotation.x=Math.PI/2;c.position.set(RCX,RH,RCZ);scene.add(c)}
 rwall(RX0,RIN,DRX0,RIN);rwall(DRX1,RIN,RX1,RIN);rwall(DRX0,RIN,DRX1,RIN,2.45,RH-2.45);rwall(RX0,RZ0,-6.65,RZ0);rwall(-5.65,RZ0,RX1,RZ0);rwall(-6.65,RZ0,-5.65,RZ0,2.5,RH-2.5);rwall(RX0,RZ0,RX0,RIN);rwall(RX1,RZ0,RX1,RIN);
@@ -972,22 +972,29 @@ const roomDoor=new T.Group();roomDoor.position.set(DRC,0,ZB-.035);scene.add(room
 for(const x of[DRX0-.045,DRX1+.045])box(.09,2.5,.22,mBrass,x,1.25,ZB-.035);box(DRX1-DRX0+.18,.09,.22,mBrass,DRC,2.49,ZB-.035);
 {const m=new T.Mesh(new T.PlaneGeometry(1.2,.225),std({map:plaqueTex,emissive:new T.Color('#ffffff'),emissiveMap:plaqueTex,emissiveIntensity:.35}));m.position.set(DRC,2.85,ZB+.06);scene.add(m)}
 const roomLamp=new T.Mesh(new T.SphereGeometry(.05,12,8),new T.MeshBasicMaterial({color:'#c0392b'}));roomLamp.position.set(DRX1+.2,2.15,ZB+.07);scene.add(roomLamp);
-// meeting table for seven, the head chair facing the door
-const MTX=-5.0,MTZ=-14.0;
-{const rug=new T.Mesh(new T.PlaneGeometry(2.9,4.6),std({map:rugTex,roughness:1}));rug.rotation.x=-Math.PI/2;rug.position.set(MTX,.006,MTZ);scene.add(rug)}
-box(1.25,.07,3.2,mWalTop,MTX,.77,MTZ,true);box(1.27,.025,3.22,mBrass,MTX,.725,MTZ);box(.05,.072,2.9,mBrass,MTX,.771,MTZ);
-for(const dz of[-.95,.95]){box(.45,.7,.3,mBlack,MTX,.37,MTZ+dz);box(.7,.03,.5,mBrass,MTX,.015,MTZ+dz)}
-const SEAT_Z=[-15.0,-14.0,-13.0];
-for(const z of SEAT_Z)for(const sx of[-1,1]){box(.34,.012,.26,mLeather,MTX+sx*.38,.81,z);box(.012,.012,.18,mBrass,MTX+sx*.22,.82,z)}
-box(.34,.012,.26,mLeather,MTX,.81,MTZ-1.35);
-for(const dz of[-.35,.35]){cyl(.07,.09,.26,mGlass,MTX,.94,MTZ+dz,14);cyl(.06,.075,.12,std({color:'#b8661e',roughness:.1,transparent:true,opacity:.85}),MTX,.87,MTZ+dz,14);cyl(.022,.03,.1,mGlass,MTX,1.12,MTZ+dz,10)}
+// the boardroom table: 6.6 m of walnut along the room, seven a side and a chair at each end
+const MTX=-7.7,MTZ=-14.2,MTL=6.6;
+{const rug=new T.Mesh(new T.PlaneGeometry(MTL+2.2,3.5),std({map:rugTex,roughness:1}));rug.rotation.x=-Math.PI/2;rug.position.set(MTX,.006,MTZ);scene.add(rug)}
+box(MTL,.07,1.35,mWalTop,MTX,.77,MTZ,true);box(MTL+.02,.025,1.37,mBrass,MTX,.725,MTZ);box(MTL-.3,.072,.05,mBrass,MTX,.771,MTZ);
+for(const dx of[-MTL/2+.7,0,MTL/2-.7]){box(.3,.7,.5,mBlack,MTX+dx,.37,MTZ);box(.5,.03,.75,mBrass,MTX+dx,.015,MTZ)}
+const SEAT_X=[...Array(7)].map((_,i)=>MTX-MTL/2+.5+i*(MTL-1)/6);
+for(const x of SEAT_X)for(const sz of[-1,1]){box(.26,.012,.34,mLeather,x,.81,MTZ+sz*.42);box(.18,.012,.012,mBrass,x,.82,MTZ+sz*.25)}
+for(const sx of[-1,1])box(.34,.012,.26,mLeather,MTX+sx*(MTL/2-.3),.81,MTZ);
+for(const dx of[-2.2,-.6,1,2.4]){cyl(.07,.09,.26,mGlass,MTX+dx,.94,MTZ,14);cyl(.06,.075,.12,std({color:'#b8661e',roughness:.1,transparent:true,opacity:.85}),MTX+dx,.87,MTZ,14);cyl(.022,.03,.1,mGlass,MTX+dx,1.12,MTZ,10)}
 function luxChair(id,x,z,face){SPOTS.push({id,x,z,ry:face,y:.5,place:'Phòng họp'});const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);const add=(geo,m,px,py,pz,rx=0)=>{const k=new T.Mesh(geo,m);k.position.set(px,py,pz);k.rotation.x=rx;g.add(k);return k};
  add(new T.BoxGeometry(.58,.13,.54),mOx,0,.5,0);add(new T.BoxGeometry(.58,.95,.12),mOx,0,1.04,-.26,-.1);
  for(let r=0;r<3;r++)for(let c=0;c<3;c++)add(new T.SphereGeometry(.013,6,4),mBrass,(c-1)*.17,.78+r*.22,-.19-r*.022);
  for(const sx of[-1,1]){add(new T.BoxGeometry(.07,.2,.46),mOx,sx*.31,.66,0);add(new T.BoxGeometry(.075,.02,.46),mBrass,sx*.31,.765,0)}
  add(new T.CylinderGeometry(.035,.035,.4,8),mBrass,0,.25,0);add(new T.CylinderGeometry(.27,.27,.03,18),mBrass,0,.03,0)}
-SEAT_Z.forEach((z,i)=>{luxChair('P'+(i+1),MTX-.95,z,Math.PI/2);luxChair('P'+(i+4),MTX+.95,z,-Math.PI/2)});
-luxChair('P7',MTX,MTZ-2.05,0);
+// P1–P7 on the back-wall side, P10–P16 on the door side, P17 at the screen end, P18 at the fireplace end (P8, P9: the club chairs)
+SEAT_X.forEach((x,i)=>{luxChair('P'+(i+1),x,MTZ-.95,0);luxChair('P'+(i+10),x,MTZ+.95,Math.PI)});
+luxChair('P17',MTX-MTL/2-.55,MTZ,Math.PI/2);luxChair('P18',MTX+MTL/2+.55,MTZ,-Math.PI/2);
+// a presentation screen on the west wall, on a walnut credenza, facing down the table
+{const x=RX0+.05,tex=canvasTex(1024,576,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#1a0f0a');gr.addColorStop(1,'#3a1d0f');g.fillStyle=gr;g.fillRect(0,0,w,h);
+   g.strokeStyle='rgba(212,169,92,.5)';g.lineWidth=3;g.strokeRect(40,40,w-80,h-80);g.textAlign='center';g.fillStyle='#e9c98a';g.font='italic 400 120px Georgia,serif';g.fillText('419',w/2,h/2+10);
+   g.fillStyle='rgba(243,230,211,.75)';g.font='400 30px Georgia,serif';g.fillText('Phòng họp · For One Night',w/2,h/2+80)});
+ box(.12,1.5,2.6,mBlack,x+.02,1.75,MTZ);const sc=new T.Mesh(new T.PlaneGeometry(2.4,1.35),std({map:tex,emissive:new T.Color('#fff'),emissiveMap:tex,emissiveIntensity:.55,roughness:.3}));sc.position.set(x+.09,1.75,MTZ);sc.rotation.y=Math.PI/2;scene.add(sc);
+ box(.5,.7,2.8,mWalTop,x+.25,.35,MTZ,true);box(.52,.03,2.82,mBrass,x+.25,.715,MTZ);for(const dz of[-1,1])candle(x+.25,.73,MTZ+dz*1.1)}
 // fireplace in black marble on the back wall, the 419 logo above it, two club chairs in front
 const FX=-2.4;
 box(1.9,1.25,.38,mMarble,FX,.625,RZ0+.19,true);box(1.02,.66,.03,mBlack,FX,.45,RZ0+.385);box(2.05,.08,.48,mWalTop,FX,1.29,RZ0+.22);
@@ -1010,12 +1017,15 @@ for(const y of[1.18,1.66,2.14])box(CBW,.025,.24,mBrass,CBX,y,RIN-.13);for(const 
  const im=new T.InstancedMesh(geo,mb,pts.length),o=new T.Object3D(),col=new T.Color(),hu=['#7a3d12','#a0561a','#5a2a0c','#c8873a','#2a1a10','#d8b070'];
  pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.scale.set(1,p[3],1);o.updateMatrix();im.setMatrixAt(i,o.matrix);col.set(hu[i%hu.length]);im.setColorAt(i,col)});scene.add(im)}
 // art, sconces, plants in the back corners, a brass chandelier over the table
-for(const [x,z,ry] of[[RX1-.04,-13.9,-Math.PI/2],[RX0+.04,-13.0,Math.PI/2]]){const g=new T.Group();g.position.set(x,1.85,z);g.rotation.y=ry;scene.add(g);const f=new T.Mesh(new T.BoxGeometry(1.5,1.1,.05),mBrass);g.add(f);const a=new T.Mesh(new T.PlaneGeometry(1.38,.98),std({map:art,roughness:.9}));a.position.z=.03;g.add(a)}
-for(const z of[-15.9,-12.2]){box(.06,.18,.1,mBrass,RX0+.05,2.15,z);const s=new T.Mesh(new T.SphereGeometry(.07,12,8),bulbM);s.position.set(RX0+.13,2.25,z);scene.add(s)}
-{const g=new T.Group();g.position.set(MTX,2.72,MTZ);scene.add(g);const ring=new T.Mesh(new T.TorusGeometry(.6,.022,8,40),mBrass);ring.rotation.x=Math.PI/2;g.add(ring);
+for(const [x,z,ry] of[[RX1-.04,-13.9,-Math.PI/2],[-9.6,RZ0+.04,0],[-9.6,RIN-.04,Math.PI]]){const g=new T.Group();g.position.set(x,1.85,z);g.rotation.y=ry;scene.add(g);const f=new T.Mesh(new T.BoxGeometry(1.5,1.1,.05),mBrass);g.add(f);const a=new T.Mesh(new T.PlaneGeometry(1.38,.98),std({map:art,roughness:.9}));a.position.z=.03;g.add(a)}
+for(const z of[-16.2,-12.0]){box(.06,.18,.1,mBrass,RX0+.05,2.15,z);const s=new T.Mesh(new T.SphereGeometry(.07,12,8),bulbM);s.position.set(RX0+.13,2.25,z);scene.add(s)}
+for(const dx of[-MTL/4-.2,MTL/4+.2]){const g=new T.Group();g.position.set(MTX+dx,2.72,MTZ);scene.add(g);const ring=new T.Mesh(new T.TorusGeometry(.6,.022,8,40),mBrass);ring.rotation.x=Math.PI/2;g.add(ring);
  for(let i=0;i<8;i++){const a=i*Math.PI/4,b=new T.Mesh(new T.SphereGeometry(.045,10,8),bulbM);b.position.set(Math.cos(a)*.6,.06,Math.sin(a)*.6);g.add(b)}
  const rod=new T.Mesh(new T.CylinderGeometry(.01,.01,RH-2.72,6),mBrass);rod.position.y=(RH-2.72)/2;g.add(rod)}
-const roomLight=new T.PointLight('#ffc98a',3.2,9,2);roomLight.position.set(MTX,2.55,MTZ);scene.add(roomLight);
+roomDoor.traverse(m=>m.userData.dyn=1);roomLamp.userData.dyn=1;
+const ROOMB=batchStatic(scene.children.slice(RB0));   // the meeting room's furniture: chairs, table, panelling as a few merged meshes
+const roomLight=new T.PointLight('#ffc98a',3.2,9,2);roomLight.position.set(MTX+1.9,2.55,MTZ);scene.add(roomLight);
+{const L2=new T.PointLight('#ffc98a',3.0,9,2);L2.position.set(MTX-2.1,2.55,MTZ);scene.add(L2)}
 const fireLight=new T.PointLight('#ff8a3c',2,6,2);fireLight.position.set(FX,.9,RZ0+1.0);scene.add(fireLight);
 
 // ---- the card room: bottle-green damask, a long brass-and-green lamp low over a nine-seat felt table, a dealer in a waistcoat
@@ -2574,7 +2584,7 @@ $('#pStatsBtn').onclick=loadStats;
 const mapC=$('#map'),mx=mapC.getContext('2d');let mapOn=store.get('419map')?store.get('419map')==='1':innerWidth>600,mapT=0;
 function setMap(on){mapOn=on;store.set('419map',on?'1':'0');mapC.hidden=!on}
 
-function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(POOL.x1-WX0),Hh/(POOL.z1-RZ0)),ox=me.x<SX0-.5?NF-1:WX0,X=x=>(x-ox)*s,Y=z=>(z-RZ0)*s;
+function drawMap(){const W=mapC.width,Hh=mapC.height,s=Math.min(W/(POOL.x1-WX0),Hh/(POOL.z1-RZ0)),ox=me.x<SX0-.5&&zoneOf(me.x,me.z)==='s'?NF-1:WX0,X=x=>(x-ox)*s,Y=z=>(z-RZ0)*s;
  mx.clearRect(0,0,W,Hh);mx.fillStyle='rgba(74,20,17,.45)';mx.fillRect(X(RX0),Y(RZ0),(RX1-RX0)*s,(ZB-RZ0)*s);mx.fillStyle='#3a1d0f';mx.fillRect(X(MTX-.62),Y(MTZ-1.6),1.25*s,3.2*s);
  mx.lineWidth=2;mx.strokeStyle='rgba(196,154,82,.7)';mx.beginPath();[[DRX0,ZB],[RX0,ZB],[RX0,RZ0],[RX1,RZ0],[RX1,ZB],[DRX1,ZB]].forEach(([x,z],i)=>i?mx.lineTo(X(x),Y(z)):mx.moveTo(X(x),Y(z)));mx.stroke();
  mx.lineWidth=2;mx.strokeStyle='rgba(243,230,211,.45)';mx.beginPath();

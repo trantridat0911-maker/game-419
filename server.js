@@ -26,7 +26,7 @@ function streetClamp(x, z) { let bx = x, bz = z, bd = Infinity;
   for (const r of [STREET, ALLEY, NCT]) { const cx = clamp(x, r.x0, r.x1), cz = clamp(z, r.z0, r.z1), d = (cx - x) ** 2 + (cz - z) ** 2; if (d < bd) { bd = d; bx = cx; bz = cz } }
   return { x: bx, z: bz } }
 // Phòng họp riêng của chủ quán, sau bức tường cuối quán (sau bàn 18). Cửa ở đoạn x d0..d1.
-const ROOM = { x0: -6.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05 };
+const ROOM = { x0: -12.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05 };
 // Phòng ngủ riêng sau kệ sách bí mật ở tường sau phòng họp; cùng quyền vào và cùng cách âm như phòng họp.
 const BED = { x0: -7.4, x1: -0.9, z0: -23.8 };
 // Phòng poker sau bức tường khu DJ: cửa vòm ở x d0..d1 (tường z = NZ), phòng từ z0 tới tường trước z1.

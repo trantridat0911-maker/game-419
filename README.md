@@ -200,3 +200,9 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Đường Nguyễn Công Trứ: vỉa hè lát gạch, cây cổ thụ, đèn đường, mặt tiền hàng quán sáng đèn, xe máy và taxi chạy một chiều, ngã tư có vạch kẻ và đèn giao thông.
 - Cột chỉ đường: Bam Bam (41–43 Nam Kỳ Khởi Nghĩa) và Zion Sky Lounge (87A Hàm Nghi), đứng gần bấm "Chỉ đường tới club" để mở Google Maps. Cuối đường thấy tòa nhà có ánh đèn sân thượng.
 - Toàn bộ khu đường chỉ vẽ khi người chơi đang ở ngoài phố, nên không làm nặng phần trong quán.
+
+## Phòng họp mở rộng
+- Phòng họp riêng nới rộng về phía tây: từ 6 m lên 12 m × 6 m.
+- Bàn họp gỗ óc chó dài 6,6 m, 16 ghế da (7 mỗi bên + 2 đầu bàn), cộng 2 ghế bành trước lò sưởi: tổng 18 chỗ (P1–P18).
+- Màn hình trình chiếu trên tường tây, kệ gỗ bên dưới; hai đèn chùm đồng dọc bàn.
+- Đồ trong phòng được gộp mesh để không nặng thêm.
