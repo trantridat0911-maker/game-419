@@ -23,9 +23,10 @@ const STREET = { x0: -9, x1: 0.05, z0: 14.3, z1: 22 };
 const ALLEY = { x0: -28, x1: -8, z0: 15.8, z1: 20.4 }, NCT = { x0: -30.6, x1: -27, z0: 2.3, z1: 34 };
 const CHOW = { x0: -8.7, x1: -6.3, z0: 21, z1: 26.6 };   // Chowchow (158/9): the shop behind the open front
 const FLOWER = { x0: -5.7, x1: -3.3, z0: 21, z1: 26.6 };   // the flower shop (158/7) next door
+const ECOR = { x0: -26.7, x1: -20.3, z0: 19.4, z1: 25.1 };   // ECO Pet Hotel's lobby (158/17–19)
 const inStreetAll = (x, z) => x < NCT.x1 + .6 || (x < STREET.x1 && z >= STREET.z0);
 function streetClamp(x, z) { let bx = x, bz = z, bd = Infinity;
-  for (const r of [STREET, ALLEY, NCT, CHOW, FLOWER]) { const cx = clamp(x, r.x0, r.x1), cz = clamp(z, r.z0, r.z1), d = (cx - x) ** 2 + (cz - z) ** 2; if (d < bd) { bd = d; bx = cx; bz = cz } }
+  for (const r of [STREET, ALLEY, NCT, CHOW, FLOWER, ECOR]) { const cx = clamp(x, r.x0, r.x1), cz = clamp(z, r.z0, r.z1), d = (cx - x) ** 2 + (cz - z) ** 2; if (d < bd) { bd = d; bx = cx; bz = cz } }
   return { x: bx, z: bz } }
 // Phòng họp riêng của chủ quán, sau bức tường cuối quán (sau bàn 18). Cửa ở đoạn x d0..d1.
 const ROOM = { x0: -12.9, x1: -0.9, z0: -17.1, z1: -11.088, d0: -2.35, d1: -1.05 };
@@ -52,6 +53,12 @@ const OLD_HOSTS = ['game-419.onrender.com', 'four19onlinebar.onrender.com'], HOM
 app.use((req, res, next) => OLD_HOSTS.includes(req.headers.host) && req.path !== '/health' ? res.redirect(301, HOME + req.originalUrl) : next());
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules/three/build'), { maxAge: '30d' }));
 app.use(express.static(path.join(__dirname, 'public')));
+// ECO Pet Hotel & Clinic (158/17–19 in the alley) is its own 3D world; its door here leads there. Set ECO_URL on Render.
+app.get('/eco', (_, res) => {
+  const u = String(process.env.ECO_URL || '');
+  if (/^https:\/\/[^\s"'<>]+$/.test(u)) return res.redirect(302, u);
+  res.type('html').send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ECO · sắp mở</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0f3653;color:#fff;font:16px system-ui,sans-serif;text-align:center"><div><img src="/eco-logo.png" alt="ECO" style="width:120px;background:#fff;border-radius:16px;padding:12px"><h1 style="font-weight:700">ECO Pet Hotel &amp; Clinic</h1><p>Không gian ECO sắp mở. Hẹn bạn quay lại sau!</p><p><a href="/" style="color:#9fd0f0">← Về 419 Saigon</a></p></div></body>');
+});
 app.get('/health', (_, res) => res.json({ ok: true, players: players.size }));
 
 const server = http.createServer(app);

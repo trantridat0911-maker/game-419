@@ -243,3 +243,9 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 
 ## Điểm xuất phát
 - Người chơi vào game đứng ngay trong cửa quán, nhìn vào quầy bar (Dino đổi lại 09/12/2026). Ra hẻm bằng cửa chính hoặc "Đi tới → Ngoài hẻm".
+
+## ECO Pet Hotel & Clinic (158/17 + 158/19)
+- Hai nhà 158/17 và 158/19 gần đầu hẻm (phía đường Nguyễn Công Trứ) gộp thành mặt tiền ECO: tường trắng, nan gỗ, mái hiên navy với hộp đèn logo ECO (public/eco-logo.png, lấy từ repo eco-virtual-clinic), biển dọc nhô ra hẻm đọc được từ đầu hẻm, mặt kính in dấu chân, cửa kéo mở.
+- Vào được sảnh: tường logo và quầy lễ tân, cửa "Phòng khám" và "Spa & Grooming", ghế chờ (C16–C18), kệ đồ thú cưng, hai chú chó và một chú mèo.
+- Nút "Vào ECO Pet Hotel" (trước cửa hoặc ở quầy) mở thẻ ECO, bấm "Vào ECO" đi tới /eco. Server chuyển /eco tới biến môi trường ECO_URL (đặt trên Render khi ECO có link chạy thật, phải là https); chưa đặt thì hiện trang "ECO sắp mở".
+- ECO là thế giới 3D riêng của họ (server, đăng nhập, dữ liệu riêng); game 419 chỉ dẫn khách sang, không trao đổi dữ liệu.
