@@ -116,6 +116,7 @@ const poker = require('./poker')(io, { players, clean, inPoker });
 const lucky = require('./lucky')(io, { players, clean, isOwner });
 let tour = null;
 const tienlen = require('./tienlen')(io, { players, inTL });
+const hen = require('./hen')(io, { players, clean, isOwner });
 const fnb = require('./fnb')(io, { players, pub, clean, clamp, inRoom, inPoker, inGarden, inPool, inWest, inKara, inStreet, mayBed, tourSeat: (p, id) => !!tour && tour.seatAllowed(p, id), onSeat: () => { poker.sync(); tienlen.sync(); }, inTL });
 tour = require('./tour')(io, { players, ev: poker._eval, inLounge: inPoker,
   unseat: id => { const p = players.get(id); if (p && p.seat && p.seat[0] === 'U') { fnb.leave(null, { seat: p.seat }); p.seat = null; io.emit('player', pub(p)); } } });
@@ -185,7 +186,7 @@ if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL.split(','), user
 
 io.on('connection', socket => {
   let lastChat = 0;
-  fnb.connection(socket); poker.connection(socket); tienlen.connection(socket); tour.connection(socket); lucky.connection(socket); kara.connection(socket); tv.connection(socket);
+  fnb.connection(socket); poker.connection(socket); tienlen.connection(socket); hen.connection(socket); tour.connection(socket); lucky.connection(socket); kara.connection(socket); tv.connection(socket);
   socket.emit('init', { players: [...players.values()].map(pub), history, state, ice: ICE, music: musicOut() });
   dartsDay(); socket.emit('darts:top', dartsTop());
 

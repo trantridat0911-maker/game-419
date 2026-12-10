@@ -265,3 +265,9 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 ## Lưu về màn hình điện thoại (PWA)
 - public/manifest.webmanifest + public/sw.js: cài được như app (icon 419, mở toàn màn hình). Trang luôn lấy bản mới; ảnh, three.js lấy từ cache.
 - Khoảng 90 giây sau khi vào quán (không đang ngồi bàn bài) hiện thẻ gợi ý: Android Chrome có nút cài thật; iPhone hướng dẫn Chia sẻ → Thêm vào MH chính; trong Zalo/Facebook nhắc mở bằng Chrome/Safari. "Để sau" = 7 ngày. Thêm `?a2hs=now` để xem thẻ ngay.
+
+## Đầu hẻm & Bảng Hẹn
+- Khách vào game xuất hiện ở đầu hẻm 158 (phía Nguyễn Công Trứ, cạnh xe Bé Gin), nhìn dọc hẻm về phía 419.
+- Bảng Hẹn bằng gỗ bên trái cửa 419 (hen.js): để lại giờ (7 ngày tới), chỗ hẹn, lời nhắn; người khác bấm "Tôi vào". Mặt bảng hiện 4 hẹn gần nhất; màn hình đăng nhập hiện giờ vàng (21:00–23:00) và hẹn sắp tới.
+- 10 phút trước giờ hẹn nhắc người đã nhận; tới giờ, ai đang online đều thấy thanh "Đang có hẹn ở … · Đến ngay". Hẹn tự gỡ sau 2 tiếng. Mỗi người tối đa 3 hẹn; người hẹn hoặc chủ quán gỡ được.
+- Lưu ở DATA_DIR/hen.json (mặc định ./data). Gói Render miễn phí xóa file khi khởi động lại: gắn ổ đĩa (Render Disk) và đặt DATA_DIR để giữ lâu dài.
