@@ -261,3 +261,7 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - 4 bàn × 4 ghế (L11–L44). Đủ 2–4 người ngồi là tự chia bài; mỗi lượt 25 giây.
 - Luật Tiến Lên miền Nam (tienlen.js): lẻ, đôi, sám, tứ quý, sảnh, đôi thông; chặt heo/đôi heo bằng 3–4 đôi thông, tứ quý; bỏ lượt mất quyền tới hết vòng; ván đầu lá nhỏ nhất đi trước, ván sau người nhất đi trước; tới trắng (tứ quý heo, sảnh rồng, 6 đôi, 5 đôi thông); cóng −2.
 - Điểm theo phiên: nhất +3, nhì +1, ba −1, bét −3. Chơi vui, không có giá trị quy đổi.
+
+## Lưu về màn hình điện thoại (PWA)
+- public/manifest.webmanifest + public/sw.js: cài được như app (icon 419, mở toàn màn hình). Trang luôn lấy bản mới; ảnh, three.js lấy từ cache.
+- Khoảng 90 giây sau khi vào quán (không đang ngồi bàn bài) hiện thẻ gợi ý: Android Chrome có nút cài thật; iPhone hướng dẫn Chia sẻ → Thêm vào MH chính; trong Zalo/Facebook nhắc mở bằng Chrome/Safari. "Để sau" = 7 ngày. Thêm `?a2hs=now` để xem thẻ ngay.

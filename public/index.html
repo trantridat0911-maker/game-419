@@ -215,6 +215,20 @@ body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn{display:none!important}
 /* toast for order updates */
 #toast{left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 50px);transform:translate(-50%,-10px);padding:10px 16px;border-radius:12px;background:#f6ecd9;color:#3a1410;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:8;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#a2hs{left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px);transform:translate(-50%,16px);width:min(380px,calc(100vw - 20px));padding:14px 14px 12px;border-radius:18px;background:rgba(16,11,9,.95);border:1px solid rgba(233,165,74,.45);box-shadow:0 12px 40px rgba(0,0,0,.55);z-index:30;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+#a2hs.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#a2hs .hd{display:flex;gap:12px;align-items:center}
+#a2hs .hd img{width:52px;height:52px;border-radius:13px;flex:none;border:1px solid rgba(243,230,211,.15)}
+#a2hs .hd b{display:block;font-family:"Cormorant Garamond",serif;font-size:21px;line-height:1.1}
+#a2hs .hd small{display:block;font-size:13px;opacity:.75;line-height:1.35;margin-top:2px}
+#a2hs .steps{margin:11px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:13.5px;line-height:1.55}
+#a2hs .steps:empty{display:none}
+#a2hs .steps i{font-style:normal;display:inline-block;padding:0 6px;border-radius:6px;background:rgba(233,165,74,.18);color:var(--amber);font-weight:600}
+#a2hs .bt{display:flex;gap:8px;margin-top:11px}
+#a2hs .bt button{flex:1;min-height:42px;border-radius:12px;border:1px solid rgba(243,230,211,.2);background:transparent;font-weight:600;cursor:pointer}
+#a2hs .bt button.go{background:var(--amber);border-color:var(--amber);color:#1a120e}
+#a2hs .bt button[hidden]{display:none}
+
 #np{right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);width:224px;padding:12px;border-radius:14px;background:rgba(14,10,8,.88);border:1px solid rgba(255,90,160,.35);display:flex;flex-direction:column;gap:8px}
 #np #ytBox,#np iframe{width:200px;height:113px;border-radius:8px;display:block}
 #np.amb{width:auto;max-width:224px;padding:10px 12px}
@@ -266,6 +280,11 @@ body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn{display:none!important}
 <div id="shot" hidden role="dialog" aria-label="Studio 419"><button id="shotX" aria-label="Đóng">×</button><div id="shotN" hidden></div><div id="shotFlash"></div><img id="shotImg" alt="Ảnh Studio 419" hidden><p id="shotCap"></p><div id="shotBtns" hidden><button id="shotSave">Lưu ảnh</button><button id="shotShare">Chia sẻ</button><button id="shotAgain" class="sec">Chụp lại</button></div></div>
 <div id="dart" hidden role="dialog" aria-label="Phi tiêu"><div class="dIn"><div class="gHead"><b>Phi tiêu</b><button id="dartX" aria-label="Đóng">×</button></div><canvas id="dartC" width="560" height="560"></canvas><p id="dartRes"></p><button id="dartGo">Ném</button></div></div>
 <div id="pst" hidden role="dialog" aria-label="Poster"><button id="pstX" aria-label="Đóng">×</button><button class="pstN" id="pstP" aria-label="Poster trước">‹</button><figure><img id="pstImg" alt=""><figcaption id="pstCap"></figcaption></figure><button class="pstN" id="pstNx" aria-label="Poster sau">›</button></div>
+<div class="hud" id="a2hs" role="dialog" aria-label="Thêm vào màn hình chính" aria-hidden="true">
+  <div class="hd"><img src="/icon-192.png" alt=""><div><b>Lưu 419 Saigon về máy</b><small id="a2hsSub">Một chạm là vào quán, toàn màn hình như app.</small></div></div>
+  <div class="steps" id="a2hsSteps"></div>
+  <div class="bt"><button id="a2hsLater">Để sau</button><button class="go" id="a2hsGo">Thêm vào màn hình</button></div>
+</div>
 <div class="hud" id="tl" hidden aria-label="Bàn Tiến Lên">
   <div class="tlOpp" id="tlOpp"></div>
   <div class="tlMid"><div id="tlTrick" class="cs"></div><small id="tlTrickBy"></small></div>
@@ -2998,6 +3017,29 @@ $('#tlPlay').onclick=()=>{if(!tlSel.size)return;sock.emit('tl:play',{c:[...tlSel
 $('#tlPass').onclick=()=>sock.emit('tl:pass',null,r=>{if(!(r&&r.ok))toast(r&&r.error||'Không bỏ được')});
 $('#tlClear').onclick=()=>{tlSel.clear();renderTl()};
 $('#tlLeave').onclick=()=>{stand();renderTl()};
+
+// ---- "save to home screen": registers the service worker, and a minute or two after someone walks in, suggests
+// installing. Android/desktop Chrome get the real install prompt; iPhone Safari gets the two-step Share instructions;
+// in-app browsers (Zalo, Facebook, Messenger, TikTok…) are told to open the link in Chrome/Safari first.
+// Never shown once installed or opened from the icon; "Để sau" quiets it for 7 days.
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+let a2hsEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();a2hsEvt=e});
+addEventListener('appinstalled',()=>{a2hsHide();try{localStorage.setItem('419a2hs','done')}catch(e){}toast('Đã lưu 419 Saigon vào màn hình chính')});
+const a2hsUA=navigator.userAgent,a2hsIOS=/iPhone|iPad|iPod/.test(a2hsUA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+ a2hsInApp=/FBAN|FBAV|FB_IAB|Instagram|Zalo|Messenger|Line\/|TikTok|musical_ly|BytedanceWebview|MicroMessenger/i.test(a2hsUA),
+ a2hsStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true||/[?&]from=app/.test(location.search);
+function a2hsHide(){const b=$('#a2hs');b.classList.remove('on');b.setAttribute('aria-hidden','true')}
+function a2hsShow(){if(a2hsStandalone())return;let st='';try{st=localStorage.getItem('419a2hs')||''}catch(e){}if(st==='done'||(+st&&Date.now()<+st))return;
+ const touch=matchMedia('(pointer:coarse)').matches,steps=$('#a2hsSteps'),go=$('#a2hsGo');
+ if(a2hsInApp){$('#a2hsSub').textContent='Bạn đang mở trong ứng dụng khác, chưa lưu về máy được.';steps.innerHTML=a2hsIOS?'Bấm <i>•••</i> hoặc <i>⬆︎</i> ở góc, chọn <i>Mở bằng Safari</i>, rồi lưu từ Safari.':'Bấm <i>⋮</i> ở góc, chọn <i>Mở bằng trình duyệt</i> (Chrome), rồi lưu từ Chrome.';go.textContent='Chép link';go.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.origin).then(()=>toast('Đã chép link · dán vào Chrome hoặc Safari'),()=>{});a2hsSnooze(1)}}
+ else if(a2hsIOS){steps.innerHTML='1. Bấm nút <i>Chia sẻ ⬆︎</i> ở thanh dưới của Safari<br>2. Kéo xuống, chọn <i>Thêm vào MH chính</i> rồi bấm <i>Thêm</i>';go.textContent='Đã hiểu';go.onclick=()=>a2hsSnooze(3)}
+ else if(a2hsEvt){steps.innerHTML='';go.textContent='Thêm vào màn hình';go.onclick=async()=>{const e=a2hsEvt;a2hsEvt=null;a2hsHide();try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted')localStorage.setItem('419a2hs','done');else a2hsSnooze(7)}catch(x){}}}
+ else if(touch){steps.innerHTML='Mở menu <i>⋮</i> của trình duyệt, chọn <i>Thêm vào màn hình chính</i> (hoặc <i>Cài đặt ứng dụng</i>).';go.textContent='Đã hiểu';go.onclick=()=>a2hsSnooze(3)}
+ else return;   // desktop browser that can't install: stay quiet
+ const b=$('#a2hs');b.classList.add('on');b.setAttribute('aria-hidden','false')}
+function a2hsSnooze(days){a2hsHide();try{localStorage.setItem('419a2hs',String(Date.now()+days*864e5))}catch(e){}}
+$('#a2hsLater').onclick=()=>a2hsSnooze(7);
+function a2hsSchedule(){if(a2hsStandalone())return;const wait=/[?&]a2hs=now/.test(location.search)?1500:90000;setTimeout(()=>{if(started&&!document.querySelector('#tl:not([hidden]),#pk:not([hidden])'))a2hsShow();else setTimeout(a2hsSchedule,0)},wait)}
 let PKS=null,pkHole=null,pkDeadAt=0,pkActSeq=0,pkTurnKey='',pkLast={};
 const pkFmt=n=>Number(n||0).toLocaleString('vi-VN');
 const atPoker=()=>!!(mySeat&&(mySeat.id[0]==='K'||mySeat.id[0]==='U')),inTour=()=>!!(mySeat&&mySeat.id[0]==='U');
@@ -3345,7 +3387,7 @@ addEventListener('resize',()=>PV.r&&pvSize());
 $('#lookSum').textContent=lookSum();requestAnimationFrame(()=>pvMount($('#pvSlot')));
 // ---- gate
 $('#go').onclick=()=>{ensureCtx();setMap(mapOn);if(!musicOff)loadYT();myName=($('#nm').value.trim()||'Khách').slice(0,18);const c=$('#code').value.trim();if(c&&!c.includes('.')){ownerKey=c;store.set('419owner',c);staffCode=null;$('#code').value=''}else{staffCode=c||null}store.set('419staff',staffCode);store.set('419n',myName);store.set('419c',myColor);store.set('419look',JSON.stringify(myLook));
- me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';started=true;try{if(localStorage.getItem('419who')==='1')whoOpen(true)}catch(e){}spawn();camInit=false;
+ me.setName(myName);me.setColor(myColor);$('#gate').classList.add('hide');$('#gateMsg').textContent='';const firstStart=!started;started=true;if(firstStart)a2hsSchedule();try{if(localStorage.getItem('419who')==='1')whoOpen(true)}catch(e){}spawn();camInit=false;
  if(sock&&sock.connected)join()};
 
 // ---- Karaoke: song search and queue, the song playing big on your screen while you're in the room
