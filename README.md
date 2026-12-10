@@ -268,6 +268,7 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 
 ## Đầu hẻm & Bảng Hẹn
 - Khách vào game xuất hiện trước cửa 419, quay xéo về phía Bảng Hẹn.
+- Mỗi lời hẹn có con dấu tròn ghi số người đã nhận (đỏ; xanh khi đang diễn ra) và tên người tham gia.
 - Bảng Hẹn lớn (3 × 1,9 m) treo trên bức tường cuối lối đi, cạnh chậu cây bên phải cửa 419 (hen.js): để lại giờ (7 ngày tới), chỗ hẹn, lời nhắn; người khác bấm "Tôi vào". Mặt bảng hiện 6 hẹn gần nhất; màn hình đăng nhập hiện giờ vàng (21:00–23:00) và hẹn sắp tới.
 - 10 phút trước giờ hẹn nhắc người đã nhận; tới giờ, ai đang online đều thấy thanh "Đang có hẹn ở … · Đến ngay". Hẹn tự gỡ sau 2 tiếng. Mỗi người tối đa 3 hẹn; người hẹn hoặc chủ quán gỡ được.
 - Lưu ở DATA_DIR/hen.json (mặc định ./data). Gói Render miễn phí xóa file khi khởi động lại: gắn ổ đĩa (Render Disk) và đặt DATA_DIR để giữ lâu dài.

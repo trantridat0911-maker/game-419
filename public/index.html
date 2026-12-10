@@ -613,6 +613,13 @@ body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn,body.tlOn #a2hs,body.pkOn #a2hs{
 #henL .h .ac{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 #henL .h .ac button{flex:1;min-height:38px;border-radius:11px;border:1px solid rgba(243,230,211,.2);background:rgba(255,255,255,.05);font-weight:600;font-size:13.5px;cursor:pointer}
 #henL .h .ac button.y{background:var(--amber);border-color:var(--amber);color:#1a120e}
+#henL .h{position:relative}
+#henL .h .cnt{position:absolute;top:10px;right:10px;min-width:58px;padding:6px 8px 5px;border-radius:14px;background:#b8462e;color:#fff6e6;text-align:center;line-height:1}
+#henL .h.live .cnt{background:#2e7a3a}
+#henL .h .cnt b{display:block;font-size:24px;font-weight:800}
+#henL .h .cnt small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;margin-top:3px;opacity:.9}
+#henL .h .t,#henL .h .pl,#henL .h .nt{padding-right:70px}
+#henL .h .ppl b{color:#f3e6d3;font-weight:600}
 #henL .empty{opacity:.65;font-size:14px;text-align:center;padding:14px 6px}
 #henF{margin-top:12px;padding:12px;border-radius:14px;background:rgba(185,141,92,.08);border:1px dashed rgba(185,141,92,.45);display:grid;gap:8px}
 #henF b{font-size:14px}
@@ -3117,9 +3124,12 @@ function henPaint(){const c=HEN_TEX.image,g=c.getContext('2d'),W=c.width,H=c.hei
  const L=HEN.list.slice(0,6);if(!L.length){g.fillStyle='rgba(243,230,211,.75)';g.font='italic 38px Georgia,serif';g.fillText('Chưa có ai hẹn.',W/2,H/2+30);g.font='28px Arial';g.fillText('Lại gần, bấm "Xem bảng hẹn" để để lại một lời.',W/2,H/2+84)}
  L.forEach((h,i)=>{const col=i%2,row=Math.floor(i/2),w=(W-84)/2,x=28+col*(w+28),y=140+row*160;g.save();g.translate(x+((i*37)%9)-4,y);g.rotate(((i*53)%7-3)*.005);
   const live=henIsLive(h);g.fillStyle=live?'#d9f2dc':'#f4ead2';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=8;g.fillRect(0,0,w,140);g.shadowBlur=0;
-  g.fillStyle='#b8462e';g.beginPath();g.arc(w/2,12,8,0,7);g.fill();g.textAlign='left';g.fillStyle=live?'#2e7a3a':'#b8462e';g.font='700 30px Arial';g.fillText((live?'● ĐANG HẸN · ':'')+henFmt(h.t),18,40);
-  g.fillStyle='#2a1a0d';g.font='700 27px Arial';g.fillText('📍 '+h.place,18,76);g.font='italic 24px Georgia,serif';g.fillStyle='#4a3a2a';g.fillText(((h.note||'')+'').slice(0,34)||'(không lời nhắn)',18,110);
-  g.textAlign='right';g.font='600 21px Arial';g.fillStyle='#7a5a3a';g.fillText(h.n+' người · '+h.by.slice(0,12),w-14,128);g.restore()});
+  g.fillStyle='#b8462e';g.beginPath();g.arc(w/2,12,8,0,7);g.fill();g.textAlign='left';g.fillStyle=live?'#2e7a3a':'#b8462e';g.font='700 30px Arial';g.fillText((live?'● ':'')+henFmt(h.t),18,40);
+  g.fillStyle='#2a1a0d';g.font='700 27px Arial';g.fillText('📍 '+h.place,18,76);g.font='italic 23px Georgia,serif';g.fillStyle='#4a3a2a';g.fillText(((h.note||'')+'').slice(0,24)||'(không lời nhắn)',18,108);
+  g.font='600 19px Arial';g.fillStyle='#7a5a3a';const nm=h.names.slice(0,3).join(', ')+(h.n>3?'…':'');g.fillText(nm.length>30?nm.slice(0,29)+'…':nm,18,131);
+  // the head-count: a round wax-red sticker, big number, so it reads from across the lane
+  const bx=w-56,by=74;g.fillStyle=live?'#2e7a3a':'#b8462e';g.beginPath();g.arc(bx,by,44,0,7);g.fill();g.strokeStyle='rgba(255,240,210,.85)';g.lineWidth=3;g.beginPath();g.arc(bx,by,38,0,7);g.stroke();
+  g.fillStyle='#fff6e6';g.textAlign='center';g.font='800 '+(h.n>99?34:44)+'px Arial';g.fillText(h.n,bx,by-6);g.font='700 15px Arial';g.fillText('NGƯỜI VÀO',bx,by+26);g.restore()});
  if(HEN.list.length>6){g.fillStyle='rgba(243,230,211,.75)';g.font='24px Arial';g.textAlign='center';g.fillText('+ '+(HEN.list.length-6)+' lời hẹn nữa trong bảng',W/2,H-16)}
  HEN_TEX.needsUpdate=true}
 function henRender(){const box=$('#henL');box.textContent='';if(!HEN.list.length){const e=document.createElement('div');e.className='empty';e.textContent='Chưa có lời hẹn nào. Bạn mở hàng nhé.';box.append(e)}
@@ -3127,7 +3137,8 @@ function henRender(){const box=$('#henL');box.textContent='';if(!HEN.list.length
   const t=document.createElement('div');t.className='t';t.textContent=(henIsLive(h)?'● Đang hẹn · ':'')+henFmt(h.t);const sm=document.createElement('small');sm.textContent='do '+h.by;t.append(sm);
   const pl=document.createElement('div');pl.className='pl';pl.textContent='📍 '+h.place;d.append(t,pl);
   if(h.note){const n=document.createElement('div');n.className='nt';n.textContent='“'+h.note+'”';d.append(n)}
-  const pp=document.createElement('div');pp.className='ppl';pp.textContent=h.n+' người vào: '+h.names.join(', ')+(h.n>h.names.length?'…':'');d.append(pp);
+  const cn=document.createElement('div');cn.className='cnt';const cb=document.createElement('b');cb.textContent=h.n;const cs=document.createElement('small');cs.textContent='NGƯỜI VÀO';cn.append(cb,cs);d.append(cn);
+  const pp=document.createElement('div');pp.className='ppl';const pb=document.createElement('b');pb.textContent=h.names.join(', ')+(h.n>h.names.length?' và '+(h.n-h.names.length)+' người nữa':'');pp.append('Đã nhận: ',pb,h.in&&!h.mine?' · có bạn':'');d.append(pp);
   const ac=document.createElement('div');ac.className='ac';const btn=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;ac.append(b)};
   if(!h.mine)btn(h.in?'Rút lui':'Tôi vào',h.in?'':'y',()=>sock.emit('hen:go',h.id,r=>{if(r&&r.ok)toast(r.in?'Đã nhận hẹn · nhớ quay lại đúng giờ':'Đã rút khỏi hẹn');else toast(r&&r.error||'Không được')}));
   btn('Đến chỗ hẹn','',()=>henGoTo(h.place));
