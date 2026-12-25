@@ -530,12 +530,12 @@ body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn,body.tlOn #a2hs,body.pkOn #a2hs{
  <ul id="krR" class="krList"></ul><h3>Hàng chờ</h3><ul id="krQ" class="krList q"></ul><button class="btn" id="krSkip" hidden>Bỏ qua bài đang hát</button>
  <p class="muted" style="font-size:12px;margin:8px 0 0">Bật micro để hát. Đeo tai nghe sẽ không bị vọng tiếng. Mỗi người giữ tối đa 2 bài trong hàng chờ.</p></div></div>
 <button id="lk" hidden aria-label="Vòng quay may mắn"><img id="lkLogo" alt=""><span><b id="lkT">Vòng quay may mắn</b><small id="lkSub"></small></span><em id="lkCd">--:--</em></button>
-<div id="lkM" hidden role="dialog" aria-label="Vòng quay may mắn"><div class="lkCard"><button class="lkX" id="lkMX" aria-label="Đóng">×</button><div class="lkDemo" id="lkMDemo">Bản demo · chỉ chủ quán nhìn thấy · không trao giải thật</div>
+<div id="lkM" hidden role="dialog" aria-label="Vòng quay may mắn"><div class="lkCard"><button class="lkX" id="lkMX" aria-label="Đóng">×</button><div class="lkDemo" id="lkMDemo">Bản demo · chỉ bạn nhìn thấy · không trao giải thật</div>
  <img id="lkMLogo" alt=""><small class="lkKick">Vòng quay may mắn</small><h2 id="lkMPrize"></h2><p class="lkBy" id="lkMBy"></p>
  <div class="lkClock" id="lkMCd">--:--:--</div><p class="lkN" id="lkMN"></p>
  <button class="lkJoin" id="lkJoin">Tôi đủ 18 tuổi · Tham gia</button>
  <p class="lkRule">Người đang online lúc quay và đã bấm tham gia sẽ được chọn ngẫu nhiên. Người trúng nhận mã riêng, mang mã cùng CCCD tới 419 · 158/6 Nguyễn Công Trứ, Quận 1 để nhận giải. Chỉ dành cho người từ 18 tuổi.</p></div></div>
-<div id="lkS" hidden><div class="lkDemo" id="lkSDemo">Bản demo · chỉ chủ quán nhìn thấy</div><small class="lkKick" id="lkSBy"></small><div class="lkWheel"><canvas id="lkC" width="720" height="720"></canvas><i class="lkPtr"></i></div>
+<div id="lkS" hidden><div class="lkDemo" id="lkSDemo">Bản demo · chỉ bạn nhìn thấy</div><small class="lkKick" id="lkSBy"></small><div class="lkWheel"><canvas id="lkC" width="720" height="720"></canvas><i class="lkPtr"></i></div>
  <div class="lkRes" id="lkRes" hidden><small>Người may mắn</small><b id="lkWin"></b><p id="lkWonP"></p><div id="lkCode" hidden></div><button class="lkJoin" id="lkSX">Đóng</button></div></div>
 <aside id="own" aria-label="Quản lý quán">
   <button class="btn" id="pClose">Đóng</button>
@@ -555,7 +555,8 @@ body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn,body.tlOn #a2hs,body.pkOn #a2hs{
    <select id="lkSp"><option value="titos">Tito's Handmade Vodka</option><option value="eastwest">East West Brewing</option><option value="none">Nhà tài trợ khác</option></select>
    <input id="lkSpN" maxlength="40" placeholder="Tên nhà tài trợ" hidden autocomplete="off">
    <input id="lkPr" maxlength="60" value="1 chai Tito's Handmade Vodka" placeholder="Giải thưởng" autocomplete="off">
-   <label class="muted" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0">Quay sau <span><input id="lkMin" type="number" min="1" max="1440" value="120" style="width:80px;text-align:right"> phút</span></label>
+   <label class="muted" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0">Giờ quay (giờ Việt Nam)<input id="lkTime" type="time" required style="flex:0 0 130px;color-scheme:dark"></label>
+   <p class="muted" id="lkWhen" style="margin:0" aria-live="polite"></p>
    <div class="row"><button class="btn" id="lkDemo" type="button">Chạy demo · chỉ mình tôi thấy</button></div>
    <div class="row"><button class="btn" id="lkReal" type="button">Lên lịch cho cả quán</button><button class="btn" id="lkNow" type="button">Quay ngay</button><button class="btn" id="lkCancel" type="button">Hủy</button></div>
    <button class="btn" id="lkLog" type="button" style="margin-top:6px">Tải biên bản quay</button>
@@ -3648,7 +3649,7 @@ function lkRender(){const d=LK.s,b=$('#lk');if(!d){b.hidden=true;$('#lkM').hidde
  const left=d.at-lkNow();b.hidden=d.status==='done'&&Date.now()-LK.shown>120000;
  $('#lkLogo').src=d.logo||'';$('#lkT').textContent=d.status==='done'?'Đã quay xong':'Vòng quay may mắn';
  $('#lkSub').textContent=(d.demo?'DEMO · ':'')+d.sponsor+' tài trợ · '+d.prize;$('#lkCd').textContent=d.status==='scheduled'?lkFmt(left):d.status==='spinning'?'Đang quay':(d.winner?d.winner.n:'—');
- $('#lkMLogo').src=d.logo||'';$('#lkMDemo').hidden=!d.demo;$('#lkMPrize').textContent=d.prize;$('#lkMBy').textContent='Do '+d.sponsor+' tài trợ · quay lúc '+new Date(d.at-LK.skew).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+ $('#lkMLogo').src=d.logo||'';$('#lkMDemo').hidden=!d.demo;$('#lkMPrize').textContent=d.prize;$('#lkMBy').textContent='Do '+d.sponsor+' tài trợ · quay lúc '+new Date(d.at).toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'});
  $('#lkMCd').textContent=d.status==='scheduled'?lkFmt(left):d.status==='spinning'?'Đang quay…':'Đã quay';$('#lkMN').textContent=d.demo?d.n+' người đang online sẽ vào vòng quay thử':d.n+' người đã tham gia';
  const j=$('#lkJoin');j.hidden=d.demo;j.disabled=LK.joined||d.status!=='scheduled';j.textContent=LK.joined?'Bạn đã tham gia · giữ online lúc quay':'Tôi đủ 18 tuổi · Tham gia'}
 function lkWheel(names,rot){const c=$('#lkC'),g=c.getContext('2d'),W=c.width,R=W/2-14,n=names.length;g.clearRect(0,0,W,W);g.save();g.translate(W/2,W/2);
@@ -3677,11 +3678,17 @@ setInterval(()=>{if(LK.s)lkRender()},1000);
 // owner and bartender controls
 {const lkAck=(msg,done)=>r=>{toast(r&&r.error||msg);if(done&&!(r&&r.error))done()};const sp=$('#lkSp'),PR={titos:"1 chai Tito's Handmade Vodka",eastwest:'1 thùng bia East West',none:''},NAME={titos:"Tito's Handmade Vodka",eastwest:'East West Brewing',none:''};let armed=0;
  sp.onchange=()=>{$('#lkSpN').hidden=sp.value!=='none';$('#lkPr').value=PR[sp.value]};
- const cfg=demo=>({demo,logo:sp.value,sponsor:sp.value==='none'?$('#lkSpN').value:NAME[sp.value],prize:$('#lkPr').value,mins:demo?Math.min(+$('#lkMin').value||1,1):+$('#lkMin').value});
+ const cfg=demo=>({demo,logo:sp.value,sponsor:sp.value==='none'?$('#lkSpN').value:NAME[sp.value],prize:$('#lkPr').value,time:$('#lkTime').value});
+ // nói rõ giờ đã chọn là hôm nay hay ngày mai, và còn bao lâu
+ const when=()=>{const v=$('#lkTime').value;if(!v)return'';const vn=new Date(lkNow()+7*36e5),now=vn.getUTCHours()*60+vn.getUTCMinutes(),t=+v.slice(0,2)*60+ +v.slice(3,5),tmr=t<=now,left=t-now+(tmr?1440:0),h=Math.floor(left/60),m=left%60;
+  return v.slice(0,5)+(tmr?' ngày mai':' hôm nay')+', còn khoảng '+[h&&h+' giờ',m&&m+' phút'].filter(Boolean).join(' ')};
+ const showWhen=()=>{const w=when();$('#lkWhen').textContent=w?'Quay lúc '+w+'.':'Chọn giờ rồi bấm "Lên lịch cho cả quán".'};
+ $('#lkTime').oninput=showWhen;showWhen();setInterval(()=>{if($('#own').classList.contains('open'))showWhen()},5000);
  $('#lkDemo').onclick=()=>{sock.emit('lk:schedule',cfg(true),lkAck('Demo: quay sau 1 phút, chỉ bạn thấy',()=>$('#own').classList.remove('open')))};
- $('#lkReal').onclick=()=>{const strong=/vodka|whisk|gin\b|rum\b|tequila|rượu|soju|sake|cognac|brandy/i.test($('#lkPr').value);
+ $('#lkReal').onclick=()=>{if(!$('#lkTime').value){toast('Hãy chọn giờ quay');$('#lkTime').focus();return}
+  const strong=/vodka|whisk|gin\b|rum\b|tequila|rượu|soju|sake|cognac|brandy/i.test($('#lkPr').value);
   if(strong&&Date.now()-armed>6000){armed=Date.now();$('#lkWarn').textContent='Giải là rượu mạnh: luật cấm dùng rượu từ 15 độ để khuyến mại, và quay thưởng cần đăng ký với Sở Công Thương. Bấm lần nữa trong 6 giây nếu vẫn muốn chạy cho cả quán.';return}
-  armed=0;$('#lkWarn').textContent='';sock.emit('lk:schedule',cfg(false),lkAck('Đã lên lịch vòng quay cho cả quán'))};
+  armed=0;$('#lkWarn').textContent='';sock.emit('lk:schedule',cfg(false),lkAck('Đã lên lịch: quay lúc '+when()))};
  $('#lkNow').onclick=()=>sock.emit('lk:now',lkAck('Bắt đầu quay'));$('#lkCancel').onclick=()=>sock.emit('lk:cancel',lkAck('Đã hủy vòng quay'));
  $('#lkLog').onclick=()=>sock.emit('lk:log',L=>{if(!L||!L.length)return toast('Chưa có lượt quay nào');const t=L.map((x,i)=>`#${L.length-i}${x.demo?' (DEMO)':''}\nNgười tạo: ${x.by}\nNhà tài trợ: ${x.sponsor}\nGiải: ${x.prize}\nGiờ quay: ${new Date(x.drawnAt).toLocaleString('vi-VN')}\nSố người tham gia: ${x.entrants.length}\nDanh sách: ${x.entrants.join(', ')}\nNgười trúng: ${x.winner||'không có'}\nMã nhận giải: ${x.code||'-'}\n`).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['BIÊN BẢN VÒNG QUAY MAY MẮN · 419 SAIGON\n\n'+t],{type:'text/plain'}));a.download='bien-ban-vong-quay-419.txt';a.click()})}

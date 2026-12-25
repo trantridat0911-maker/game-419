@@ -11,6 +11,12 @@ module.exports = (io, { players, clean, isOwner, isBartender }) => {
   let D = null, timer = null;
   const canRun = s => isOwner(s) || isBartender(s);
   const live = () => !!D && !D.demo && D.status !== 'done';   // vòng quay thật đang chờ hoặc đang quay
+  // 'HH:MM' giờ Việt Nam (UTC+7, không đổi giờ mùa) -> mốc thời gian kế tiếp: hôm nay, hoặc ngày mai nếu giờ đó đã qua
+  const nextAt = t => {
+    const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(t || '')); if (!m) return 0;
+    const DAY = 864e5, VN = 7 * 36e5, now = Date.now(), at = Math.floor((now + VN) / DAY) * DAY - VN + (m[1] * 60 + +m[2]) * 6e4;
+    return at > now ? at : at + DAY;
+  };
   const reply = (ack, error) => { if (typeof ack === 'function') ack(error ? { error } : { ok: true }); };
   // lý do người này không được quay ngay hoặc hủy vòng hiện tại, hoặc '' nếu được
   const blocked = s => {
@@ -81,14 +87,16 @@ module.exports = (io, { players, clean, isOwner, isBartender }) => {
         const demo = !!d.demo;
         if (live() && demo) return reply(ack, 'Đang có vòng quay thật, hãy đợi quay xong rồi chạy demo');
         if (live() && !isOwner(socket)) return reply(ack, 'Đang có vòng quay khác, hãy hủy hoặc đợi quay xong');
-        const mins = demo ? Math.max(.2, Math.min(10, +d.mins || 1)) : Math.max(1, Math.min(24 * 60, +d.mins || 120));
+        // trang cũ chưa tải lại vẫn gửi số phút (mins)
+        const at = demo ? Date.now() + 6e4 : d.time !== undefined ? nextAt(d.time) : Date.now() + Math.max(1, Math.min(24 * 60, +d.mins || 120)) * 6e4;
+        if (!at) return reply(ack, 'Hãy chọn giờ quay');
         if (D && !D.demo) io.emit('lk:state', null);
         clearTimeout(timer);
         D = {
           id: crypto.randomBytes(4).toString('hex'), sponsor: clean(d.sponsor, 40) || 'Nhà tài trợ', prize: clean(d.prize, 60) || 'Phần quà',
-          logo: LOGOS[d.logo] ?? '', at: Date.now() + mins * 60000, status: 'scheduled', demo, owner: socket.id, by: players.get(socket.id).n, byOwner: isOwner(socket), optin: new Set(),
+          logo: LOGOS[d.logo] ?? '', at, status: 'scheduled', demo, owner: socket.id, by: players.get(socket.id).n, byOwner: isOwner(socket), optin: new Set(),
         };
-        timer = setTimeout(draw, mins * 60000);
+        timer = setTimeout(draw, at - Date.now());
         send();
         reply(ack);
       });
