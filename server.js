@@ -15,7 +15,7 @@ if (!process.env.OWNER_KEY) console.warn('[419] Chưa đặt OWNER_KEY. Khóa t�
 // Thu hồi mã nhân viên lâu dài: liệt kê mã (phần sau dấu chấm) trong STAFF_REVOKED, cách nhau dấu phẩy.
 const REVOKED = new Set((process.env.STAFF_REVOKED || '').split(',').map(s => s.trim()).filter(Boolean));
 
-const HISTORY = 40, CHAT_GAP_MS = 800, TICK_MS = 66;
+const HISTORY = 40, CHAT_GAP_MS = 800, TICK_MS = 100;
 const BOUNDS = { x0: -5.8, x1: 5.8, z0: -11.2, z1: 14.4 };
 // Hẻm 158 trước mặt tiền 419: nơi khách mới xuất hiện, vào quán qua cửa vòm.
 const STREET = { x0: -9, x1: 0.05, z0: 14.3, z1: 22 };
@@ -49,12 +49,21 @@ const ROLES = ['guest', 'bartender', 'server', 'barback', 'dj'];   // 'owner' ch
 
 const app = express();
 app.disable('x-powered-by');
-app.use(compression());   // gzip: the page and three.js arrive ~70% smaller on 4G
+// The three big files (page, three.js, socket.io) are compressed once at startup and then sent from memory, so 50 guests
+// opening the game at the same moment cost the small server almost nothing. Anything else falls through to gzip on the fly.
+const PACKED = require('./packed')([
+  ['/', path.join(__dirname, 'public/index.html'), 'text/html; charset=utf-8', 'no-cache'],
+  ['/vendor/three.min.js', path.join(__dirname, 'node_modules/three/build/three.min.js'), 'application/javascript; charset=utf-8', 'public, max-age=2592000'],
+  ['/vendor/socket.io.min.js', path.join(__dirname, 'node_modules/socket.io/client-dist/socket.io.min.js'), 'application/javascript; charset=utf-8', 'public, max-age=86400'],
+]);
 // The bar lives at bar419.onrender.com: older addresses send everyone there.
 const OLD_HOSTS = ['game-419.onrender.com', 'four19onlinebar.onrender.com'], HOME = 'https://bar419.onrender.com';
 app.use((req, res, next) => OLD_HOSTS.includes(req.headers.host) && req.path !== '/health' ? res.redirect(301, HOME + req.originalUrl) : next());
+app.use(PACKED);
+app.use(compression());
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules/three/build'), { maxAge: '30d' }));
-app.use(express.static(path.join(__dirname, 'public')));
+// pictures are kept by the phone for a day; the page itself and the service worker are always checked for a new version
+app.use(express.static(path.join(__dirname, 'public'), { setHeaders: (res, f) => { if (/\.(png|jpe?g|webp)$/.test(f)) res.setHeader('Cache-Control', 'public, max-age=86400'); } }));
 // ECO Pet Hotel & Clinic (158/17–19 in the alley) is its own 3D world; its door here leads there. Set ECO_URL on Render.
 app.get('/eco', (_, res) => {
   const u = String(process.env.ECO_URL || '');
@@ -109,7 +118,9 @@ function readCode(code) {
   try { const d = JSON.parse(Buffer.from(body, 'base64url').toString()); return ROLES.includes(d.r) && d.r !== 'guest' ? { n: clean(d.n, 18), role: d.r, sig } : null; }
   catch { return null; }
 }
-const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null, lk: p.lk, smk: !!p.smk, rm: inRoom(p), rp: p.role === 'owner' || roomPass.has(p.id), bp: mayBed(p) });
+let nextK = 0;   // short number per person (0-32767), so position packets don't repeat 20-character ids
+const freeK = () => { const used = new Set([...players.values()].map(p => p.k)); do nextK = (nextK + 1) & 32767; while (used.has(nextK)); return nextK; };
+const pub = p => ({ id: p.id, k: p.k, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null, lk: p.lk, smk: !!p.smk, rm: inRoom(p), rp: p.role === 'owner' || roomPass.has(p.id), bp: mayBed(p) });
 const isOwner = s => players.get(s.id)?.role === 'owner';
 const sys = text => io.emit('sys', text);
 const poker = require('./poker')(io, { players, clean, inPoker });
@@ -198,11 +209,11 @@ io.on('connection', socket => {
     if (role === 'guest' && !state.open) return socket.emit('closed');
     if (role === 'guest' && players.size >= MAX_PLAYERS) return socket.emit('full');
     const tk = String(d?.tk || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 40);
-    const p = { id: socket.id, n, c: color(d?.c), lk: look(d?.lk), role, sig, tk: tk.length >= 16 ? tk : null,
+    const p = { id: socket.id, k: freeK(), n, c: color(d?.c), lk: look(d?.lk), role, sig, tk: tk.length >= 16 ? tk : null,
       x: 0, z: 0, r: clamp(d?.r, -7, 7) };
     const pos = place(p, d?.x, d?.z); p.x = pos.x; p.z = pos.z;
     players.set(socket.id, p);
-    tour.joined(p);
+    tour.joined(p); lucky.joined(p);
     if (pos.out) socket.emit('room:out', { x: p.x, z: p.z });
     socket.emit('joined', { id: socket.id, role, n });
     fnb.track(d?.from);
@@ -406,13 +417,13 @@ io.on('connection', socket => {
 // Lưới an toàn: bài đã hết giờ mà không ai báo thì tự chuyển bài.
 setInterval(() => { if (music.cur && !music.cur.paused && music.cur.dur && elapsed() > music.cur.dur + 5) nextTrack(); }, 2000);
 
-// Gom vị trí của mọi người thành một gói, 15 lần mỗi giây.
+// Gom vị trí của mọi người thành một gói nhị phân, 10 lần mỗi giây: 8 byte mỗi người (số ngắn, x, z, góc quay; đơn vị 1/100).
 setInterval(() => {
   if (!dirty.size) return;
-  const batch = [];
-  for (const id of dirty) { const p = players.get(id); if (p) batch.push([id, p.x, p.z, p.r]); }
+  const batch = new Int16Array(dirty.size * 4); let i = 0;
+  for (const id of dirty) { const p = players.get(id); if (p) { batch[i++] = p.k; batch[i++] = Math.round(p.x * 100); batch[i++] = Math.round(p.z * 100); batch[i++] = Math.round(p.r * 100); } }
   dirty.clear();
-  io.volatile.emit('pos', batch);
+  if (i) io.volatile.emit('p2', Buffer.from(batch.buffer, 0, i * 2));
 }, TICK_MS);
 
 server.listen(PORT, () => console.log(`419 Saigon 3D đang chạy: http://localhost:${PORT}`));

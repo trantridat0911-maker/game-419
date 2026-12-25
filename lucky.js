@@ -9,10 +9,14 @@ module.exports = (io, { players, clean, isOwner }) => {
   const SPIN_MS = 7500;
   let D = null, timer = null;
   const LOGS = [];
+  // Khách được nhận ra bằng mã máy (tk), không phải bằng kết nối: khóa màn hình, rớt 4G rồi vào lại vẫn giữ lượt và mã trúng.
+  const keyOf = p => p.tk || 'id:' + p.id;
+  const WON = new Map();   // key -> giải gần nhất đã trúng
+  const onlineIn = () => { const m = new Map(); for (const p of players.values()) if (D.optin.has(keyOf(p))) m.set(keyOf(p), p); return [...m.values()]; };   // mỗi máy một lượt, dù mở nhiều tab
 
   const out = () => D && {
     id: D.id, sponsor: D.sponsor, prize: D.prize, logo: D.logo, at: D.at, status: D.status, demo: D.demo,
-    n: D.demo ? players.size : D.optin.size, names: D.names || null, winner: D.winner ? { n: D.winner.n } : null, spinAt: D.spinAt || 0, spinMs: SPIN_MS,
+    now: Date.now(), wi: D.wi ?? -1, n: D.demo ? players.size : onlineIn().length, names: D.names || null, winner: D.winner ? { n: D.winner.n } : null, spinAt: D.spinAt || 0, spinMs: SPIN_MS,
   };
   const send = () => {
     if (!D) return;
@@ -23,17 +27,16 @@ module.exports = (io, { players, clean, isOwner }) => {
   function draw() {
     if (!D || D.status !== 'scheduled') return;
     clearTimeout(timer);
-    const live = [...players.values()];
-    const pool = D.demo ? live : live.filter(p => D.optin.has(p.id));
+    const pool = D.demo ? [...players.values()] : onlineIn();
     D.entrants = pool.map(p => ({ id: p.id, n: p.n }));
     D.drawnAt = Date.now();
     if (!pool.length) { D.status = 'done'; D.winner = null; log(); send(); return; }
     const w = pool[crypto.randomInt(pool.length)];
-    D.winner = { id: w.id, n: w.n };
+    D.winner = { id: w.id, key: keyOf(w), n: w.n };
     D.code = crypto.randomBytes(3).toString('hex').toUpperCase();
     // the wheel shows up to 16 names, always including the winner
-    const others = shuffle(pool.filter(p => p.id !== w.id)).slice(0, 15).map(p => p.n);
-    D.names = shuffle([w.n, ...others]);
+    const shown = shuffle([w, ...shuffle(pool.filter(p => p.id !== w.id)).slice(0, 15)]);
+    D.names = shown.map(p => p.n); D.wi = shown.indexOf(w);   // vị trí người trúng, để hai người trùng tên không bị nhầm
     D.status = 'spinning'; D.spinAt = Date.now();
     send();
     const d = D;
@@ -41,7 +44,9 @@ module.exports = (io, { players, clean, isOwner }) => {
       if (D !== d) return;
       d.status = 'done'; send(); log();
       const won = { code: d.code, prize: d.prize, sponsor: d.sponsor, demo: d.demo, who: d.winner.n };
-      io.to(d.demo ? d.owner : d.winner.id).emit('lk:won', won);
+      if (d.demo) return io.to(d.owner).emit('lk:won', won);
+      WON.set(d.winner.key, won);
+      for (const p of players.values()) if (keyOf(p) === d.winner.key) io.to(p.id).emit('lk:won', won);
     }, SPIN_MS + 400);
   }
 
@@ -58,7 +63,7 @@ module.exports = (io, { players, clean, isOwner }) => {
       if (D && !D.demo) socket.emit('lk:state', out());
       socket.on('lk:optin', () => {
         if (!D || D.demo || D.status !== 'scheduled' || !players.has(socket.id)) return;
-        D.optin.add(socket.id); socket.emit('lk:in', true); send();
+        D.optin.add(keyOf(players.get(socket.id))); socket.emit('lk:in', true); send();
       });
       socket.on('lk:schedule', (d = {}, ack) => {
         if (!isOwner(socket)) return;
@@ -83,6 +88,11 @@ module.exports = (io, { players, clean, isOwner }) => {
       });
       socket.on('lk:log', ack => { if (isOwner(socket) && typeof ack === 'function') ack(LOGS); });
     },
-    leave(id) { if (D && D.optin) D.optin.delete(id); if (D && D.owner === id && D.demo) { clearTimeout(timer); D = null; } },
+    // vào lại quán: báo cho máy khách biết còn trong vòng quay hay không, và gửi lại mã nếu đã trúng
+    joined(p) {
+      if (D && !D.demo) { io.to(p.id).emit('lk:in', D.optin.has(keyOf(p)), true); if (D.optin.has(keyOf(p))) send(); }
+      const won = WON.get(keyOf(p)); if (won) io.to(p.id).emit('lk:won', { ...won, again: true });
+    },
+    leave(id) { if (D && !D.demo && D.status === 'scheduled') send(); if (D && D.owner === id && D.demo) { clearTimeout(timer); D = null; } },
   };
 };

@@ -137,6 +137,10 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Nút "Đi tới" trên cùng: chuyển nhanh tới Cửa vào, Quầy bar, Khu DJ, Phòng poker, Phòng game, Studio 419, Khu vườn, Hồ bơi, Phòng họp (nếu được mời); bật/tắt sơ đồ nhỏ. Sơ đồ nhỏ mặc định tắt trên điện thoại.
 - Đèn: mọi đèn trong game là dữ liệu, mỗi lúc chỉ 8 đèn gần người chơi nhất được bật (thay vì 17+), nên máy yếu chạy nhẹ hơn và không giật khi đi giữa các phòng.
 - Máy chủ nén gzip: trang và thư viện 3D tải nhỏ hơn khoảng 70%.
+- `packed.js`: trang, three.js và socket.io được nén sẵn một lần lúc khởi động rồi gửi từ bộ nhớ. Sửa `public/index.html` thì khởi động lại server mới thấy.
+- Chỉ vẽ khu đang đứng và khu nhìn thấy qua cửa (`zoneTick` trong index.html); vật đứng yên được gộp lại, mỗi nhân vật là một lần vẽ. Vật mới có chuyển động thì thêm vào danh sách `moves`, nếu không sẽ bị đứng yên.
+- Vị trí gửi 10 lần mỗi giây, 8 byte mỗi người.
+- Vòng quay nhận khách theo mã máy: rớt mạng vào lại vẫn giữ lượt và mã trúng (mất nếu server khởi động lại).
 
 ## Đồ họa quầy bar (bản thử, 08/12/2026)
 
