@@ -537,7 +537,7 @@ body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn,body.tlOn #a2hs,body.pkOn #a2hs{
  <div id="lkMine" hidden></div><div id="lkNext" hidden></div>
  <p class="lkRule">Bấm tham gia một lần cho mọi lượt quay còn lại trong đêm. Người đang online lúc quay và đã bấm tham gia sẽ được chọn ngẫu nhiên. Người trúng nhận mã riêng, mang mã cùng CCCD tới 419 · 158/6 Nguyễn Công Trứ, Quận 1 để nhận giải. Chỉ dành cho người từ 18 tuổi.</p></div></div>
 <div id="lkS" hidden><div class="lkDemo" id="lkSDemo">Bản demo · chỉ bạn nhìn thấy</div><small class="lkKick" id="lkSBy"></small><div class="lkWheel"><canvas id="lkC" width="720" height="720"></canvas><i class="lkPtr"></i></div>
- <div class="lkRes" id="lkRes" hidden><small>Người may mắn</small><b id="lkWin"></b><p id="lkWonP"></p><div id="lkCode" hidden></div><button class="lkJoin" id="lkSX">Đóng</button></div></div>
+ <div class="lkRes" id="lkRes" hidden><small>Người may mắn</small><b id="lkWin"></b><p id="lkWins" hidden></p><p id="lkWonP"></p><div id="lkCode" hidden></div><button class="lkJoin" id="lkSX">Đóng</button></div></div>
 <aside id="own" aria-label="Quản lý quán">
   <button class="btn" id="pClose">Đóng</button>
   <h2 id="ownT">Quản lý quán</h2>
@@ -558,6 +558,7 @@ body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn,body.tlOn #a2hs,body.pkOn #a2hs{
    <input id="lkPr" maxlength="60" value="1 chai Tito's Handmade Vodka" placeholder="Giải thưởng" autocomplete="off">
    <label class="lkL">Giờ quay (giờ Việt Nam)<input id="lkTime" type="time" required style="flex-basis:130px;color-scheme:dark"></label>
    <label class="lkL">Số lượt quay giải này<input id="lkCount" type="number" inputmode="numeric" min="1" max="20" value="1"></label>
+   <label class="lkL">Số người trúng mỗi lượt<input id="lkWinN" type="number" inputmode="numeric" min="1" max="20" value="1"></label>
    <label class="lkL">Mỗi lượt cách nhau (phút)<input id="lkGap" type="number" inputmode="numeric" min="1" max="240" value="10"></label>
    <label class="lkL">Ai trúng rồi thì nhường khách khác<input id="lkOnce" type="checkbox" checked></label>
    <p class="muted" id="lkWhen" style="margin:0" aria-live="polite"></p>
@@ -3666,13 +3667,13 @@ function lkFmt(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms
 function lkRender(){const d=LK.s,b=$('#lk');if(!d){b.hidden=true;$('#lkM').hidden=true;return}
  const left=d.at-lkNow();b.hidden=d.status==='done'&&Date.now()-LK.shown>120000;
  $('#lkLogo').src=d.logo||'';$('#lkT').textContent=d.status==='done'?'Đã quay xong':'Vòng quay may mắn';
- $('#lkSub').textContent=(d.demo?'DEMO · ':d.of>1?'Lượt '+d.no+'/'+d.of+' · ':'')+d.sponsor+' tài trợ · '+d.prize;$('#lkCd').textContent=d.status==='scheduled'?lkFmt(left):d.status==='spinning'?'Đang quay':(d.winner?d.winner.n:'—');
- $('#lkMLogo').src=d.logo||'';$('#lkMDemo').hidden=!d.demo;$('#lkMPrize').textContent=d.prize;$('#lkMBy').textContent=(d.of>1?'Lượt '+d.no+'/'+d.of+' · do ':'Do ')+d.sponsor+' tài trợ · quay lúc '+lkHM(d.at);
+ $('#lkSub').textContent=(d.demo?'DEMO · ':d.of>1?'Lượt '+d.no+'/'+d.of+' · ':'')+d.sponsor+' tài trợ · '+d.prize;$('#lkCd').textContent=d.status==='scheduled'?lkFmt(left):d.status==='spinning'?'Đang quay':d.wins&&d.wins.length>1?d.wins.length+' người trúng':(d.winner?d.winner.n:'—');
+ $('#lkMLogo').src=d.logo||'';$('#lkMDemo').hidden=!d.demo;$('#lkMPrize').textContent=d.prize;$('#lkMBy').textContent=(d.of>1?'Lượt '+d.no+'/'+d.of+' · do ':'Do ')+d.sponsor+' tài trợ · quay lúc '+lkHM(d.at)+(d.winN>1?' · '+d.winN+' người trúng':'');
  $('#lkMCd').textContent=d.status==='scheduled'?lkFmt(left):d.status==='spinning'?'Đang quay…':'Đã quay';$('#lkMN').textContent=d.demo?d.n+' người đang online sẽ vào vòng quay thử':d.n+' người đã tham gia';
  const q=d.q||[],more=q.length>0,won=LK.mine.length>0&&d.once,j=$('#lkJoin');j.hidden=d.demo;j.disabled=LK.joined||(d.status!=='scheduled'&&!more);
  j.textContent=LK.joined?(won?'Bạn đã trúng giải đêm nay':'Bạn đã tham gia · giữ online lúc quay'):'Tôi đủ 18 tuổi · Tham gia'+(more?' mọi lượt':'');
  const mi=$('#lkMine');mi.hidden=!LK.mine.length;mi.textContent=LK.mine.map(w=>'Mã nhận giải của bạn: '+w.code+'\n'+w.prize).join('\n');
- const nx=$('#lkNext'),k=q.map(r=>r.id+r.at).join();nx.hidden=!more;if(nx.dataset.k!==k){nx.dataset.k=k;nx.textContent='';const s=document.createElement('small');s.textContent='Các lượt tiếp theo';nx.append(s);for(const r of q){const e=document.createElement('div'),b=document.createElement('b');b.textContent=lkHM(r.at);e.append(b,' · '+r.prize);nx.append(e)}}}
+ const nx=$('#lkNext'),k=q.map(r=>r.id+r.at).join();nx.hidden=!more;if(nx.dataset.k!==k){nx.dataset.k=k;nx.textContent='';const s=document.createElement('small');s.textContent='Các lượt tiếp theo';nx.append(s);for(const r of q){const e=document.createElement('div'),b=document.createElement('b');b.textContent=lkHM(r.at);e.append(b,' · '+r.prize+(r.winN>1?' · '+r.winN+' người trúng':''));nx.append(e)}}}
 const lkHM=at=>new Date(at).toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'});
 function lkWheel(names,rot){const c=$('#lkC'),g=c.getContext('2d'),W=c.width,R=W/2-14,n=names.length;g.clearRect(0,0,W,W);g.save();g.translate(W/2,W/2);
  g.beginPath();g.arc(0,0,R+10,0,7);g.fillStyle='#c9963f';g.fill();g.beginPath();g.arc(0,0,R+4,0,7);g.fillStyle='#2a1810';g.fill();
@@ -3684,29 +3685,32 @@ function lkWheel(names,rot){const c=$('#lkC'),g=c.getContext('2d'),W=c.width,R=W
  if(LK.img&&LK.img.complete&&LK.img.naturalWidth){g.beginPath();g.arc(0,0,71,0,7);g.clip();const im=LK.img,k=Math.min(118/im.naturalWidth,128/im.naturalHeight);g.drawImage(im,-im.naturalWidth*k/2,-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k)}
  else{g.fillStyle='#1a0f08';g.font='700 40px "Playfair Display",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('419',0,0)}g.restore()}
 // the winner's slice ends under the pointer (top); the wheel turns 7+ times, easing out like a real wheel
-function lkSpin(){const d=LK.s;if(!d||!d.names)return;const S=$('#lkS');S.hidden=false;$('#lkSDemo').hidden=!d.demo;$('#lkSBy').textContent=d.prize+' · do '+d.sponsor+' tài trợ';$('#lkRes').hidden=true;if(LK.spun!==d.id){LK.spun=d.id;$('#lkCode').hidden=true}   // the last round's code must not show under this round's winner
+function lkSpin(){const d=LK.s;if(!d||!d.names)return;const S=$('#lkS');S.hidden=false;$('#lkSDemo').hidden=!d.demo;$('#lkSBy').textContent=(d.winN>1?'Người trúng '+Math.min(d.winN,(d.wins||[]).length+1)+'/'+d.winN+' · ':'')+d.prize+' · do '+d.sponsor+' tài trợ';$('#lkRes').hidden=true;if(LK.spun!==d.id){LK.spun=d.id;$('#lkCode').hidden=true}   // the last round's code must not show under this round's winner
  const n=d.names.length,wi=d.wi>=0?d.wi:d.names.indexOf(d.winner&&d.winner.n),a=Math.PI*2/n,end=-Math.PI/2-(wi+.5)*a-Math.PI*2*7+(Math.random()-.5)*a*.6;
- const step=()=>{if(!LK.s||LK.s.id!==d.id)return;const t=Math.min(1,Math.max(0,lkNow()-d.spinAt)/d.spinMs),e=1-Math.pow(1-t,4);lkWheel(d.names,end*e);if(t<1)requestAnimationFrame(step);else{$('#lkWin').textContent=d.winner?d.winner.n:'—';$('#lkWonP').textContent=d.demo?'Đây là bản demo, không ai được báo trúng.':'Chúc mừng! Người trúng sẽ nhận mã riêng để nhận giải tại 419.';$('#lkRes').hidden=false}};step()}
+ const step=()=>{if(!LK.s||LK.s.id!==d.id||LK.s.spinAt!==d.spinAt)return;const t=Math.min(1,Math.max(0,lkNow()-d.spinAt)/d.spinMs),e=1-Math.pow(1-t,4);lkWheel(d.names,end*e);if(t<1)requestAnimationFrame(step);else{$('#lkWin').textContent=d.winner?d.winner.n:'—';lkWins();$('#lkWonP').textContent=d.demo?'Đây là bản demo, không ai được báo trúng.':'Chúc mừng! Người trúng sẽ nhận mã riêng để nhận giải tại 419.';$('#lkRes').hidden=false}};step()}
+// everyone who has won this round so far, once a round has more than one winner
+function lkWins(){const d=LK.s,w=d&&d.wins||[],e=$('#lkWins');e.hidden=!d||!(d.winN>1)||!w.length;e.textContent='Đã trúng '+w.length+'/'+(d?d.winN:0)+': '+w.join(', ')}
 sock.on('lk:state',d=>{const prev=LK.s;LK.s=d;if(d&&d.now)LK.skew=d.now-Date.now();lkQueue();if(!d){$('#lkS').hidden=true;lkRender();return}
  if(!prev||prev.id!==d.id){if(d.status==='scheduled'&&$('#lkCode').hidden)$('#lkS').hidden=true;   // next prize is up: back to the bar, unless you're reading your code
   LK.img=null;if(d.logo){LK.img=new Image();LK.img.src=d.logo}}
- if(d.status==='spinning'&&(!prev||prev.status!=='spinning'))lkSpin();if(d.status==='done'&&(!prev||prev.status!=='done'))LK.shown=Date.now();lkRender()});
+ const mineUp=prev&&prev.id===d.id&&!$('#lkCode').hidden&&!$('#lkS').hidden;   // you just won this round: your code stays up while the rest is drawn
+ if(d.status==='spinning'&&(!prev||prev.id!==d.id||prev.spinAt!==d.spinAt)&&!mineUp)lkSpin();if(!$('#lkRes').hidden)lkWins();if(d.status==='done'&&(!prev||prev.status!=='done'))LK.shown=Date.now();lkRender()});
 sock.on('lk:in',(on,quiet)=>{LK.joined=!!on;if(LK.s)lkRender();if(on&&!quiet)toast(LK.s&&LK.s.q&&LK.s.q.length?'Đã tham gia mọi lượt quay đêm nay · nhớ giữ online':'Đã tham gia vòng quay · nhớ online lúc quay')});
 sock.on('lk:won',w=>{if(!w.demo){if(LK.mine.some(x=>x.code===w.code))return;LK.mine.push(w);if(LK.s)lkRender();logLine('','','🎉 Bạn đã trúng '+w.prize+'. Mã nhận giải: '+w.code+'. Hãy chụp màn hình lại.',1)}if(w.again){toast('Mã nhận giải của bạn: '+w.code);return}
  $('#lkCode').hidden=false;$('#lkCode').textContent=w.code;$('#lkWonP').textContent=w.demo?'Demo: mã mẫu của '+w.who+' (không có giá trị).':'Bạn đã trúng '+w.prize+'! Mang mã này cùng CCCD tới 419 · 158/6 Nguyễn Công Trứ để nhận giải.'});
-$('#lk').onclick=()=>{if(LK.s&&LK.s.status==='spinning')return lkSpin();if(LK.s&&LK.s.status==='done'&&LK.s.names){$('#lkS').hidden=false;lkWheel(LK.s.names,0);$('#lkRes').hidden=false;$('#lkWin').textContent=LK.s.winner?LK.s.winner.n:'—';return}$('#lkM').hidden=false;lkRender()};
+$('#lk').onclick=()=>{if(LK.s&&LK.s.status==='spinning')return lkSpin();if(LK.s&&LK.s.status==='done'&&LK.s.names){$('#lkS').hidden=false;lkWheel(LK.s.names,0);$('#lkRes').hidden=false;$('#lkWin').textContent=LK.s.winner?LK.s.winner.n:'—';lkWins();return}$('#lkM').hidden=false;lkRender()};
 $('#lkMX').onclick=()=>$('#lkM').hidden=true;$('#lkSX').onclick=()=>{$('#lkS').hidden=true;$('#lkCode').hidden=true};
 $('#lkJoin').onclick=()=>sock.emit('lk:optin');
 setInterval(()=>{if(LK.s)lkRender()},1000);
 // owner and bartender controls: the queue, soonest first
 function lkQueue(){const d=LK.s,L=d&&!d.demo?[...(d.status==='scheduled'?[d]:[]),...(d.q||[])]:[],box=$('#lkQ');$('#lkQH').textContent=L.length?'Hàng chờ · còn '+L.length+' lượt':'Hàng chờ đang trống';
  const k=myRole+L.map(r=>r.id+r.at).join();if(box.dataset.k===k)return;box.dataset.k=k;box.textContent='';
- for(const r of L){const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=lkHM(r.at);s.textContent=r.prize+' · '+r.sponsor;li.append(b,s);
+ for(const r of L){const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=lkHM(r.at);s.textContent=r.prize+' · '+r.sponsor+(r.winN>1?' · '+r.winN+' người trúng':'');li.append(b,s);
   if(myRole==='owner'||!r.byOwner){const x=document.createElement('button');x.className='btn';x.textContent='Bỏ';x.setAttribute('aria-label','Bỏ lượt '+b.textContent+' '+r.prize);x.onclick=()=>{if(x.dataset.a){sock.emit('lk:cancel',r.id,e=>toast(e&&e.error||'Đã bỏ lượt '+b.textContent))}else{x.dataset.a=1;x.textContent='Bỏ thật?';setTimeout(()=>{delete x.dataset.a;x.textContent='Bỏ'},4000)}};li.append(x)}
   box.append(li)}}
 {const lkAck=(msg,done)=>r=>{toast(r&&r.error||msg);if(done&&!(r&&r.error))done()};const sp=$('#lkSp'),PR={titos:"1 chai Tito's Handmade Vodka",eastwest:'1 thùng bia East West',none:''},NAME={titos:"Tito's Handmade Vodka",eastwest:'East West Brewing',none:''};let armed=0;
  sp.onchange=()=>{$('#lkSpN').hidden=sp.value!=='none';$('#lkPr').value=PR[sp.value]};
- const cfg=demo=>({demo,logo:sp.value,sponsor:sp.value==='none'?$('#lkSpN').value:NAME[sp.value],prize:$('#lkPr').value,time:$('#lkTime').value,count:+$('#lkCount').value||1,gap:+$('#lkGap').value||10,once:$('#lkOnce').checked});
+ const cfg=demo=>({demo,logo:sp.value,sponsor:sp.value==='none'?$('#lkSpN').value:NAME[sp.value],prize:$('#lkPr').value,time:$('#lkTime').value,count:+$('#lkCount').value||1,gap:+$('#lkGap').value||10,winN:+$('#lkWinN').value||1,once:$('#lkOnce').checked});
  // nói rõ giờ đã chọn là hôm nay hay ngày mai, và còn bao lâu
  const when=()=>{const v=$('#lkTime').value;if(!v)return'';const vn=new Date(lkNow()+7*36e5),now=vn.getUTCHours()*60+vn.getUTCMinutes(),t=+v.slice(0,2)*60+ +v.slice(3,5),tmr=t<=now,left=t-now+(tmr?1440:0),h=Math.floor(left/60),m=left%60;
   return v.slice(0,5)+(tmr?' ngày mai':' hôm nay')+', còn khoảng '+[h&&h+' giờ',m&&m+' phút'].filter(Boolean).join(' ')};
@@ -3717,9 +3721,9 @@ function lkQueue(){const d=LK.s,L=d&&!d.demo?[...(d.status==='scheduled'?[d]:[])
  $('#lkReal').onclick=()=>{if(!$('#lkTime').value){toast('Hãy chọn giờ quay');$('#lkTime').focus();return}
   const strong=/vodka|whisk|gin\b|rum\b|tequila|rượu|soju|sake|cognac|brandy/i.test($('#lkPr').value);
   if(strong&&Date.now()-armed>6000){armed=Date.now();$('#lkWarn').textContent='Giải là rượu mạnh: luật cấm dùng rượu từ 15 độ để khuyến mại, và quay thưởng cần đăng ký với Sở Công Thương. Bấm lần nữa trong 6 giây nếu vẫn muốn chạy cho cả quán.';return}
-  armed=0;$('#lkWarn').textContent='';sock.emit('lk:schedule',cfg(false),lkAck('Đã thêm vào hàng chờ: quay lúc '+when(),()=>{$('#lkTime').value=plus(Math.max(1,Math.min(20,+$('#lkCount').value||1))*(+$('#lkGap').value||10));$('#lkCount').value=1;showWhen()}))};
+  armed=0;$('#lkWarn').textContent='';sock.emit('lk:schedule',cfg(false),lkAck('Đã thêm vào hàng chờ: quay lúc '+when(),()=>{$('#lkTime').value=plus(Math.max(1,Math.min(20,+$('#lkCount').value||1))*(+$('#lkGap').value||10));$('#lkCount').value=$('#lkWinN').value=1;showWhen()}))};
  $('#lkNow').onclick=()=>sock.emit('lk:now',lkAck('Bắt đầu quay'));
- $('#lkLog').onclick=()=>sock.emit('lk:log',L=>{if(!L||!L.length)return toast('Chưa có lượt quay nào');const t=L.map((x,i)=>`#${L.length-i}${x.demo?' (DEMO)':''}\nNgười tạo: ${x.by}\nNhà tài trợ: ${x.sponsor}\nGiải: ${x.prize}\nGiờ quay: ${new Date(x.drawnAt).toLocaleString('vi-VN')}\nSố người tham gia: ${x.entrants.length}\nDanh sách: ${x.entrants.join(', ')}\nNgười trúng: ${x.winner||'không có'}\nMã nhận giải: ${x.code||'-'}\n`).join('\n');
+ $('#lkLog').onclick=()=>sock.emit('lk:log',L=>{if(!L||!L.length)return toast('Chưa có lượt quay nào');const t=L.map((x,i)=>`#${L.length-i}${x.demo?' (DEMO)':''}\nNgười tạo: ${x.by}\nNhà tài trợ: ${x.sponsor}\nGiải: ${x.prize}\nGiờ quay: ${new Date(x.drawnAt).toLocaleString('vi-VN')}\nSố người tham gia: ${x.entrants.length}\nDanh sách: ${x.entrants.join(', ')}\nNgười trúng (${x.winners.length}): ${x.winners.map(w=>'\n  '+w.n+' · mã '+w.code).join('')||'không có'}\n`).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['BIÊN BẢN VÒNG QUAY MAY MẮN · 419 SAIGON\n\n'+t],{type:'text/plain'}));a.download='bien-ban-vong-quay-419.txt';a.click()})}
 
 // ---- Christmas (1 Dec – 6 Jan, or ?xmas): a dressed tree in the front-left corner and a tall one in the garden,
