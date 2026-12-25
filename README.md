@@ -189,7 +189,7 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 
 ## Hẻm 158 (lối vào)
 
-- Khách mới xuất hiện ngoài hẻm, trước mặt tiền 419 (158/6) dựng theo ảnh thật; cửa vòm tự mở khi đến gần.
+- Ngoài hẻm là mặt tiền 419 (158/6) dựng theo ảnh thật; cửa vòm tự mở khi đến gần.
 - Các nhà xung quanh đều treo biển CHO THUÊ và biển số xanh: phía 419 có 158/8 (sát vách); phía đối diện 158/9, 158/7, 158/5. Đến gần bấm "Thuê nhà ..." để xem thẻ giới thiệu cho thương hiệu.
 - Trước 158/9 là quán cà phê vỉa hè đang cho thuê: xe cà phê, 3 bàn thấp, 9 ghế nhựa ngồi được (C1–C9), bảng phấn "Đang cho thuê", dây bóng đèn.
 
@@ -271,7 +271,7 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - Khoảng 90 giây sau khi vào quán (không đang ngồi bàn bài) hiện thẻ gợi ý: Android Chrome có nút cài thật; iPhone hướng dẫn Chia sẻ → Thêm vào MH chính; trong Zalo/Facebook nhắc mở bằng Chrome/Safari. "Để sau" = 7 ngày. Thêm `?a2hs=now` để xem thẻ ngay.
 
 ## Đầu hẻm & Bảng Hẹn
-- Khách vào game xuất hiện trước cửa 419, quay xéo về phía Bảng Hẹn.
+- Khách vào game đứng thẳng trong quán, ở lối đi giữa bàn và quầy bar, mỗi người một chỗ (Dino đổi 25/12/2026). Bảng Hẹn ở ngoài hẻm, trước cửa.
 - Mỗi lời hẹn có con dấu tròn ghi số người đã nhận (đỏ; xanh khi đang diễn ra) và tên người tham gia.
 - Bảng Hẹn lớn (3 × 1,9 m) treo trên bức tường cuối lối đi, cạnh chậu cây bên phải cửa 419 (hen.js): để lại giờ (7 ngày tới), chỗ hẹn, lời nhắn; người khác bấm "Tôi vào". Mặt bảng hiện 6 hẹn gần nhất; màn hình đăng nhập hiện giờ vàng (21:00–23:00) và hẹn sắp tới.
 - 10 phút trước giờ hẹn nhắc người đã nhận; tới giờ, ai đang online đều thấy thanh "Đang có hẹn ở … · Đến ngay". Hẹn tự gỡ sau 2 tiếng. Mỗi người tối đa 3 hẹn; người hẹn hoặc chủ quán gỡ được.
