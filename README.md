@@ -109,7 +109,7 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 
 ## Poster sự kiện
 
-- 5 poster dán trên tường gạch đối diện quầy bar, phía trên gương (từ cuối quán ra cửa: Thứ Tư, Thứ Năm, Lịch tuần ở giữa, Thứ Sáu, Thứ Bảy). Đứng gần bấm "Xem poster" để xem to, vuốt hoặc bấm mũi tên để chuyển.
+- 5 poster dán trên tường gạch đối diện quầy bar, phía trên gương (từ cuối quán ra cửa: Thứ Tư 09.12, Thứ Năm 10.12, X-Mas Party 25.12 ở giữa, Lịch tháng 12, Thứ Bảy 12.12). Đứng gần bấm "Xem poster" để xem to, vuốt hoặc bấm mũi tên để chuyển.
 - Đổi poster tuần mới: thay ảnh trong public/posters/ (mỗi poster 2 bản: tên.jpg bản to 1024×1280 và tên-sm.jpg bản 512×640 để dán lên tường) và sửa public/posters/posters.json (thứ tự từ cuối quán ra cửa, tối đa 5).
 
 ## Khu vườn và hút thuốc
