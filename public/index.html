@@ -2494,7 +2494,11 @@ const me=new Avatar('Khách',myColor,true,myLook);
 // the house dealer stands at the back of the table
 const dealer=new Avatar('Dealer 419','#141210',false,{s:0,b:0,h:1,hc:1,t:0,a:4,k:2});{const p={x:PTX,z:PTZ-PB-.55};dealer.x=dealer.tx=p.x;dealer.z=dealer.tz=p.z;dealer.r=dealer.tr=0;dealer.g.position.set(p.x,0,p.z);dealer.setRole('dealer')}
 
-function spawn(){me.x=me.tx=(SDX0+SDX1)/2-.4+(Math.random()-.5)*.5;me.z=me.tz=SZ0+1.5+Math.random()*.4;const a=Math.atan2(HEN_B.x-1.2-me.x,HEN_B.z-me.z);me.r=a;yaw=a;pitch=.2}   // on the lane in front of 419's door, turned toward the Bảng Hẹn on the end wall (diagonally across)
+// inside the bar, in the aisle between the tables and the counter, looking down the room. Everyone gets their own spot along
+// the aisle, clear of furniture, so a crowd arriving together doesn't stand on top of each other. The lane is out the front door.
+function spawn(){let x=-.6,z=6;for(let k=0;k<30;k++){const tx=-1.7+Math.random()*2.3,tz=.5+Math.random()*6.8;
+  if(!colliders.some(c=>(!c.zn||c.zn==='b')&&tx>c.x0-R&&tx<c.x1+R&&tz>c.z0-R&&tz<c.z1+R)&&(spawn.first||![...others.values()].some(a=>Math.hypot(a.x-tx,a.z-tz)<.6))){x=tx;z=tz;break}}
+ me.x=me.tx=x;me.z=me.tz=z;me.vx=me.vz=0;me.r=yaw=Math.PI;pitch=.22}
 
 // ---- movement + collision
 const R=.3;
@@ -2517,7 +2521,7 @@ function collide(a,staff){const zn=zoneOf(a.x,a.z);
   if(!(a.x>DRX0+.2&&a.x<DRX1-.2&&roomOK())){if(inR)a.z=Math.min(a.z,ZB-R-.1);else a.z=Math.max(a.z,ZB+R+.1)}}   // the meeting-room wall, or its door if you're allowed through
  for(const c of colliders){if(c.staff&&staff)continue;if(c.zn&&c.zn!==zn)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
-spawn();
+spawn.first=1;spawn();spawn.first=0;
 if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),relay:()=>({need:relayNeed,sending:!!relayNode,sent:relaySent,sub:relaySubKey,inn:[...relayIn].map(([id,R])=>[id,+R.gain.gain.value.toFixed(2),Math.round(performance.now()-R.at)]),talking:[...others.values()].map(a=>[a.name,!!a.talking])}),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},batch:()=>BATCH,sit:id=>{const t=spotById(id);me.x=t.x;me.z=t.z;sit(t)},bench:n=>{const gl=renderer.getContext(),px=new Uint8Array(4);renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const t=performance.now();for(let i=0;i<n;i++){renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}return {ms:+((performance.now()-t)/n).toFixed(1),calls:renderer.info.render.calls,tris:renderer.info.render.triangles}},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
