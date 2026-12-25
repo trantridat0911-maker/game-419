@@ -80,7 +80,7 @@ button,input{font:inherit;color:inherit}
 @keyframes pulse{50%{opacity:.3}}
 /* dock: icon buttons with a short label, bottom right */
 #dock{right:10px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:6px;max-width:min(420px,58vw)}
-.ic{position:relative;width:58px;height:58px;border-radius:16px;border:1px solid rgba(243,230,211,.16);background:rgba(16,11,9,.78);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0;color:var(--ink)}
+.ic{position:relative;width:58px;height:58px;border-radius:16px;border:1px solid rgba(243,230,211,.16);background:rgba(16,11,9,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0;color:var(--ink)}
 .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ic span{font-size:10px;line-height:1;opacity:.85;white-space:nowrap}
 .ic[hidden]{display:none}
@@ -2527,7 +2527,7 @@ function collide(a,staff){const zn=zoneOf(a.x,a.z);
  for(const c of colliders){if(c.staff&&staff)continue;if(c.zn&&c.zn!==zn)continue;if(a.x>c.x0-R&&a.x<c.x1+R&&a.z>c.z0-R&&a.z<c.z1+R){const dl=a.x-(c.x0-R),dr=(c.x1+R)-a.x,dn=a.z-(c.z0-R),df=(c.z1+R)-a.z,m=Math.min(dl,dr,dn,df);if(m===dl)a.x=c.x0-R;else if(m===dr)a.x=c.x1+R;else if(m===dn)a.z=c.z0-R;else a.z=c.z1+R}}}
 let yaw=Math.PI,pitch=.3,camInit=false;const mv={x:0,y:0};const keys={};
 spawn.first=1;spawn();spawn.first=0;
-if(location.search.includes('dbg'))window.__dbg={amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),relay:()=>({need:relayNeed,sending:!!relayNode,sent:relaySent,sub:relaySubKey,inn:[...relayIn].map(([id,R])=>[id,+R.gain.gain.value.toFixed(2),Math.round(performance.now()-R.at)]),talking:[...others.values()].map(a=>[a.name,!!a.talking])}),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},batch:()=>BATCH,sit:id=>{const t=spotById(id);me.x=t.x;me.z=t.z;sit(t)},bench:n=>{const gl=renderer.getContext(),px=new Uint8Array(4);renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const t=performance.now();for(let i=0;i<n;i++){renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}return {ms:+((performance.now()-t)/n).toFixed(1),calls:renderer.info.render.calls,tris:renderer.info.render.triangles}},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
+if(location.search.includes('dbg'))window.__dbg={warm:()=>[warmQ.length,renderer.info.programs.length,renderer.info.memory.textures,renderer.info.memory.geometries],amb:()=>({on:AMB.on,g:AMB.master?+AMB.master.gain.value.toFixed(2):null,ctx:actx&&actx.state}),fnb:()=>({me:[+me.x.toFixed(2),+me.z.toFixed(2)],myId,list:ORD.list.map(o=>[o.id,o.status,o.runnerId,o.by]),others:[...others].map(([id,a])=>[id,+a.x.toFixed(2),+a.z.toFixed(2),a.seat])}),music:()=>({cur:music.cur,skew:clockSkew,tp:targetPos(),ytVid}),voice:()=>[...vpeers].map(([id,P])=>({id,state:P.pc.connectionState,audio:!!P.audio,level:+P.level.toFixed(3),gain:P.gain?+P.gain.gain.value.toFixed(2):null})),relay:()=>({need:relayNeed,sending:!!relayNode,sent:relaySent,sub:relaySubKey,inn:[...relayIn].map(([id,R])=>[id,+R.gain.gain.value.toFixed(2),Math.round(performance.now()-R.at)]),talking:[...others.values()].map(a=>[a.name,!!a.talking])}),set:(x,z,y,p)=>{me.x=x;me.z=z;yaw=y;if(p!=null)pitch=p;camInit=false},batch:()=>BATCH,sit:id=>{const t=spotById(id);me.x=t.x;me.z=t.z;sit(t)},bench:n=>{const gl=renderer.getContext(),px=new Uint8Array(4);renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const t=performance.now();for(let i=0;i<n;i++){renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}return {ms:+((performance.now()-t)/n).toFixed(1),calls:renderer.info.render.calls,tris:renderer.info.render.triangles}},em:()=>[me,...others.values()].map(a=>[a.name,a.emote&&a.emote.k,+a.g.position.x.toFixed(2),+a.g.position.y.toFixed(2),+a.g.position.z.toFixed(2),+a.g.rotation.z.toFixed(2)])};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // joystick (left) + look (anywhere else)
@@ -3456,11 +3456,20 @@ function roomTick(now,dt){let open=false;for(const a of [me,...others.values()])
  roomLamp.material.color.set(roomOK()?'#3ecf6e':'#c0392b');fireLight.intensity=1.8+Math.sin(now*.011)*.25+Math.sin(now*.027)*.15;gardenFire.intensity=2+Math.sin(now*.013)*.35+Math.sin(now*.031)*.2;for(let i=0;i<fireQ.length;i++)fireQ[i].scale.y=1+Math.sin(now*.009+i*2)*.12;
  const inside=inRm(me);if(inside!==wasIn){wasIn=inside;if(started&&inside)toast('Phòng họp riêng · Bên ngoài không nghe được bên trong')}
  const inBed=inside&&me.z<RZ0;if(inBed!==roomTick.bed){roomTick.bed=inBed;if(started&&inBed)toast('Phòng ngủ riêng · lối vào sau kệ sách')}}
-// ---- quality: drop the render resolution on phones that struggle
-let qT0=0,qN=0,qLevel=0;
-function qualityTick(now){if(!started)return;if(!qT0){qT0=now;qN=0;return}qN++;const el=now-qT0;if(el<4000)return;const fps=qN*1000/el;qT0=now;qN=0;
- if(fps>=26||gfxPick!=='auto')return;
- if(gfxAutoLv==='high'){gfxAutoLv='mid';applyGfx()}else if(gfxAutoLv==='mid'){gfxAutoLv='low';applyGfx()}else if(qLevel<1){qLevel++;renderer.setPixelRatio(.75);resize()}}
+// ---- quality on Tự động: first draw fewer pixels (instant, no stall), and only then fall back to Low, which has to rebuild
+// the shaders. If fewer pixels don't help, the limit is elsewhere (e.g. a phone capped at 30 fps), so the sharpness comes back.
+// The result is remembered, so the next visit starts smooth.
+const AQ_SCALE=[1,.8,.65],AQ={i:0,t0:0,n:0,last:0,prev:0,done:false};
+{const m=/^(mid|low)([0-2])$/.exec(store.get('419auto')||'');if(m)AQ.i=+m[2]}
+function aqSet(i,lv){AQ.i=i;gfxAutoLv=lv;store.set('419auto',lv+i);applyGfx(true)}
+function qualityTick(now){const gap=now-AQ.last;AQ.last=now;
+ if(!started||gfxPick!=='auto'||AQ.done||gap>1000||!$('#lkS').hidden){AQ.t0=0;return}   // a hidden tab or the wheel is not a slow machine
+ if(!AQ.t0){AQ.t0=now+1500;AQ.n=0;return}   // let entering, or the last change, settle
+ if(now<AQ.t0)return;AQ.n++;const el=now-AQ.t0;if(el<2500)return;const fps=AQ.n*1000/el;AQ.t0=0;
+ if(AQ.prev&&fps<AQ.prev*1.1&&fps>=26){AQ.done=true;aqSet(AQ.i-1,gfxAutoLv);return}
+ if(fps>=45){AQ.prev=0;return}
+ if(AQ.i<AQ_SCALE.length-1){AQ.prev=fps;aqSet(AQ.i+1,gfxAutoLv)}
+ else{AQ.prev=0;if(gfxAutoLv==='mid'&&fps<35)aqSet(AQ.i,'low')}}
 // ---- house ambient: a soft lo-fi bed made live in the browser, loudest at the DJ corner.
 // Plays only when the DJ has nothing on; no files, no streams, nothing to license.
 const AMB={on:false,master:null,bus:null,t:0,step:0,timer:null};
@@ -3795,17 +3804,31 @@ barSun.castShadow=true;{const c=barSun.shadow.camera;c.left=-9.5;c.right=9.5;c.t
 renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 scene.traverse(o=>{if(o.isMesh&&([mFloor,mBarTop,mBarTopA,mHoneyDark,mBrassBrushed].includes(o.material)||FLUTES.some(f=>f[0]===o.material)))o.receiveShadow=true});
 const GFX_NAMES={auto:'Tự động',low:'Thấp',mid:'Vừa',high:'Cao'};
-let gfxPick=store.get('419gfx')||'auto',gfx=null,gfxAutoLv=matchMedia('(pointer:coarse)').matches||innerWidth<700?'mid':'high',shT=0;
+let gfxPick=store.get('419gfx')||'auto',gfx=null,gfxAutoLv=(store.get('419auto')||'').startsWith('low')?'low':'mid',shT=0;
 function castAll(){scene.traverse(o=>{if(o.isMesh&&!o.castShadow&&!o.userData.ns){const m=o.material;if(!Array.isArray(m)&&!m.transparent&&!m.isMeshBasicMaterial)o.castShadow=true}})}
-function applyGfx(){const lv=gfxPick==='auto'?gfxAutoLv:gfxPick;if(lv===gfx)return;gfx=lv;const hi=lv==='high',lo=lv==='low';
- renderer.setPixelRatio(Math.min(devicePixelRatio,lo?1.25:gfxPick==='auto'&&lv==='mid'?1.5:2));SLOTS.forEach((l,i)=>l.visible=!lo||i<5);haloPts.visible=poolMesh.visible=!lo;
+function applyGfx(){const auto=gfxPick==='auto',lv=auto?gfxAutoLv:gfxPick,hi=lv==='high',lo=lv==='low';
+ renderer.setPixelRatio(Math.min(devicePixelRatio,lo?1.25:auto?1.5:2)*(auto?AQ_SCALE[AQ.i]:1));resize();if(lv===gfx)return;gfx=lv;SLOTS.forEach((l,i)=>l.visible=!lo||i<5);haloPts.visible=poolMesh.visible=!lo;
  for(const m of GFX_ENV){m.envMap=lo?null:roomEnv;m.needsUpdate=true}for(const [m,b] of GFX_BUMP){m.bumpMap=lo?null:b;m.needsUpdate=true}
  if(renderer.shadowMap.enabled!==hi){renderer.shadowMap.enabled=hi;if(hi){scene.add(barSun);castAll()}else scene.remove(barSun);scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))o.material.needsUpdate=true})}
- resize()}
-function setGfx(k){gfxPick=k;store.set('419gfx',k==='auto'?null:k);applyGfx();renderGfx()}
+ warmAll()}
+function setGfx(k){gfxPick=k;AQ.t0=AQ.prev=0;AQ.done=false;if(k==='auto'){AQ.i=0;gfxAutoLv='mid';store.set('419auto',null)}store.set('419gfx',k==='auto'?null:k);applyGfx();renderGfx()}
 function renderGfx(){const r=$('#gfxRow');if(!r)return;r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.g===gfxPick))}
 function gfxTick(now){const inBar=gfx==='high'&&zoneOf(me.x,me.z)==='b';barSun.intensity+=((inBar?.55:0)-barSun.intensity)*.08;
  if(inBar){renderer.shadowMap.needsUpdate=true;if(now-shT>2000){shT=now;castAll()}}}
+// ---- warm-up: draw every room, a few pieces at a time into a single pixel, so their shaders, textures and
+// geometry are already on the graphics card when you walk in. Starts behind the name screen.
+const WARM=31;let warmQ=[],warmAt=0;scene.traverse(o=>{if(o.isLight)o.layers.enable(WARM)});barSun.layers.enable(WARM);
+function warmAll(){warmQ=[];for(const [k,Z] of ZONES)for(const G of[Z.still,Z.live])if(G)G.traverse(o=>{if(o.isMesh||o.isPoints||o.isSprite)warmQ.push([G,o])})
+ if(snowPts)warmQ.push([snowPts,snowPts]);NCTG.traverse(o=>{if(o.isMesh)warmQ.push([NCTG,o])})}
+function warmTick(now){if(!warmQ.length||now<warmAt)return;const part=[];
+ while(warmQ.length&&part.length<5){const [G,o]=warmQ.pop();part.push([G,o,o.frustumCulled,G.visible])}
+ const t=performance.now(),mask=cam.layers.mask;
+ for(const [G,o] of part){G.visible=true;o.layers.enable(WARM);o.frustumCulled=false}
+ cam.layers.set(WARM);scene.autoUpdate=false;renderer.setScissorTest(true);renderer.setScissor(0,0,1,1);renderer.setViewport(0,0,1,1);renderer.autoClear=false;
+ renderer.render(scene,cam);
+ renderer.autoClear=true;renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);scene.autoUpdate=true;cam.layers.mask=mask;
+ for(const [G,o,fc,vis] of part.reverse()){G.visible=vis;o.layers.disable(WARM);o.frustumCulled=fc}
+ warmAt=now+(performance.now()-t)*3}   // never more than about a quarter of the time
 // ---- loop
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;baseFov=cam.fov=w<h?72:60;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();applyGfx();
@@ -3885,7 +3908,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  redL.intensity=(party?1.5:3)+Math.sin(now*.002)*.3;partyL.intensity=party?4+Math.sin(now*.006)*1.5:0;for(const h of heads){h.g.visible=party;if(party){h.g.rotation.z=Math.sin(now*.0011+h.p)*.6;h.g.rotation.x=Math.cos(now*.0008+h.p*1.7)*.5}}warmA.intensity=warmB.intensity=party?2:4;for(const f of fans)f.rotation.y+=dt*2.2;
  if(now-scrT>90){drawScreen(now);scrT=now}
  voiceTick(now);djTick(now);lightTick(now);nctTick(now);ttTick(now);gfxTick(now);xmasTick(now);karaTick(now);
- zoneTick();if($('#lkS').hidden)renderer.render(scene,cam);tvTick(now);   // the lucky wheel covers the screen: give it the whole phone while it spins
+ zoneTick();if($('#lkS').hidden){renderer.render(scene,cam);warmTick(now)}tvTick(now);   // the lucky wheel covers the screen: give it the whole phone while it spins
  const hw=innerWidth/2,hh=innerHeight/2;
  me.mic=micOn;const oz=z=>z==='o'?'g':z,myZ=oz(zoneOf(me.x,me.z));for(const a of [me,...others.values(),...(npc.g.visible?[npc]:[]),dealer]){const tk=(a.talking?1:0)|(a.mic?2:0);if(a.tk!==tk){a.tk=tk;a.el.classList.toggle('talk',!!a.talking);a.el.classList.toggle('mic',!!a.mic)}if(a.say.textContent&&now>a.sayUntil)a.say.textContent='';v.set(a.x,(a.ly||1.75)+(a.g.position.y||0),a.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&(a===me?!atPoker():(a===npc?myZ==='b':a===dealer?myZ==='p':oz(zoneOf(a.x,a.z))===myZ));if(a.tv!==vis){a.tv=vis;a.el.style.display=vis?'':'none'}if(vis)a.el.style.transform=`translate(${v.x*hw+hw}px,${-v.y*hh+hh}px) translate(-50%,-100%)`}
  requestAnimationFrame(frame)}

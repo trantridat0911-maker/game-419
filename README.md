@@ -148,7 +148,7 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 - 13 ghế quầy mới: đệm và lưng da bọc nút kiểu chesterfield, khung sắt thanh mảnh, vòng gác chân và chân bọc đồng.
 - Đèn bàn xanh ngọc đậm hơn, có quầng sáng và vũng sáng in trên mặt quầy; bóng tối mềm dưới quầy, dưới ghế, dưới bàn và chân tường; phản chiếu ấm của căn phòng trên đồng, gỗ bóng, da và chai.
 - Gộp các vật đứng yên theo vật liệu và theo từng ô 4 m: số lượt vẽ quanh quầy giảm khoảng 25%. Chai trên kệ dùng hình gọn hơn (bằng một phần ba số tam giác).
-- Mức đồ họa (nút Đi tới): Tự động, Thấp (bỏ phản chiếu, độ nổi bề mặt và quầng sáng), Vừa, Cao (thêm ánh đèn chính có bóng đổ thật ở khu quầy bar, hình sắc nét hơn). Tự động: máy tính bắt đầu ở Cao, điện thoại ở Vừa, tự hạ một bậc khi dưới 26 khung hình mỗi giây.
+- Mức đồ họa (nút Đi tới): Tự động, Thấp (bỏ phản chiếu, độ nổi bề mặt và quầng sáng), Vừa, Cao (thêm ánh đèn chính có bóng đổ thật ở khu quầy bar, hình sắc nét hơn). Tự động: bắt đầu ở Vừa; dưới 45 khung hình mỗi giây thì vẽ ít điểm ảnh hơn (không khựng), vẫn dưới 35 mới chuyển sang Thấp; máy nhớ mức đã chọn cho lần sau. Cao chỉ bật khi người chơi tự chọn. Các khu chưa nhìn thấy được nạp dần từ lúc còn ở màn hình nhập tên.
 
 ## Giáng sinh (tự bật 1/12 – 6/1, xem thử ngoài mùa bằng ?xmas)
 
