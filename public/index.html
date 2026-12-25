@@ -349,6 +349,10 @@ body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn,body.tlOn #a2hs,body.pkOn #a2hs{
 #own select option{background:#1a120e}
 #own input[type=range]{height:28px;border:0;background:none;padding:0}
 #own .btn{flex:0 0 auto}
+/* bartender: bảng này chỉ còn phần vòng quay */
+#own.lkOnly>:not(#pClose):not(#ownT):not(.lkOwn),#own.lkOnly #lkLog{display:none!important}
+#own.lkOnly .lkOwn{margin-top:20px}
+#own .lkOwn>input,#own .lkOwn>select{flex:none}
 .person{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(243,230,211,.08)}
 .person span{grid-column:1/-1;font-weight:600}
 .person select{grid-column:1/2;height:40px!important}
@@ -535,7 +539,7 @@ body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn,body.tlOn #a2hs,body.pkOn #a2hs{
  <div class="lkRes" id="lkRes" hidden><small>Người may mắn</small><b id="lkWin"></b><p id="lkWonP"></p><div id="lkCode" hidden></div><button class="lkJoin" id="lkSX">Đóng</button></div></div>
 <aside id="own" aria-label="Quản lý quán">
   <button class="btn" id="pClose">Đóng</button>
-  <h2>Quản lý quán</h2>
+  <h2 id="ownT">Quản lý quán</h2>
   <p id="pStatus"></p>
   <h3>Cả quán</h3>
   <div class="row"><button class="btn" id="pOpen">Đóng cửa đón khách mới</button><button class="btn" id="pParty">Chuyển sang Tiệc</button></div>
@@ -546,7 +550,7 @@ body.tlOn #act,body.tlOn #map,body.tlOn #mapBtn,body.tlOn #a2hs,body.pkOn #a2hs{
   <h3>F&amp;B trong game</h3>
   <div id="pStats" class="muted">Bấm để xem khách đã gọi gì.</div>
   <button class="btn" id="pStatsBtn" style="margin-top:8px">Xem thống kê</button>
-  <h3>Vòng quay may mắn</h3>
+  <h3 id="lkH">Vòng quay may mắn</h3>
   <div class="lkOwn">
    <select id="lkSp"><option value="titos">Tito's Handmade Vodka</option><option value="eastwest">East West Brewing</option><option value="none">Nhà tài trợ khác</option></select>
    <input id="lkSpN" maxlength="40" placeholder="Tên nhà tài trợ" hidden autocomplete="off">
@@ -2587,7 +2591,7 @@ if(!sock)setNet('Không kết nối được máy chủ');else{
  sock.on('music',m=>setMusic(m));
  sock.on('vmuted',on=>{vmuted=!!on;relayUpdate();if(on){setMic(false);logLine('','','Chủ quán đã tắt micro của bạn.',1)}else logLine('','','Chủ quán đã mở lại micro cho bạn.',1);renderMic()});
  sock.on('init',d=>{if(Array.isArray(d.ice))ICE=d.ice;if(d.music)setMusic(d.music);for(const id of [...others.keys()])drop(id);(d.players||[]).forEach(upsert);$('#log').textContent='';(d.history||[]).forEach(m=>logLine(m.n,m.c,m.t,0,m.role));if(d.state)applyState(d.state);setNet((d.players||[]).length+' người trong quán',1)});
- sock.on('joined',d=>{if(ownerKey&&d.role!=='owner'){ownerKey=null;store.set('419owner',null);logLine('','','Khóa chủ quán không đúng. Bạn vào quán với tư cách khách.',1)}myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}$('#ownBtn').hidden=d.role!=='owner';mySeat=null;renderPeople();renderMic();renderDJ();renderBoard()});
+ sock.on('joined',d=>{if(ownerKey&&d.role!=='owner'){ownerKey=null;store.set('419owner',null);logLine('','','Khóa chủ quán không đúng. Bạn vào quán với tư cách khách.',1)}myId=d.id;drop(myId);myRole=d.role;me.setRole(d.role);if(isStaffRole(d.role)&&d.role!=='owner'){myName=d.n;me.setName(d.n)}ownRole();mySeat=null;renderPeople();renderMic();renderDJ();renderBoard()});
  sock.on('badcode',()=>{staffCode=null;store.set('419staff',null);$('#code').value='';logLine('','','Mã nhân viên không hợp lệ hoặc đã bị thu hồi. Bạn vào quán với tư cách khách.',1)});
  sock.on('staffcode',c=>{staffCode=c;store.set('419staff',c);if(c)logLine('','','Chủ quán vừa giao vai trò cho bạn. Thiết bị này sẽ nhớ vai trò cho lần sau.',1);else logLine('','','Vai trò nhân viên của bạn đã được thu lại.',1)});
  sock.on('full',()=>showGate('Quán đã đầy, bạn thử lại sau nhé.'));
@@ -2635,7 +2639,10 @@ $('#say').onsubmit=e=>{e.preventDefault();say($('#sayIn').value);$('#sayIn').val
 addEventListener('keydown',e=>{if(e.key==='Enter'&&started&&!/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)){$('#quick').classList.add('open');$('#sayIn').focus();e.preventDefault()}});
 
 // ---- owner panel
-$('#ownBtn').onclick=()=>{$('#own').classList.toggle('open');renderPeople();if($('#own').classList.contains('open'))loadStats()};
+$('#ownBtn').onclick=()=>{$('#own').classList.toggle('open');renderPeople();if(myRole==='owner'&&$('#own').classList.contains('open'))loadStats()};
+// chủ quán mở được cả bảng; bartender mở cùng bảng nhưng chỉ thấy phần vòng quay
+function ownRole(){const bt=myRole==='bartender',on=bt||myRole==='owner',b=$('#ownBtn');b.hidden=!on;b.querySelector('span').textContent=bt?'Vòng quay':'Quản lý';
+ $('#ownT').textContent=bt?'Vòng quay may mắn':'Quản lý quán';$('#own').setAttribute('aria-label',$('#ownT').textContent);$('#own').classList.toggle('lkOnly',bt);if(!on)$('#own').classList.remove('open')}
 $('#pClose').onclick=()=>$('#own').classList.remove('open');
 $('#pParty').onclick=()=>sock.emit('own:state',{party:!party});
 $('#pAmb').oninput=e=>{$('#pAmbV').textContent=e.target.value+'%';clearTimeout(applyState.t);applyState.t=setTimeout(()=>sock.emit('own:state',{ambVol:+e.target.value}),150)};
@@ -3667,16 +3674,16 @@ $('#lk').onclick=()=>{if(LK.s&&LK.s.status==='spinning')return lkSpin();if(LK.s&
 $('#lkMX').onclick=()=>$('#lkM').hidden=true;$('#lkSX').onclick=()=>{$('#lkS').hidden=true;$('#lkCode').hidden=true};
 $('#lkJoin').onclick=()=>sock.emit('lk:optin');
 setInterval(()=>{if(LK.s)lkRender()},1000);
-// owner controls
-{const sp=$('#lkSp'),PR={titos:"1 chai Tito's Handmade Vodka",eastwest:'1 thùng bia East West',none:''},NAME={titos:"Tito's Handmade Vodka",eastwest:'East West Brewing',none:''};let armed=0;
+// owner and bartender controls
+{const lkAck=(msg,done)=>r=>{toast(r&&r.error||msg);if(done&&!(r&&r.error))done()};const sp=$('#lkSp'),PR={titos:"1 chai Tito's Handmade Vodka",eastwest:'1 thùng bia East West',none:''},NAME={titos:"Tito's Handmade Vodka",eastwest:'East West Brewing',none:''};let armed=0;
  sp.onchange=()=>{$('#lkSpN').hidden=sp.value!=='none';$('#lkPr').value=PR[sp.value]};
  const cfg=demo=>({demo,logo:sp.value,sponsor:sp.value==='none'?$('#lkSpN').value:NAME[sp.value],prize:$('#lkPr').value,mins:demo?Math.min(+$('#lkMin').value||1,1):+$('#lkMin').value});
- $('#lkDemo').onclick=()=>{sock.emit('lk:schedule',cfg(true),()=>{toast('Demo: quay sau 1 phút, chỉ bạn thấy');$('#own').classList.remove('open')})};
+ $('#lkDemo').onclick=()=>{sock.emit('lk:schedule',cfg(true),lkAck('Demo: quay sau 1 phút, chỉ bạn thấy',()=>$('#own').classList.remove('open')))};
  $('#lkReal').onclick=()=>{const strong=/vodka|whisk|gin\b|rum\b|tequila|rượu|soju|sake|cognac|brandy/i.test($('#lkPr').value);
   if(strong&&Date.now()-armed>6000){armed=Date.now();$('#lkWarn').textContent='Giải là rượu mạnh: luật cấm dùng rượu từ 15 độ để khuyến mại, và quay thưởng cần đăng ký với Sở Công Thương. Bấm lần nữa trong 6 giây nếu vẫn muốn chạy cho cả quán.';return}
-  armed=0;$('#lkWarn').textContent='';sock.emit('lk:schedule',cfg(false),()=>toast('Đã lên lịch vòng quay cho cả quán'))};
- $('#lkNow').onclick=()=>sock.emit('lk:now');$('#lkCancel').onclick=()=>{sock.emit('lk:cancel');toast('Đã hủy vòng quay')};
- $('#lkLog').onclick=()=>sock.emit('lk:log',L=>{if(!L||!L.length)return toast('Chưa có lượt quay nào');const t=L.map((x,i)=>`#${L.length-i}${x.demo?' (DEMO)':''}\nNhà tài trợ: ${x.sponsor}\nGiải: ${x.prize}\nGiờ quay: ${new Date(x.drawnAt).toLocaleString('vi-VN')}\nSố người tham gia: ${x.entrants.length}\nDanh sách: ${x.entrants.join(', ')}\nNgười trúng: ${x.winner||'không có'}\nMã nhận giải: ${x.code||'-'}\n`).join('\n');
+  armed=0;$('#lkWarn').textContent='';sock.emit('lk:schedule',cfg(false),lkAck('Đã lên lịch vòng quay cho cả quán'))};
+ $('#lkNow').onclick=()=>sock.emit('lk:now',lkAck('Bắt đầu quay'));$('#lkCancel').onclick=()=>sock.emit('lk:cancel',lkAck('Đã hủy vòng quay'));
+ $('#lkLog').onclick=()=>sock.emit('lk:log',L=>{if(!L||!L.length)return toast('Chưa có lượt quay nào');const t=L.map((x,i)=>`#${L.length-i}${x.demo?' (DEMO)':''}\nNgười tạo: ${x.by}\nNhà tài trợ: ${x.sponsor}\nGiải: ${x.prize}\nGiờ quay: ${new Date(x.drawnAt).toLocaleString('vi-VN')}\nSố người tham gia: ${x.entrants.length}\nDanh sách: ${x.entrants.join(', ')}\nNgười trúng: ${x.winner||'không có'}\nMã nhận giải: ${x.code||'-'}\n`).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['BIÊN BẢN VÒNG QUAY MAY MẮN · 419 SAIGON\n\n'+t],{type:'text/plain'}));a.download='bien-ban-vong-quay-419.txt';a.click()})}
 
 // ---- Christmas (1 Dec – 6 Jan, or ?xmas): a dressed tree in the front-left corner and a tall one in the garden,
