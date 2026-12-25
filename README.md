@@ -158,7 +158,7 @@ gói trả phí thấp nhất. Railway, Fly.io hoặc một VPS bất kỳ chạ
 
 ## Vòng quay may mắn có nhà tài trợ (Quản lý quán → Vòng quay may mắn)
 
-- Chủ quán chọn nhà tài trợ (Tito's, East West hoặc tên khác), ghi giải thưởng, đặt số phút tới giờ quay (mặc định 120).
+- Chủ quán chọn nhà tài trợ (Tito's, East West hoặc tên khác), ghi giải thưởng, chọn giờ quay (giờ Việt Nam). Giờ đã qua trong hôm nay được hiểu là ngày mai; dòng chữ dưới ô giờ nói rõ hôm nay hay ngày mai và còn bao lâu.
 - "Chạy demo · chỉ mình tôi thấy": quay sau 1 phút, chỉ máy chủ quán hiện bảng đếm ngược và vòng quay; mọi người đang online được đưa vào vòng để xem thử, không ai được báo trúng.
 - "Lên lịch cho cả quán": cả quán thấy đếm ngược; ai bấm "Tôi đủ 18 tuổi · Tham gia" và còn online lúc quay thì vào vòng. Máy chủ chọn ngẫu nhiên (crypto), người trúng nhận mã riêng, mang mã cùng CCCD tới 419 để nhận. "Quay ngay", "Hủy", "Tải biên bản quay" (danh sách người tham gia, giờ quay, người trúng, mã).
 - **Bartender** cũng tạo được vòng quay: bấm nút **Vòng quay** trên thanh điều khiển (chạy demo, lên lịch, quay ngay, hủy). Bartender không đổi được vòng quay chủ quán đã đặt; chỉ chủ quán tải được biên bản vì trong đó có mã trúng. Khi đang có vòng quay thật thì không chạy demo được.
