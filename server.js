@@ -122,9 +122,10 @@ let nextK = 0;   // short number per person (0-32767), so position packets don't
 const freeK = () => { const used = new Set([...players.values()].map(p => p.k)); do nextK = (nextK + 1) & 32767; while (used.has(nextK)); return nextK; };
 const pub = p => ({ id: p.id, k: p.k, n: p.n, c: p.c, x: p.x, z: p.z, r: p.r, role: p.role, mic: !!p.mic, vm: !!p.vm, pa: !!p.pa, seat: p.seat || null, hold: p.hold || null, lk: p.lk, smk: !!p.smk, rm: inRoom(p), rp: p.role === 'owner' || roomPass.has(p.id), bp: mayBed(p) });
 const isOwner = s => players.get(s.id)?.role === 'owner';
+const isBartender = s => players.get(s.id)?.role === 'bartender';
 const sys = text => io.emit('sys', text);
 const poker = require('./poker')(io, { players, clean, inPoker });
-const lucky = require('./lucky')(io, { players, clean, isOwner });
+const lucky = require('./lucky')(io, { players, clean, isOwner, isBartender });
 let tour = null;
 const tienlen = require('./tienlen')(io, { players, inTL });
 const hen = require('./hen')(io, { players, clean, isOwner });

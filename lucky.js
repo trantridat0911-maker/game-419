@@ -1,13 +1,24 @@
 // Vòng quay may mắn có nhà tài trợ.
-// Chủ quán đặt lịch (nhà tài trợ, giải, giờ quay). Bản thật: cả quán thấy đếm ngược, ai bấm "đủ 18 tuổi, tham gia"
+// Chủ quán hoặc bartender đặt lịch (nhà tài trợ, giải, giờ quay). Bản thật: cả quán thấy đếm ngược, ai bấm "đủ 18 tuổi, tham gia"
 // và còn online lúc quay thì vào vòng; máy chủ chọn ngẫu nhiên bằng crypto, người trúng nhận mã riêng để nhận giải tại quán.
-// Bản demo: chỉ chủ quán thấy, mọi người đang online được đưa vào vòng để xem thử, không ai được báo trúng.
+// Bartender không đụng được vào vòng quay chủ quán đã đặt; biên bản có mã trúng nên chỉ chủ quán tải được.
+// Bản demo: chỉ người tạo thấy, mọi người đang online được đưa vào vòng để xem thử, không ai được báo trúng.
 const crypto = require('crypto');
 
-module.exports = (io, { players, clean, isOwner }) => {
+module.exports = (io, { players, clean, isOwner, isBartender }) => {
   const LOGOS = { titos: '/titos-logo.jpg', eastwest: '/eastwest.png', none: '' };
   const SPIN_MS = 7500;
   let D = null, timer = null;
+  const canRun = s => isOwner(s) || isBartender(s);
+  const live = () => !!D && !D.demo && D.status !== 'done';   // vòng quay thật đang chờ hoặc đang quay
+  const reply = (ack, error) => { if (typeof ack === 'function') ack(error ? { error } : { ok: true }); };
+  // lý do người này không được quay ngay hoặc hủy vòng hiện tại, hoặc '' nếu được
+  const blocked = s => {
+    if (!canRun(s)) return 'Bạn không có quyền điều khiển vòng quay';
+    if (!D || (D.demo && D.owner !== s.id)) return 'Chưa có vòng quay nào';
+    if (D.byOwner && !isOwner(s)) return 'Vòng quay này do chủ quán đặt, chỉ chủ quán đổi được';
+    return '';
+  };
   const LOGS = [];
   // Khách được nhận ra bằng mã máy (tk), không phải bằng kết nối: khóa màn hình, rớt 4G rồi vào lại vẫn giữ lượt và mã trúng.
   const keyOf = p => p.tk || 'id:' + p.id;
@@ -52,7 +63,7 @@ module.exports = (io, { players, clean, isOwner }) => {
 
   function log() {
     LOGS.unshift({
-      demo: D.demo, sponsor: D.sponsor, prize: D.prize, scheduledFor: new Date(D.at).toISOString(), drawnAt: new Date(D.drawnAt).toISOString(),
+      demo: D.demo, by: D.by, sponsor: D.sponsor, prize: D.prize, scheduledFor: new Date(D.at).toISOString(), drawnAt: new Date(D.drawnAt).toISOString(),
       entrants: D.entrants.map(e => e.n), winner: D.winner ? D.winner.n : null, code: D.code || null,
     });
     LOGS.length = Math.min(LOGS.length, 30);
@@ -66,25 +77,31 @@ module.exports = (io, { players, clean, isOwner }) => {
         D.optin.add(keyOf(players.get(socket.id))); socket.emit('lk:in', true); send();
       });
       socket.on('lk:schedule', (d = {}, ack) => {
-        if (!isOwner(socket)) return;
+        if (!canRun(socket)) return reply(ack, 'Bạn không có quyền tạo vòng quay');
         const demo = !!d.demo;
+        if (live() && demo) return reply(ack, 'Đang có vòng quay thật, hãy đợi quay xong rồi chạy demo');
+        if (live() && !isOwner(socket)) return reply(ack, 'Đang có vòng quay khác, hãy hủy hoặc đợi quay xong');
         const mins = demo ? Math.max(.2, Math.min(10, +d.mins || 1)) : Math.max(1, Math.min(24 * 60, +d.mins || 120));
         if (D && !D.demo) io.emit('lk:state', null);
         clearTimeout(timer);
         D = {
           id: crypto.randomBytes(4).toString('hex'), sponsor: clean(d.sponsor, 40) || 'Nhà tài trợ', prize: clean(d.prize, 60) || 'Phần quà',
-          logo: LOGOS[d.logo] ?? '', at: Date.now() + mins * 60000, status: 'scheduled', demo, owner: socket.id, optin: new Set(),
+          logo: LOGOS[d.logo] ?? '', at: Date.now() + mins * 60000, status: 'scheduled', demo, owner: socket.id, by: players.get(socket.id).n, byOwner: isOwner(socket), optin: new Set(),
         };
         timer = setTimeout(draw, mins * 60000);
         send();
-        if (typeof ack === 'function') ack({ ok: true });
+        reply(ack);
       });
-      socket.on('lk:now', () => { if (isOwner(socket) && D && D.status === 'scheduled') draw(); });
-      socket.on('lk:cancel', () => {
-        if (!isOwner(socket) || !D) return;
+      socket.on('lk:now', ack => {
+        const no = blocked(socket) || (D.status !== 'scheduled' && 'Vòng quay này đã quay rồi');
+        if (!no) draw();
+        reply(ack, no);
+      });
+      socket.on('lk:cancel', ack => {
+        const no = blocked(socket); if (no) return reply(ack, no);
         clearTimeout(timer);
         if (D.demo) io.to(D.owner).emit('lk:state', null); else io.emit('lk:state', null);
-        D = null;
+        D = null; reply(ack);
       });
       socket.on('lk:log', ack => { if (isOwner(socket) && typeof ack === 'function') ack(LOGS); });
     },
