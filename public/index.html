@@ -1040,7 +1040,7 @@ logo(1.1,2.4,3.35,NZ+.03,0);
 // To change them: replace the images in public/posters/ and edit public/posters/posters.json (order = back of the bar to the door).
 const POSTER_SLOTS=[{z:-.9,w:1.0},{z:1.8,w:1.0},{z:4.5,w:1.2},{z:7.2,w:1.0},{z:9.9,w:1.0}],POSTERS=[];
 {const tapeM=std({color:'#e8dcc0',roughness:.9,transparent:true,opacity:.85}),L=new T.TextureLoader();
- fetch('/posters/posters.json').then(r=>r.json()).then(list=>list.slice(0,POSTER_SLOTS.length).forEach((p,i)=>{const S=POSTER_SLOTS[i],h=S.w*1.25,tex=L.load('/posters/'+p.f+'-sm.jpg');tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
+ fetch('/posters/posters.json?v='+new Date().toISOString().slice(0,10)).then(r=>r.json()).then(list=>list.slice(0,POSTER_SLOTS.length).forEach((p,i)=>{const S=POSTER_SLOTS[i],h=S.w*1.25,tex=L.load('/posters/'+p.f+'-sm.jpg');tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
   const m=new T.Mesh(new T.PlaneGeometry(S.w,h),std({map:tex,roughness:.85,emissive:new T.Color('#ffffff'),emissiveMap:tex,emissiveIntensity:.3}));m.position.set(XL+.025,2.95,S.z);m.rotation.y=Math.PI/2;m.rotateZ((i%2?1:-1)*.012);scene.add(m);
   for(const sz of[-1,1]){const t=new T.Mesh(new T.PlaneGeometry(.13,.04),tapeM);t.position.set(XL+.03,2.95+h/2-.015,S.z+sz*(S.w/2-.05));t.rotation.y=Math.PI/2;t.rotateZ(-sz*.6);scene.add(t)}
   POSTERS.push({z:S.z,f:p.f,t:p.t||''})})).catch(()=>{})}
